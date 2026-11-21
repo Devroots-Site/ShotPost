@@ -29,30 +29,7 @@
       <Setter Property="MinHeight" Value="40" />
     </Style>
 
-    <Style Selector="Border.card">
-      <Setter Property="VerticalAlignment" Value="Top" />
-      <Setter Property="Padding" Value="20" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="#33808080" />
-      <Setter Property="Background" Value="#0D808080" />
-    </Style>
-    <Style Selector="TextBlock.cardTitle">
-      <Setter Property="FontSize" Value="16" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Opacity" Value="0.6" />
-      <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
-    <Style Selector="TextBlock.label">
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Margin" Value="0,0,16,0" />
-    </Style>
-    <Style Selector="TextBlock.error">
-      <Setter Property="Foreground" Value="#DC2626" />
-    </Style>
+    <!-- card, cardTitle, hint, label, error: siehe App.axaml -->
     <Style Selector="Button.swatch">
       <Setter Property="Width" Value="28" />
       <Setter Property="Height" Value="28" />
@@ -81,6 +58,33 @@
                 <TextBlock Classes="cardTitle" Text="Server" />
                 <TextBlock Classes="hint" Text="Wohin die Daten geschickt werden." />
                 <TextBox Text="{Binding ServerUrl}" PlaceholderText="https://mein-server.de/api" />
+                <TextBlock
+                  Classes="hint"
+                  Text="Die Daten gehen per POST als JSON an diese Adresse – aufgebaut wie die Vorschau unter „Daten“. Jede Antwort mit Status 2xx gilt als angekommen."
+                />
+
+                <TextBlock Classes="cardTitle" Text="Zusätzlicher Header" Margin="0,8,0,0" />
+                <TextBlock
+                  Classes="hint"
+                  Text="Optional, z. B. für einen API-Schlüssel. Leer lassen, wenn der Server keinen braucht."
+                />
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                  <TextBlock Grid.Row="0" Classes="label" Text="Name" />
+                  <TextBox
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="{Binding ServerHeaderName}"
+                    PlaceholderText="Authorization"
+                  />
+                  <TextBlock Grid.Row="1" Classes="label" Text="Wert" />
+                  <TextBox
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Text="{Binding ServerHeaderValue}"
+                    PlaceholderText="Bearer …"
+                    PasswordChar="•"
+                  />
+                </Grid>
               </StackPanel>
             </Border>
           </Grid>
@@ -260,16 +264,23 @@
             </Grid.ColumnDefinitions>
             <Border Classes="card">
               <StackPanel Spacing="10">
-                <TextBlock Classes="cardTitle" Text="Intervall" />
+                <TextBlock Classes="cardTitle" Text="Automatischer Sync" />
+                <ToggleSwitch
+                  IsChecked="{Binding AutoSyncEnabled}"
+                  Content="Heutige Ergebnisse automatisch senden"
+                  OnContent="An"
+                  OffContent="Aus"
+                />
                 <ComboBox
                   ItemsSource="{Binding SyncIntervalOptions}"
                   SelectedItem="{Binding SelectedSyncInterval}"
                   DisplayMemberBinding="{Binding Label}"
+                  IsEnabled="{Binding AutoSyncEnabled}"
                   MinWidth="200"
                 />
                 <TextBlock
                   Classes="hint"
-                  Text="Die automatische Synchronisation ist noch nicht aktiv – das Intervall wird nur gespeichert."
+                  Text="Gesendet werden neue und geänderte Scheiben des heutigen Tages. Andere Tage lassen sich unter „Sync manuell triggern“ senden."
                 />
               </StackPanel>
             </Border>

@@ -13,14 +13,20 @@ SsmdbReader.ReadPageAsync(settings, tabelle, limit, offset)
   5. Ergebnis: SsmdbPage(Rows, TotalCount, VersionLabel)
 ```
 
+Für den Sync liest `SsmdbReader.ReadDayAsync(settings, tag)` alle Scheiben eines Tages
+(`Zeitstempel`, ersatzweise `Startzeit`, im Bereich `[Tag, Tag+1)`) und danach deren Serien und
+Treffer per `WHERE ScheibenID IN @ids` (Dapper expandiert die Liste; in Blöcken à 500 IDs).
+Ergebnis: `SsmdbDayData(Scheiben, Serien, Treffer, VersionLabel)`.
+
 ## Die Klassen
 
 | Klasse | Aufgabe |
 | --- | --- |
-| `SsmdbReader` | Einstieg: baut die Verbindung, liest eine Seite einer Tabelle (per Dapper) |
+| `SsmdbReader` | Einstieg: baut die Verbindung, liest eine Seite einer Tabelle oder einen ganzen Tag (per Dapper) |
 | `SsmdbSchemaDetector` | liest vorhandene Spalten aus `information_schema.COLUMNS` |
 | `SsmdbSchema` | beantwortet `Has(tabelle, spalte)` und liefert ein `VersionLabel` |
 | `SsmdbQueries` | baut die `SELECT`-Statements aus festen Spaltenlisten (`SsmdbColumn`) |
+| `SyncStore` | **eigene** SQLite-Datei `sync.db`: gesendete Scheiben und Sync-Protokoll – siehe [Synchronisation](./sync#lokaler-store-sqlite) |
 
 ## Mapping mit Dapper
 
@@ -75,7 +81,7 @@ in die Tabelle oben eintragen.
 ## Sicherheit
 
 - Tabellen- und Spaltennamen kommen aus festen Listen, nie aus Nutzereingaben.
-- Werte (`LIMIT`, `OFFSET`, Datenbankname) gehen als Parameter.
+- Werte (`LIMIT`, `OFFSET`, Datenbankname, Tagesgrenzen, ScheibenIDs) gehen als Parameter.
 - Fehlt eine der drei Tabellen, wirft der Detector eine `SsmdbSchemaException`
   („Ist das eine SSMDB2?").
 

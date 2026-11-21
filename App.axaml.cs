@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using ShotPost.Data;
 using ShotPost.Services;
 using ShotPost.ViewModels;
 using ShotPost.Views;
@@ -23,7 +24,11 @@ public partial class App : Application
                 ThemeService.ParseOrDefault(settingsService.Load().PrimaryColor)
             );
 
-            var mainViewModel = new MainViewModel(settingsService);
+            var syncService = new SyncService(settingsService, new SyncStore());
+            var scheduler = new SyncScheduler(settingsService, syncService);
+            desktop.ShutdownRequested += (_, _) => scheduler.Dispose();
+
+            var mainViewModel = new MainViewModel(settingsService, syncService, scheduler);
             desktop.MainWindow = new MainWindow { DataContext = mainViewModel };
             _ = mainViewModel.InitializeAsync();
         }

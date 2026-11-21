@@ -71,6 +71,12 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ServerUrl { get; set; } = "";
 
+    [ObservableProperty]
+    public partial string ServerHeaderName { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string ServerHeaderValue { get; set; } = "";
+
     // Datenauswahl
     public DataTableViewModel ScheibenTable { get; }
     public DataTableViewModel SerienTable { get; }
@@ -89,6 +95,9 @@ public partial class SettingsViewModel : ViewModelBase
     public partial Color PrimaryColor { get; set; }
 
     // Synchronisation
+    [ObservableProperty]
+    public partial bool AutoSyncEnabled { get; set; } = true;
+
     [ObservableProperty]
     public partial SyncIntervalOption SelectedSyncInterval { get; set; }
 
@@ -151,27 +160,9 @@ public partial class SettingsViewModel : ViewModelBase
 
         try
         {
-            _settingsService.Save(
-                new AppSettings
-                {
-                    ServerUrl = url,
-                    SendScheiben = ScheibenTable.IsEnabled,
-                    SendSerien = SerienTable.IsEnabled,
-                    SendTreffer = TrefferTable.IsEnabled,
-                    SendProbeschuesse = SendProbeschuesse,
-                    ScheibenFelder = ScheibenTable.SelectedFieldNames,
-                    SerienFelder = SerienTable.SelectedFieldNames,
-                    TrefferFelder = TrefferTable.SelectedFieldNames,
-                    PrimaryColor = ThemeService.ToHex(PrimaryColor),
-                    SyncIntervalMinutes = SelectedSyncInterval.Minutes,
-                    DbHost = DbHost.Trim(),
-                    DbPort = (int)DbPort.Value,
-                    DbUser = DbUser.Trim(),
-                    DbPassword = DbPassword,
-                    DbName = DbName.Trim(),
-                }
-            );
+            _settingsService.Save(ToSettings());
             ServerUrl = url;
+            ServerHeaderName = ServerHeaderName.Trim();
             SetStatus("Einstellungen gespeichert.", isError: false);
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
@@ -231,9 +222,36 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Der aktuelle (ungespeicherte) Stand der Eingaben.</summary>
+    private AppSettings ToSettings() =>
+        new()
+        {
+            ServerUrl = ServerUrl.Trim(),
+            ServerHeaderName = ServerHeaderName.Trim(),
+            ServerHeaderValue = ServerHeaderValue,
+            SendScheiben = ScheibenTable.IsEnabled,
+            SendSerien = SerienTable.IsEnabled,
+            SendTreffer = TrefferTable.IsEnabled,
+            SendProbeschuesse = SendProbeschuesse,
+            ScheibenFelder = ScheibenTable.SelectedFieldNames,
+            SerienFelder = SerienTable.SelectedFieldNames,
+            TrefferFelder = TrefferTable.SelectedFieldNames,
+            PrimaryColor = ThemeService.ToHex(PrimaryColor),
+            AutoSyncEnabled = AutoSyncEnabled,
+            SyncIntervalMinutes = SelectedSyncInterval.Minutes,
+            DbHost = DbHost.Trim(),
+            DbPort = (int)(DbPort ?? 0),
+            DbUser = DbUser.Trim(),
+            DbPassword = DbPassword,
+            DbName = DbName.Trim(),
+        };
+
     private void Apply(AppSettings s)
     {
         ServerUrl = s.ServerUrl;
+        ServerHeaderName = s.ServerHeaderName;
+        ServerHeaderValue = s.ServerHeaderValue;
+        AutoSyncEnabled = s.AutoSyncEnabled;
         ScheibenTable.Load(s.SendScheiben, s.ScheibenFelder);
         SerienTable.Load(s.SendSerien, s.SerienFelder);
         TrefferTable.Load(s.SendTreffer, s.TrefferFelder);
@@ -253,23 +271,13 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>Zeigt mit leeren Beispieldatensaetzen, welche Felder gesendet wuerden.</summary>
     private void UpdatePayloadPreview()
     {
-        var payload = new Dictionary<string, object?>();
-        if (ScheibenTable.IsEnabled)
-            payload["Scheiben"] = new[]
-            {
-                PayloadBuilder.Build(new Scheibe(), ScheibenTable.SelectedFieldNames),
-            };
-        if (SerienTable.IsEnabled)
-            payload["Serien"] = new[]
-            {
-                PayloadBuilder.Build(new Serie(), SerienTable.SelectedFieldNames),
-            };
-        if (TrefferTable.IsEnabled)
-            payload["Treffer"] = new[]
-            {
-                PayloadBuilder.Build(new Treffer(), TrefferTable.SelectedFieldNames),
-            };
-
+        // Stellung 1: ein Wertungsschuss, damit er unabhaengig vom Probeschuss-Schalter erscheint.
+        var payload = PayloadBuilder.BuildBatch(
+            [new Scheibe()],
+            [new Serie()],
+            [new Treffer { Stellung = 1 }],
+            ToSettings()
+        );
         PayloadPreview = JsonSerializer.Serialize(payload, PreviewJsonOptions);
     }
 

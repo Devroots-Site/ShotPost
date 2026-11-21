@@ -10,12 +10,19 @@ public sealed class SettingsService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public string FilePath { get; } =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "ShotPost",
-            "settings.json"
-        );
+    public SettingsService()
+        : this(
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "ShotPost",
+                "settings.json"
+            )
+        ) { }
+
+    /// <param name="filePath">Abweichender Speicherort, z.B. fuer Tests.</param>
+    public SettingsService(string filePath) => FilePath = filePath;
+
+    public string FilePath { get; }
 
     /// <summary>Liefert die gespeicherten Einstellungen; bei fehlender oder defekter Datei die Standardwerte.</summary>
     public AppSettings Load()
@@ -35,9 +42,13 @@ public sealed class SettingsService
         }
     }
 
+    /// <summary>Nach jedem erfolgreichen Speichern (z.B. damit der SyncScheduler das Intervall neu liest).</summary>
+    public event Action? Saved;
+
     public void Save(AppSettings settings)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         File.WriteAllText(FilePath, JsonSerializer.Serialize(settings, JsonOptions));
+        Saved?.Invoke();
     }
 }

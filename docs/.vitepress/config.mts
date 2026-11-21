@@ -58,6 +58,7 @@ export default defineConfig({
             { text: 'Modelle', link: '/architektur/modelle' },
             { text: 'Einstellungen & Theme', link: '/architektur/einstellungen' },
             { text: 'Payload', link: '/architektur/payload' },
+            { text: 'Synchronisation', link: '/architektur/sync' },
           ],
         },
       ],

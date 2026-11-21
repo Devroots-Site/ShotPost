@@ -9,39 +9,45 @@ darunter liegen Services und der Datenzugriff.
 └──────────────▲───────────────────────────────────────────┘
                │ Bindings
 ┌──────────────┴───────────────────────────────────────────┐
-│ ViewModels              MainViewModel, DatabaseViewModel,│
-│                         SettingsViewModel, …             │
+│ ViewModels              MainViewModel, HomeViewModel,    │
+│                         SyncViewModel, …                 │
 └───────┬──────────────────────────────┬───────────────────┘
         │                              │
 ┌───────▼──────────────┐   ┌───────────▼───────────────────┐
 │ Services             │   │ Data                          │
 │ SettingsService      │   │ SsmdbReader → SchemaDetector  │
 │ ThemeService         │   │ → SsmdbQueries → Dapper       │
-│ PayloadBuilder       │   │                               │
-└───────┬──────────────┘   └───────────┬───────────────────┘
-        │                              │
- settings.json                  Meyton-Datenbank (SSMDB2)
+│ PayloadBuilder       │   │ SyncStore (SQLite)            │
+│ SyncService/Scheduler│   │                               │
+│ ServerClient ──► Server   │                               │
+└───────┬──────────────┘   └──────┬────────────────┬───────┘
+        │                         │                │
+ settings.json      Meyton-Datenbank (SSMDB2)   sync.db
 ```
 
-Models (`Scheibe`, `Serie`, `Treffer`, `AppSettings`) werden von allen Schichten genutzt.
+Models (`Scheibe`, `Serie`, `Treffer`, `AppSettings`, `SyncRun`, `SyncItem`) werden von allen
+Schichten genutzt.
 
 ## Programmstart
 
 1. `Program.Main` konfiguriert Avalonia und startet die Desktop-Lebensdauer.
 2. `App.OnFrameworkInitializationCompleted`:
    - erstellt den `SettingsService` und wendet die gespeicherte Hauptfarbe an,
+   - erstellt `SyncService` (mit `SyncStore`) und `SyncScheduler`; beim Beenden wird der Scheduler gestoppt,
    - erstellt `MainViewModel` und setzt es als `DataContext` des `MainWindow`,
-   - ruft `InitializeAsync()` auf: kurzer Ladebildschirm, danach die Startseite.
+   - ruft `InitializeAsync()` auf: kurzer Ladebildschirm (lädt dabei den letzten Sync-Lauf),
+     startet den [automatischen Sync](./sync#automatik), danach die Startseite.
 
 ::: info Kein DI-Container
-Abhängigkeiten werden von Hand über Konstruktoren durchgereicht (`MainViewModel` bekommt den
-`SettingsService` und gibt ihn an die Unter-ViewModels weiter). Die parameterlosen Konstruktoren
+Abhängigkeiten werden von Hand über Konstruktoren durchgereicht (`MainViewModel` bekommt
+`SettingsService`, `SyncService` und `SyncScheduler` und gibt sie an die Unter-ViewModels weiter). Die parameterlosen Konstruktoren
 der ViewModels existieren nur für die Design-Vorschau in der IDE.
 :::
 
 ## Grundsätze
 
-- **Nur lesend:** Auf die Meyton-Datenbank laufen ausschließlich `SELECT`s.
+- **Nur lesend:** Auf die Meyton-Datenbank laufen ausschließlich `SELECT`s. Was schon gesendet
+  wurde, merkt sich ShotPost im eigenen [Sync-Store](./sync#lokaler-store-sqlite).
 - **Kein Nutzer-Input im SQL:** Tabellen- und Spaltennamen stammen aus festen Listen, Werte gehen
   als Parameter.
 - **Feature-Erkennung statt Versionsnummer:** Die SSMDB2 kennt ihre Version nicht – geprüft wird,
@@ -54,3 +60,4 @@ der ViewModels existieren nur für die Design-Vorschau in der IDE.
 - [Modelle](./modelle)
 - [Einstellungen & Theme](./einstellungen)
 - [Payload](./payload)
+- [Synchronisation](./sync)

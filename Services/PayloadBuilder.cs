@@ -56,6 +56,36 @@ public static class PayloadBuilder
         return result;
     }
 
+    /// <summary>
+    /// Das Objekt, das per POST an den Server geht: { "Scheiben": [...], "Serien": [...], "Treffer": [...] }.
+    /// Enthaelt nur die eingeschalteten Tabellen und ausgewaehlten Felder; Probeschuesse nur, wenn eingeschaltet.
+    /// Gemeinsame Quelle fuer die Vorschau in den Einstellungen und den Sync.
+    /// </summary>
+    public static Dictionary<string, object?> BuildBatch(
+        IEnumerable<Scheibe> scheiben,
+        IEnumerable<Serie> serien,
+        IEnumerable<Treffer> treffer,
+        AppSettings settings
+    )
+    {
+        var payload = new Dictionary<string, object?>();
+        if (settings.SendScheiben)
+            payload["Scheiben"] = scheiben.Select(s => Build(s, settings.ScheibenFelder)).ToList();
+        if (settings.SendSerien)
+            payload["Serien"] = serien.Select(s => Build(s, settings.SerienFelder)).ToList();
+        if (settings.SendTreffer)
+            payload["Treffer"] = FilterTreffer(treffer, settings)
+                .Select(t => Build(t, settings.TrefferFelder))
+                .ToList();
+        return payload;
+    }
+
+    /// <summary>Treffer, die laut Einstellungen gesendet werden (Probeschuesse nur auf Wunsch).</summary>
+    public static IEnumerable<Treffer> FilterTreffer(
+        IEnumerable<Treffer> treffer,
+        AppSettings settings
+    ) => settings.SendProbeschuesse ? treffer : treffer.Where(t => !t.IstProbe);
+
     private static IEnumerable<PropertyInfo> GetProperties(Type modelType) =>
         modelType
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)

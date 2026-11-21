@@ -1,7 +1,8 @@
 # ShotPost
 
 Avalonia-Desktop-App (.NET 10, MVVM mit CommunityToolkit.Mvvm): liest Meyton-Ergebnisse aus der
-SSMDB2 (nur lesend) und soll sie an einen Server senden. Der Sync ist noch nicht implementiert.
+SSMDB2 (nur lesend) und sendet sie an einen Server: automatisch fuer heute, manuell fuer einen
+beliebigen Tag. Was gesendet wurde, steht im lokalen SQLite-Store (`sync.db`).
 
 ## Befehle
 
@@ -28,6 +29,7 @@ daran, falls Code ohne Doku-Aenderung bearbeitet wurde.
 | `Models/Scheibe.cs`, `Serie.cs`, `Treffer.cs` | `docs/architektur/modelle.md` |
 | `Models/AppSettings.cs`, `Services/SettingsService.cs`, `Services/ThemeService.cs`, `ViewModels/SettingsViewModel.cs` | `docs/architektur/einstellungen.md` |
 | `Services/PayloadBuilder.cs`, `ViewModels/DataTableViewModel.cs` | `docs/architektur/payload.md` |
+| `Services/SyncService.cs`, `SyncScheduler.cs`, `ServerClient.cs`, `Data/SyncStore.cs`, `Models/SyncRun.cs`, `SyncItem.cs` | `docs/architektur/sync.md` |
 | `Views/`, uebrige `ViewModels/`, `App.axaml`, `ViewLocator.cs` | `docs/architektur/oberflaeche.md` |
 | `Program.cs`, `App.axaml.cs`, neue Schichten/Ordner | `docs/architektur/index.md`, `docs/einstieg/projektstruktur.md` |
 | `docker-compose.yml`, `Database/`, `global.json` | `docs/einstieg/schnellstart.md` |

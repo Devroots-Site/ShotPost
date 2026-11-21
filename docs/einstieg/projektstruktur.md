@@ -9,9 +9,9 @@ ShotPost/
 ├─ ViewLocator.cs        Findet zur ViewModel-Klasse die passende View
 ├─ Views/                Oberfläche (XAML) – eine View je Seite
 ├─ ViewModels/           Zustand und Befehle der Seiten
-├─ Models/               Datenklassen: Scheibe, Serie, Treffer, AppSettings
-├─ Data/                 Lesender Zugriff auf die SSMDB2
-├─ Services/             Einstellungen, Theme, Payload
+├─ Models/               Datenklassen: Scheibe, Serie, Treffer, AppSettings, SyncRun, SyncItem
+├─ Data/                 Lesender Zugriff auf die SSMDB2, lokaler Sync-Store (SQLite)
+├─ Services/             Einstellungen, Theme, Payload, Sync, Server-Client
 ├─ Database/             SQL-Dumps der Testdatenbanken (V5, V7, V8, V9)
 ├─ docker-compose.yml    Testdatenbanken
 ├─ docs/                 Diese Dokumentation (VitePress)
@@ -27,6 +27,7 @@ ShotPost/
 | eine Spalte der SSMDB2 ergänzen | `Models/`, `Data/` | [Datenzugriff](/architektur/datenzugriff) |
 | eine neue Einstellung speichern | `Models/AppSettings.cs`, `SettingsViewModel` | [Einstellungen & Theme](/architektur/einstellungen) |
 | ändern, was gesendet wird | `Services/PayloadBuilder.cs` | [Payload](/architektur/payload) |
+| ändern, wann/wie gesendet wird | `Services/SyncService.cs`, `SyncScheduler.cs`, `ServerClient.cs` | [Synchronisation](/architektur/sync) |
 
 ## Konfigurationsdateien
 

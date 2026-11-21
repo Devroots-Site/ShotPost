@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | `MainViewModel` | `MainWindow` | Fenster mit Navigation, hält die aktuelle Seite |
 | `LoadingViewModel` | `LoadingView` | Ladebildschirm beim Start |
-| `HomeViewModel` | `HomeView` | Startseite |
+| `HomeViewModel` | `HomeView` | Startseite: Sync-Dashboard |
+| `SyncViewModel` | `SyncView` | Reiter „Sync manuell triggern": einen Tag ansehen und senden |
 | `DatabaseViewModel` | `DatabaseView` | Tabellen der SSMDB2 ansehen |
 | `SettingsViewModel` | `SettingsView` | Einstellungen in fünf Reitern |
 
@@ -22,9 +23,10 @@ private void ShowSettings() => CurrentView = _settings;
 
 - Die ViewModels der Seiten werden **einmal** erzeugt und wiederverwendet – ihr Zustand bleibt
   beim Wechsel erhalten.
-- `IsHomeActive`, `IsDatabaseActive`, `IsSettingsActive` markieren den aktiven Eintrag.
+- `IsHomeActive`, `IsSyncActive`, `IsDatabaseActive`, `IsSettingsActive` markieren den aktiven Eintrag.
 - Solange der Ladebildschirm läuft, ist die Navigation ausgeblendet (`IsNavigationVisible`).
-- `ShowDatabase` lädt beim Öffnen sofort den aktuellen Stand (`DatabaseViewModel.LoadAsync`).
+- Beim Öffnen laden die Seiten ihren Stand: `HomeViewModel.RefreshAsync`,
+  `SyncViewModel.ActivateAsync`, `DatabaseViewModel.LoadAsync`.
 
 ### Sprung in die Datenbank-Einstellungen
 
@@ -36,6 +38,32 @@ den Einstellungen. Dafür bekommt `DatabaseViewModel` eine `Action` übergeben, 
 `SettingsViewModel.DatabaseTabIndex` (aktuell `4`) muss zur Position des Reiters im `TabControl`
 von `SettingsView.axaml` passen. Wer Reiter umsortiert, passt die Konstante an.
 :::
+
+## Startseite (Dashboard)
+
+Karten in einem `WrapPanel` (brechen bei schmalem Fenster um):
+
+| Karte | Inhalt |
+| --- | --- |
+| Letzter Sync | Zeitpunkt, Status-Badge, Auslöser/Tag/Dauer, Fehlertext |
+| Nächster Sync | Uhrzeit + Countdown (`DispatcherTimer`, 1 s) aus `SyncScheduler.NextRunAt` |
+| Was wurde gesynct | Zahlen des letzten Laufs (neu, aktualisiert, unverändert, zurückgestellt, offen, Serien, Treffer) |
+| Heute | Anzahl der heutigen Scheiben im Sync-Store |
+| Verlauf | die letzten 10 Läufe |
+
+Darüber „Jetzt synchronisieren" (heute) und – nur nach einem Fehlschlag – **„Sync neu starten"**
+(`SyncService.RetryLastAsync`, gleiche Tage). Fehlen Datenbank oder Server-Adresse, erscheint ein
+Hinweis mit Button zu den Einstellungen.
+
+Die ViewModels hören auf die Events von `SyncService` (`RunStarted`, `Progress`, `RunCompleted`)
+und `SyncScheduler.Changed` und aktualisieren sich über `Dispatcher.UIThread.Post`.
+
+## Sync manuell triggern
+
+`CalendarDatePicker` (Standard: heute) → `SyncService.PlanAsync` füllt ein DataGrid mit allen
+Scheiben des Tages und ihrem [Zustand](./sync#zustande-einer-scheibe). „Tag synchronisieren" sendet
+neue und geänderte, mit „Alles neu senden" auch unveränderte Scheiben. Danach wird die Vorschau
+neu geladen.
 
 ## Datenbank-Ansicht
 
@@ -62,6 +90,9 @@ In `App.axaml` definiert und in allen Views nutzbar:
 | `pageTitle` | Seitenüberschrift |
 | `pageHeader`, `pageSide`, `tabPage`, `footer` | einheitliche Seitenabstände |
 | `primary` (Button) | Hauptaktion in der Hauptfarbe |
+| `card`, `cardTitle` (Border/TextBlock) | Karte mit Rahmen und Überschrift |
+| `hint`, `label`, `error`, `value` (TextBlock) | Hinweistext, Feldbeschriftung, Fehler, große Kennzahl |
+| `badge` + `ok`/`fail` (Border) | Status-Kennzeichen grün/rot |
 
 ::: tip Farben immer als DynamicResource
 Die `Brand…`-Ressourcen werden zur Laufzeit vom [`ThemeService`](./einstellungen#theme)
