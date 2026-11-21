@@ -13,6 +13,7 @@ ShotPost/
 ├─ Data/                 Lesender Zugriff auf die SSMDB2, lokaler Sync-Store (SQLite)
 ├─ Services/             Einstellungen, Theme, Payload, Sync, Server-Client
 ├─ Database/             SQL-Dumps der Testdatenbanken (V5, V7, V8, V9)
+├─ tools/MockServer/     Test-Server, der Sync-POSTs annimmt (eigenes Projekt, nicht Teil der App)
 ├─ docker-compose.yml    Testdatenbanken
 ├─ docs/                 Diese Dokumentation (VitePress)
 └─ .github/workflows/    CI-Pipeline
@@ -36,4 +37,4 @@ ShotPost/
 | `global.json` | legt die .NET-SDK-Version fest |
 | `dotnet-tools.json` | lokale Tools (CSharpier) |
 | `.editorconfig` | Stilregeln; werden im Build geprüft |
-| `ShotPost.csproj` | Pakete, Analyzer, `TreatWarningsAsErrors` in der CI |
+| `ShotPost.csproj` | Pakete, Analyzer, `TreatWarningsAsErrors` in der CI; schließt `tools/` vom Kompilieren aus |

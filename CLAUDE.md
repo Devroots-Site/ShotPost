@@ -10,6 +10,7 @@ beliebigen Tag. Was gesendet wurde, steht im lokalen SQLite-Store (`sync.db`).
 - Bauen: `dotnet build` – in der CI (`CI=true`) sind Warnungen Fehler
 - Testdatenbanken: `docker compose up -d` (Ports 3306–3309, siehe `docker-compose.yml`)
 - Doku: `cd docs && npm install && npm run dev` / `npm run build`
+- Test-Server fuer den Sync: `dotnet run --project tools/MockServer` (URL `http://localhost:5080/sync`)
 
 ## Konventionen
 
@@ -33,6 +34,7 @@ daran, falls Code ohne Doku-Aenderung bearbeitet wurde.
 | `Views/`, uebrige `ViewModels/`, `App.axaml`, `ViewLocator.cs` | `docs/architektur/oberflaeche.md` |
 | `Program.cs`, `App.axaml.cs`, neue Schichten/Ordner | `docs/architektur/index.md`, `docs/einstieg/projektstruktur.md` |
 | `docker-compose.yml`, `Database/`, `global.json` | `docs/einstieg/schnellstart.md` |
+| `tools/MockServer/` | `docs/einstieg/testserver.md` |
 | `.github/workflows/`, `.editorconfig`, `ShotPost.csproj`, `dotnet-tools.json` | `docs/einstieg/workflow.md` |
 | Neue Features / Status (z.B. Sync) | `docs/einstieg/index.md` |
 | Neue Avalonia-/Toolkit-Muster | `docs/framework/` |

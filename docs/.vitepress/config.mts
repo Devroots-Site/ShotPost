@@ -44,6 +44,7 @@ export default defineConfig({
             { text: 'Überblick', link: '/einstieg/' },
             { text: 'Schnellstart', link: '/einstieg/schnellstart' },
             { text: 'Projektstruktur', link: '/einstieg/projektstruktur' },
+            { text: 'Test-Server', link: '/einstieg/testserver' },
             { text: 'Entwicklungs-Workflow', link: '/einstieg/workflow' },
           ],
         },

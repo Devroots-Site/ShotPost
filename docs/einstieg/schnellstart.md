@@ -42,6 +42,11 @@ Die Container sind nur lokal erreichbar (`127.0.0.1`).
 3. **Verbindung testen** – die erkannte SSMDB2-Version wird angezeigt
 4. **Speichern**, dann links **Datenbank** öffnen
 
+## Sync ausprobieren
+
+Einen Server zum Empfangen liefert das Repo mit: `dotnet run --project tools/MockServer` und in
+den Einstellungen `http://localhost:5080/sync` eintragen – Details unter [Test-Server](./testserver).
+
 ::: tip Wo liegen die Einstellungen?
 In `%AppData%\ShotPost\settings.json`. Datei löschen = Standardwerte.
 Mehr dazu unter [Einstellungen & Theme](/architektur/einstellungen).

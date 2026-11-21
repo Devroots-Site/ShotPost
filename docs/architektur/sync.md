@@ -67,6 +67,8 @@ Optional wird ein Header mitgeschickt (`ServerHeaderName`/`ServerHeaderValue`, z
 `Authorization: Bearer …`). Zeitlimit je Request: 30 s. Der Server sollte Datensätze über die
 [Schlüsselfelder](./payload#schlusselfelder) **upserten**, denn geänderte Scheiben kommen erneut.
 
+Zum lokalen Ausprobieren gibt es den [Test-Server](/einstieg/testserver).
+
 ## Lokaler Store (SQLite)
 
 Die Meyton-Datenbank bleibt nur lesend. Markiert wird in `sync.db` neben `settings.json`
