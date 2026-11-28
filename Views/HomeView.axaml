@@ -56,7 +56,7 @@
             <TextBlock Text="{Binding ConfigurationError}" TextWrapping="Wrap" />
             <TextBlock
               Classes="hint"
-              Text="Hinterlege in den Einstellungen die Meyton-Datenbank und die Server-Adresse."
+              Text="Hinterlege in den Einstellungen die Meyton-Datenbank und die Server-Adresse und wähle unter „Daten“ mindestens eine Tabelle zum Senden aus."
             />
             <Button
               Classes="primary"
@@ -214,24 +214,29 @@
             <ItemsControl ItemsSource="{Binding History}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="m:SyncRun">
-                  <Grid ColumnDefinitions="130,110,Auto,*" Margin="0,4">
-                    <TextBlock Text="{Binding ZeitText}" VerticalAlignment="Center" />
-                    <TextBlock
-                      Grid.Column="1"
-                      Text="{Binding TriggerText}"
-                      Opacity="0.7"
-                      VerticalAlignment="Center"
-                    />
-                    <Border
-                      Grid.Column="2"
-                      Classes="badge"
-                      Classes.ok="{Binding !IstFehlgeschlagen}"
-                      Classes.fail="{Binding IstFehlgeschlagen}"
-                      Margin="0,0,12,0"
-                    >
-                      <TextBlock Text="{Binding StatusText}" />
-                    </Border>
-                    <TextBlock Grid.Column="3" VerticalAlignment="Center" TextWrapping="Wrap">
+                  <!-- Zwei Zeilen, damit Tage und Ergebnis auch bei schmalem Fenster Platz haben -->
+                  <Grid RowDefinitions="Auto,Auto" Margin="0,4">
+                    <WrapPanel>
+                      <TextBlock
+                        Text="{Binding ZeitText}"
+                        MinWidth="130"
+                        VerticalAlignment="Center"
+                      />
+                      <TextBlock
+                        Text="{Binding TriggerText}"
+                        Opacity="0.7"
+                        MinWidth="110"
+                        VerticalAlignment="Center"
+                      />
+                      <Border
+                        Classes="badge"
+                        Classes.ok="{Binding !IstFehlgeschlagen}"
+                        Classes.fail="{Binding IstFehlgeschlagen}"
+                      >
+                        <TextBlock Text="{Binding StatusText}" />
+                      </Border>
+                    </WrapPanel>
+                    <TextBlock Grid.Row="1" Margin="0,4,0,0" TextWrapping="Wrap">
                       <Run Text="{Binding TageText}" FontWeight="SemiBold" />
                       <Run Text=" · " />
                       <Run Text="{Binding ErgebnisText}" />

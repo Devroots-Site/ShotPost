@@ -64,6 +64,17 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsSettingsActive => CurrentView is SettingsViewModel;
 
+    partial void OnCurrentViewChanged(ViewModelBase oldValue, ViewModelBase newValue)
+    {
+        // Ungespeicherte Einstellungen (samt Farbvorschau) gelten nur, solange die Seite offen ist.
+        if (ReferenceEquals(oldValue, _settings) && !ReferenceEquals(newValue, _settings))
+            _settings.DiscardUnsaved();
+
+        // Die Sync-Seite laedt ihre Vorschau nach fremden Laeufen nur neu, solange sie sichtbar ist.
+        if (ReferenceEquals(oldValue, _sync) && !ReferenceEquals(newValue, _sync))
+            _sync.Deactivate();
+    }
+
     /// <summary>Zeigt kurz den Ladebildschirm, startet den automatischen Sync und wechselt zur Startseite.</summary>
     public async Task InitializeAsync()
     {

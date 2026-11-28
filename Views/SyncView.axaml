@@ -65,7 +65,7 @@
         />
         <Button
           Content="Zu den Einstellungen"
-          IsVisible="{Binding MessageIsError}"
+          IsVisible="{Binding ShowSettingsHint}"
           Command="{Binding OpenSettingsCommand}"
         />
       </StackPanel>

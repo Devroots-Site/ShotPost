@@ -74,6 +74,7 @@ public partial class HomeViewModel : ViewModelBase
 
     // Einrichtung
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand), nameof(RetryCommand))]
     public partial string ConfigurationError { get; set; } = "";
 
     public bool IsConfigured => ConfigurationError.Length == 0;
@@ -142,8 +143,11 @@ public partial class HomeViewModel : ViewModelBase
 
     public bool HasHistory => History.Count > 0;
 
-    partial void OnConfigurationErrorChanged(string value) =>
+    partial void OnConfigurationErrorChanged(string value)
+    {
         OnPropertyChanged(nameof(IsConfigured));
+        UpdateNextRun();
+    }
 
     /// <summary>Wird beim Oeffnen der Seite und nach jedem Lauf aufgerufen.</summary>
     public async Task RefreshAsync()
@@ -185,9 +189,10 @@ public partial class HomeViewModel : ViewModelBase
     [RelayCommand]
     private void OpenSettings() => _openSettings();
 
-    private bool CanStartSync() => !IsRunning;
+    // Nicht eingerichtet: ein Klick wuerde nur einen Fehllauf protokollieren.
+    private bool CanStartSync() => !IsRunning && IsConfigured;
 
-    private bool CanRetry() => !IsRunning && LastRunFailed;
+    private bool CanRetry() => !IsRunning && IsConfigured && LastRunFailed;
 
     private void OnRunStarted()
     {
@@ -210,6 +215,15 @@ public partial class HomeViewModel : ViewModelBase
 
     private void UpdateNextRun()
     {
+        // Der Scheduler laesst Termine ohne Einrichtung still aus: keinen Countdown zeigen.
+        if (!IsConfigured)
+        {
+            IntervalText = "Startet, sobald der Sync eingerichtet ist.";
+            NextRunText = "–";
+            NextRunCountdown = "";
+            return;
+        }
+
         IntervalText = _scheduler.IsEnabled
             ? $"Automatisch alle {_scheduler.IntervalMinutes} Min."
             : "Automatischer Sync ist ausgeschaltet.";

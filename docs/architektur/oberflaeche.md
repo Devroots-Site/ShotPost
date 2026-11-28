@@ -27,6 +27,9 @@ private void ShowSettings() => CurrentView = _settings;
 - Solange der Ladebildschirm läuft, ist die Navigation ausgeblendet (`IsNavigationVisible`).
 - Beim Öffnen laden die Seiten ihren Stand: `HomeViewModel.RefreshAsync`,
   `SyncViewModel.ActivateAsync`, `DatabaseViewModel.LoadAsync`.
+- Beim Verlassen (`OnCurrentViewChanged`): Die Einstellungen verwerfen ungespeicherte Eingaben
+  samt Farbvorschau (`SettingsViewModel.DiscardUnsaved`), die Sync-Seite merkt sich, dass sie
+  nicht mehr sichtbar ist (`SyncViewModel.Deactivate`).
 
 ### Sprung in die Datenbank-Einstellungen
 
@@ -49,11 +52,16 @@ Karten in einem `WrapPanel` (brechen bei schmalem Fenster um):
 | Nächster Sync | Uhrzeit + Countdown (`DispatcherTimer`, 1 s) aus `SyncScheduler.NextRunAt` |
 | Was wurde gesynct | Zahlen des letzten Laufs (neu, aktualisiert, unverändert, zurückgestellt, offen, Serien, Treffer) |
 | Heute | Anzahl der heutigen Scheiben im Sync-Store |
-| Verlauf | die letzten 10 Läufe |
+
+Darunter in voller Breite: **Verlauf** (die letzten 10 Läufe). Jeder Eintrag besteht aus zwei Zeilen – oben
+Zeit, Auslöser und Status-Badge (in einem `WrapPanel`), darunter Tage und Ergebnis –, damit auch
+bei schmalem Fenster alles lesbar bleibt.
 
 Darüber „Jetzt synchronisieren" (heute) und – nur nach einem Fehlschlag – **„Sync neu starten"**
-(`SyncService.RetryLastAsync`, gleiche Tage). Fehlen Datenbank oder Server-Adresse, erscheint ein
-Hinweis mit Button zu den Einstellungen.
+(`SyncService.RetryLastAsync`, gleiche Tage). Ist der Sync nicht eingerichtet
+(`SyncService.CheckConfiguration`), erscheint ein Hinweis mit Button zu den Einstellungen; beide
+Sync-Buttons sind dann deaktiviert, und „Nächster Sync" zeigt statt eines Countdowns „Startet,
+sobald der Sync eingerichtet ist."
 
 Die ViewModels hören auf die Events von `SyncService` (`RunStarted`, `Progress`, `RunCompleted`)
 und `SyncScheduler.Changed` und aktualisieren sich über `Dispatcher.UIThread.Post`.
@@ -64,6 +72,12 @@ und `SyncScheduler.Changed` und aktualisieren sich über `Dispatcher.UIThread.Po
 Scheiben des Tages und ihrem [Zustand](./sync#zustande-einer-scheibe). „Tag synchronisieren" sendet
 neue und geänderte, mit „Alles neu senden" auch unveränderte Scheiben. Danach wird die Vorschau
 neu geladen.
+
+- Endet ein anderer Lauf (Automatik, „Jetzt synchronisieren"), während die Seite offen ist, lädt
+  sie die Vorschau ebenfalls neu.
+- Ein geleertes Datumsfeld springt zurück auf heute.
+- „Zu den Einstellungen" erscheint nur, wenn die Einstellungen helfen (`ShowSettingsHint`): Sync
+  nicht eingerichtet oder Datenbankzugriff gescheitert – nicht etwa bei HTTP-Fehlern.
 
 ## Datenbank-Ansicht
 
