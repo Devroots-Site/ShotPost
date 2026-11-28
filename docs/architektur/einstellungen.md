@@ -9,12 +9,20 @@
 ```
 
 - `Load()` liefert bei fehlender oder defekter Datei die **Standardwerte** – es wirft nicht.
-- `Save()` legt den Ordner bei Bedarf an und löst danach das Event `Saved` aus (der
+  `null`-Werte und ungültige Zahlen ersetzt `AppSettings.Normalize()` durch die Standardwerte.
+- Ist die Datei kein gültiges JSON, legt `Load()` eine Sicherung `settings.json.defekt` an und
+  setzt `LoadError`. Die Einstellungsseite zeigt diesen Hinweis als Fehler an, damit das nächste
+  Speichern die alte Konfiguration nicht unbemerkt ersetzt.
+- `Save()` legt den Ordner bei Bedarf an, schreibt erst `settings.json.tmp` und ersetzt dann die
+  Datei (nie halb geschrieben). Lesen und Schreiben laufen unter einem Lock, weil Scheduler und
+  Sync die Datei von anderen Threads lesen. Danach löst `Save()` das Event `Saved` aus (der
   [`SyncScheduler`](./sync#automatik) liest dann Intervall und Schalter neu).
 - Ein zweiter Konstruktor nimmt einen anderen Dateipfad, z. B. für Tests.
 
 ::: warning Passwort im Klartext
-Das Datenbank-Passwort und der Wert des Server-Headers stehen unverschlüsselt in der Datei.
+Das Datenbank-Passwort und der Wert des Server-Headers stehen unverschlüsselt in der Datei. Unter
+Windows schützt `%AppData%` die Datei per ACL; unter Linux/macOS legt `Save()` Ordner und Datei
+nur für den eigenen Benutzer an (`0700`/`0600`).
 :::
 
 ## Inhalt von AppSettings
@@ -37,11 +45,24 @@ Datei.
 | --- | --- |
 | `Apply(AppSettings)` | Werte aus der Datei in die Oberfläche übernehmen |
 | `ToSettings()` | aktuellen Stand der Eingaben als `AppSettings` (für Speichern und Payload-Vorschau) |
-| `Save` | prüfen (URL-Schema, Port 1–65535) und speichern |
+| `Save` | prüfen (URL-Schema, Port 1–65535, Header) und speichern |
 | `Reset` | ungespeicherte Änderungen verwerfen |
+| `DiscardUnsaved()` | wie `Reset`, ohne Meldung; ruft `MainViewModel` beim Verlassen der Seite auf |
 | `TestDatabaseAsync` | Verbindung mit den **eingegebenen** Werten testen (10 s Zeitlimit) |
 
 Die Reiter der Seite: Server · Daten · Darstellung · Synchronisation · Datenbank.
+
+Prüfungen beim Speichern des Server-Headers:
+
+- Der Name darf nur Token-Zeichen nach [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#name-tokens)
+  enthalten (keine Leerzeichen, kein `:`, keine Umlaute). `Content-…`-Header sind nicht erlaubt,
+  die setzt ShotPost selbst.
+- Der Wert darf keinen Zeilenumbruch enthalten.
+- Geht ein Header über `http://` an einen anderen Rechner, wird trotzdem gespeichert, aber mit
+  dem Hinweis, dass er unverschlüsselt übertragen wird.
+
+Sind Scheiben, Serien und Treffer alle ausgeschaltet, gilt der Sync als nicht eingerichtet (siehe
+[Synchronisation](./sync#ablauf-eines-laufs)).
 
 ### Eine neue Einstellung hinzufügen
 
@@ -60,7 +81,8 @@ Alte `settings.json`-Dateien bleiben lesbar: fehlende Werte erhalten den Standar
 
 - Beim Start wendet `App` die gespeicherte Farbe an.
 - In den Einstellungen wirkt eine Farbänderung **sofort als Vorschau**; dauerhaft wird sie erst
-  mit „Speichern".
+  mit „Speichern". Wer die Seite ohne Speichern verlässt, bekommt wieder die gespeicherte Farbe
+  (`DiscardUnsaved`).
 - Die Standardwerte der Ressourcen stehen in `App.axaml`.
 
 Neue Ressourcen, die der Hauptfarbe folgen sollen, müssen an beiden Stellen ergänzt werden:
