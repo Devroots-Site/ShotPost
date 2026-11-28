@@ -16,9 +16,18 @@ public static class ServerClient
 {
     public static readonly JsonSerializerOptions JsonOptions = new();
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+    // Keine automatischen Umleitungen: .NET wuerde aus dem POST ein GET ohne Body machen, und eine
+    // 2xx-Antwort der Zielseite saehe wie ein erfolgreicher Sync aus.
+    private static readonly HttpClient Http = new(
+        new SocketsHttpHandler { AllowAutoRedirect = false }
+    )
+    {
+        Timeout = TimeSpan.FromSeconds(30),
+    };
 
-    /// <exception cref="SyncServerException">Antwort ohne Erfolgsstatus.</exception>
+    /// <exception cref="SyncServerException">
+    /// Antwort ohne Erfolgsstatus, Umleitung oder ungueltiger Zusatz-Header.
+    /// </exception>
     public static async Task PostAsync(AppSettings settings, object payload, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, settings.ServerUrl.Trim())
@@ -27,12 +36,23 @@ public static class ServerClient
         };
 
         var headerName = settings.ServerHeaderName.Trim();
-        if (headerName.Length > 0)
-            request.Headers.TryAddWithoutValidation(headerName, settings.ServerHeaderValue);
+        if (
+            headerName.Length > 0
+            && !request.Headers.TryAddWithoutValidation(headerName, settings.ServerHeaderValue)
+        )
+            throw new SyncServerException(
+                $"Der Header '{headerName}' ist ungültig oder nicht erlaubt und wurde nicht gesendet."
+            );
 
         using var response = await Http.SendAsync(request, ct);
         if (response.IsSuccessStatusCode)
             return;
+
+        if ((int)response.StatusCode is >= 300 and < 400)
+            throw new SyncServerException(
+                $"Server leitet um ({(int)response.StatusCode}) nach {response.Headers.Location} – "
+                    + "bitte die Server-Adresse in den Einstellungen anpassen."
+            );
 
         var body = await response.Content.ReadAsStringAsync(ct);
         if (body.Length > 200)

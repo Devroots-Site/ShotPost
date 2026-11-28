@@ -1,7 +1,7 @@
 # Synchronisation
 
 Der Sync sendet Scheiben samt Serien und Treffern an den Server aus den Einstellungen. Automatisch
-läuft er für **heute**, manuell (Reiter „Sync manuell triggern") für **einen beliebigen Tag**.
+läuft er für **heute** (plus verpasste Vortage, siehe [Automatik](#automatik)), manuell (Reiter „Sync manuell triggern") für **einen beliebigen Tag**.
 
 | Klasse | Aufgabe |
 | --- | --- |
@@ -32,7 +32,12 @@ RunAsync(tage, auslöser, alleNeuSenden)
   Dadurch kann ein Lauf jederzeit wiederholt werden, ohne doppelt zu senden.
 - **Nur ein Lauf gleichzeitig** (`SemaphoreSlim`). Startet man währenddessen einen weiteren,
   liefert `RunAsync` `null`.
-- `RunAsync` wirft nicht: Fehler (DB, HTTP, Zeitüberschreitung) stehen im zurückgegebenen `SyncRun`.
+- `RunAsync` wirft nicht: Fehler (DB, HTTP, Zeitüberschreitung, auch unerwartete wie ein
+  Mapping-Fehler) stehen im zurückgegebenen `SyncRun`. Der Lock wird auch dann freigegeben, wenn
+  das Protokollieren des Laufs scheitert.
+- **Ohne Einrichtung kein Lauf:** `CheckConfiguration` verlangt Datenbank, eine gültige
+  Server-Adresse und mindestens eine eingeschaltete Tabelle (sonst gingen nur leere `{}` raus).
+- Lesen, Hashen und Abgleichen (`PlanAsync`) laufen per `Task.Run` abseits des UI-Threads.
 
 ### Zustände einer Scheibe
 
@@ -50,8 +55,14 @@ Erneut gesendete unveränderte Scheiben („Alles neu senden") zählen im Protok
 `SyncScheduler` läuft ab dem Ende des Ladebildschirms:
 
 - erster Lauf 10 s nach dem Start, danach alle `SyncIntervalMinutes`,
-- beim ersten Lauf nach Mitternacht wird zusätzlich **gestern** mitgenommen (Nachzügler vom Abend),
-- ist Datenbank oder Server nicht eingerichtet, wird der Termin still ausgelassen,
+- liegt der letzte erfolgreiche automatische Lauf vor heute, werden zusätzlich **die Tage ab
+  diesem Lauf** mitgenommen (Nachzügler vom Abend, Tage, an denen ShotPost aus war), höchstens
+  7 Tage zurück,
+- als „heute erledigt" gilt ein Lauf erst, wenn er nach Ablauf der Ruhezeit seit Mitternacht
+  gestartet ist – vorher könnten Scheiben vom Vortag noch zurückgestellt sein. Dieselbe Regel gilt
+  beim Programmstart für den letzten erfolgreichen Lauf aus dem Sync-Store,
+- ist der Sync nicht eingerichtet, wird der Termin still ausgelassen,
+- ein Fehler in einem Durchlauf beendet die Automatik nicht; der nächste Termin folgt normal,
 - `SettingsService.Saved` → `Reschedule()`: Intervall und Schalter `AutoSyncEnabled` gelten sofort.
 
 ## Was gesendet wird
@@ -64,7 +75,12 @@ der Vorschau in den Einstellungen, mit bis zu 25 Scheiben je Request:
 ```
 
 Optional wird ein Header mitgeschickt (`ServerHeaderName`/`ServerHeaderValue`, z. B.
-`Authorization: Bearer …`). Zeitlimit je Request: 30 s. Der Server sollte Datensätze über die
+`Authorization: Bearer …`). Lässt sich der Header nicht setzen (ungültiger Name, Content-Header),
+scheitert der Lauf mit einer Meldung, statt ohne Header zu senden. Zeitlimit je Request: 30 s.
+
+Umleitungen (`3xx`) werden **nicht** verfolgt, sondern sind ein Fehler: .NET würde aus dem POST
+ein GET ohne Body machen, und eine `2xx`-Antwort der Zielseite sähe wie ein erfolgreicher Sync aus.
+Die Server-Adresse muss also direkt stimmen (z. B. `https://` statt `http://`). Der Server sollte Datensätze über die
 [Schlüsselfelder](./payload#schlusselfelder) **upserten**, denn geänderte Scheiben kommen erneut.
 
 Zum lokalen Ausprobieren gibt es den [Test-Server](/einstieg/testserver).

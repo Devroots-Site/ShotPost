@@ -56,8 +56,9 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         {
             LastRun = (await store.GetRecentRunsAsync(1)).FirstOrDefault();
         }
-        catch (Exception ex) when (ex is SqliteException or IOException)
+        catch (Exception)
         {
+            // Nur Anzeige: ohne lesbaren Store gibt es eben keinen letzten Lauf.
             LastRun = null;
         }
     }
@@ -66,7 +67,10 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
     public static string SourceKey(AppSettings s) =>
         $"{s.DbHost.Trim()}:{s.DbPort}/{s.DbName.Trim()}";
 
-    /// <summary>Fehlermeldung, wenn Datenbank oder Server nicht eingerichtet sind; sonst <c>null</c>.</summary>
+    /// <summary>
+    /// Fehlermeldung, wenn Datenbank oder Server nicht eingerichtet sind oder keine Tabelle zum
+    /// Senden ausgewaehlt ist; sonst <c>null</c>.
+    /// </summary>
     public static string? CheckConfiguration(AppSettings s)
     {
         if (
@@ -82,12 +86,15 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         )
             return "Es ist keine gültige Server-Adresse eingerichtet.";
 
+        if (!s.SendScheiben && !s.SendSerien && !s.SendTreffer)
+            return "Es ist keine Tabelle zum Senden ausgewählt.";
+
         return null;
     }
 
     /// <summary>Gleicht einen Tag ab, ohne etwas zu senden (Vorschau im Reiter „Sync manuell“).</summary>
     public Task<SyncPlan> PlanAsync(DateOnly tag, CancellationToken ct = default) =>
-        PlanAsync(settingsService.Load(), tag, ct);
+        Task.Run(() => PlanAsync(settingsService.Load(), tag, ct), ct);
 
     /// <summary>Wiederholt den letzten Lauf mit denselben Tagen.</summary>
     public Task<SyncRun?> RetryLastAsync(CancellationToken ct = default) =>
@@ -150,13 +157,24 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         {
             Fail(run, ex.Message);
         }
+        catch (Exception ex)
+        {
+            // Z.B. Mapping-Fehler aus Dapper oder eine defekte Zeile im SyncStore.
+            Fail(run, $"Unerwarteter Fehler: {ex.Message}");
+        }
         finally
         {
-            run.FinishedAt = DateTime.Now;
-            await SaveRunAsync(run);
-            LastRun = run;
-            IsRunning = false;
-            _runLock.Release();
+            try
+            {
+                run.FinishedAt = DateTime.Now;
+                await SaveRunAsync(run);
+                LastRun = run;
+            }
+            finally
+            {
+                IsRunning = false;
+                _runLock.Release();
+            }
         }
 
         RunCompleted?.Invoke(run);
@@ -169,7 +187,8 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         var zuSenden = new List<SyncItem>();
         foreach (var tag in run.Tage)
         {
-            var plan = await PlanAsync(settings, tag, ct);
+            // Lesen, Hashen und Abgleichen abseits des UI-Threads.
+            var plan = await Task.Run(() => PlanAsync(settings, tag, ct), ct);
             run.Zurueckgestellt += plan.Count(SyncItemState.Zurueckgestellt);
             foreach (var item in plan.Items)
             {
@@ -301,7 +320,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         {
             run.Id = await store.AddRunAsync(run);
         }
-        catch (Exception ex) when (ex is SqliteException or IOException)
+        catch (Exception)
         {
             // Protokoll ist nur Anzeige; ein Fehler hier darf den Sync nicht kippen.
         }
