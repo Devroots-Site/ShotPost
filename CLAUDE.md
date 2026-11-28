@@ -11,6 +11,7 @@ beliebigen Tag. Was gesendet wurde, steht im lokalen SQLite-Store (`sync.db`).
 - Testdatenbanken: `docker compose up -d` (Ports 3306–3309, siehe `docker-compose.yml`)
 - Doku: `cd docs && npm install && npm run dev` / `npm run build`
 - Test-Server fuer den Sync: `dotnet run --project tools/MockServer` (URL `http://localhost:5080/sync`)
+- Testdaten + Sync ohne GUI: `dotnet run --project tools/TestKit -- generate|change|clear|plan|sync`
 
 ## Konventionen
 
@@ -35,6 +36,7 @@ daran, falls Code ohne Doku-Aenderung bearbeitet wurde.
 | `Program.cs`, `App.axaml.cs`, neue Schichten/Ordner | `docs/architektur/index.md`, `docs/einstieg/projektstruktur.md` |
 | `docker-compose.yml`, `Database/`, `global.json` | `docs/einstieg/schnellstart.md` |
 | `tools/MockServer/` | `docs/einstieg/testserver.md` |
+| `tools/TestKit/` | `docs/einstieg/testkit.md` |
 | `.github/workflows/`, `.editorconfig`, `ShotPost.csproj`, `dotnet-tools.json` | `docs/einstieg/workflow.md` |
 | Neue Features / Status (z.B. Sync) | `docs/einstieg/index.md` |
 | Neue Avalonia-/Toolkit-Muster | `docs/framework/` |

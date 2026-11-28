@@ -17,6 +17,7 @@ Die CI führt dieselben Prüfungen aus – wer sie lokal laufen lässt, erlebt k
 2. `dotnet csharpier check .` – schlägt fehl, wenn etwas nicht formatiert ist
 3. `dotnet build --configuration Release` für `ShotPost.csproj`
 4. dasselbe für den [Test-Server](./testserver) (`tools/MockServer/MockServer.csproj`)
+5. dasselbe für das [TestKit](./testkit) (`tools/TestKit/TestKit.csproj`) – es kompiliert den Sync-Code der App mit
 
 ::: warning Warnungen brechen den Build in der CI
 Auf GitHub ist `CI=true` gesetzt. Dadurch gilt `TreatWarningsAsErrors` (siehe `ShotPost.csproj`):

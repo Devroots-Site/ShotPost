@@ -14,6 +14,7 @@ ShotPost/
 ├─ Services/             Einstellungen, Theme, Payload, Sync, Server-Client
 ├─ Database/             SQL-Dumps der Testdatenbanken (V5, V7, V8, V9)
 ├─ tools/MockServer/     Test-Server, der Sync-POSTs annimmt (eigenes Projekt, nicht Teil der App)
+├─ tools/TestKit/        Konsolen-Tool: Testdaten anlegen und ohne GUI syncen (eigenes Projekt)
 ├─ docker-compose.yml    Testdatenbanken
 ├─ docs/                 Diese Dokumentation (VitePress)
 └─ .github/workflows/    CI-Pipeline
