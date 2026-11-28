@@ -32,7 +32,12 @@ public sealed class RequestPrinter(ServerOptions options)
         "traceparent",
     };
 
-    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
+    // Umlaute lesbar ausgeben statt als \u-Escapes (nur Konsolenausgabe).
+    private static readonly JsonSerializerOptions IndentedJson = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
 
     // Requests kommen parallel an: Ausgaben duerfen sich nicht mischen.
     private readonly Lock _consoleLock = new();
@@ -76,7 +81,8 @@ public sealed class RequestPrinter(ServerOptions options)
         int length,
         JsonElement root,
         PayloadCounts counts,
-        ServerState state
+        bool fail,
+        bool verbose
     )
     {
         lock (_consoleLock)
@@ -95,12 +101,12 @@ public sealed class RequestPrinter(ServerOptions options)
                     Console.WriteLine("    " + DescribeScheibe(scheibe));
             }
 
-            if (state.Verbose)
+            if (verbose)
             {
                 Write(ConsoleColor.DarkGray, JsonSerializer.Serialize(root, IndentedJson) + "\n");
             }
 
-            if (state.Fail)
+            if (fail)
                 Write(ConsoleColor.Red, "  -> 500 (Fehlermodus)\n\n");
             else
                 Write(ConsoleColor.Green, "  -> 200 OK\n\n");
@@ -143,7 +149,11 @@ public sealed class RequestPrinter(ServerOptions options)
 
     private static string? Field(JsonElement element, string name)
     {
-        if (!element.TryGetProperty(name, out var value))
+        // Elemente von "Scheiben" muessen keine Objekte sein (z.B. [1,2]).
+        if (
+            element.ValueKind != JsonValueKind.Object
+            || !element.TryGetProperty(name, out var value)
+        )
             return null;
 
         return value.ValueKind switch

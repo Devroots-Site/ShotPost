@@ -46,6 +46,8 @@ public sealed record ServerOptions(
                     break;
                 case "--require-header" when i + 1 < args.Length && args[i + 1].Contains('='):
                     var parts = args[i + 1].Split('=', 2);
+                    if (parts[0].Trim().Length == 0)
+                        return null;
                     header = new RequiredHeader(parts[0].Trim(), parts[1]);
                     i++;
                     break;

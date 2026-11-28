@@ -24,6 +24,10 @@ Optionen stehen nach `--`, z. B. `dotnet run --project tools/MockServer -- --req
 
 Tasten zur Laufzeit: **F** Fehlermodus an/aus · **V** ausführlich an/aus · **Q** beenden.
 
+::: tip Ohne Oberfläche testen
+Mit dem [TestKit](./testkit) lassen sich Testdaten anlegen und direkt an den Test-Server senden.
+:::
+
 ## Ausgabe
 
 ```text
@@ -36,18 +40,26 @@ Tasten zur Laufzeit: **F** Fehlermodus an/aus · **V** ausführlich an/aus · **
 
 - Je Scheibe eine Zeile – nur mit den Feldern, die laut Feldauswahl gesendet werden.
 - Header-Werte mit `auth`, `key` oder `token` im Namen (und der erwartete Header) werden maskiert.
-- Antworten: `200 {"ok":true,"empfangen":{…}}`, `400` bei ungültigem JSON, `401` bei falschem Header,
-  `500` im Fehlermodus.
+- Die Größe in der Kopfzeile sind UTF-8-Bytes; im ausführlichen Modus stehen Umlaute lesbar im JSON.
+- Antworten: `200 {"ok":true,"empfangen":{…}}`, `400` bei ungültigem JSON oder wenn kein
+  JSON-Objekt ankommt, `401` bei fehlendem oder falschem Header, `500` im Fehlermodus.
+- Ist der Port belegt (z. B. läuft schon ein Test-Server), endet der Start mit einer kurzen
+  Meldung – dann mit `--port <n>` einen anderen wählen.
 
 ## „Sync neu starten" ausprobieren
 
 1. Test-Server starten, eine [Testdatenbank](./schnellstart#testdatenbanken) in ShotPost eintragen.
 2. Im Server **F** drücken (Fehlermodus).
-3. In ShotPost „Jetzt synchronisieren" bzw. unter „Sync manuell triggern" einen Tag senden
+3. In ShotPost unter „Sync manuell triggern" den **18.11.2026** wählen und senden. Wurde der Tag
+   schon gesendet, „Alles neu senden" einschalten
    → die Startseite zeigt „Fehlgeschlagen" und den Button **Sync neu starten**.
 4. Im Server wieder **F** drücken, in ShotPost **Sync neu starten** → die offenen Scheiben kommen an.
 
+Gibt es nichts zu senden, geht kein Request raus und der Lauf bleibt erfolgreich – auch im
+Fehlermodus.
+
 ::: tip Testdaten
 Die Testdatenbanken enthalten Scheiben vom **18.11.2026** – im Reiter „Sync manuell triggern"
-diesen Tag wählen. Der automatische Sync sendet nur den heutigen Tag.
+diesen Tag wählen. Der automatische Sync und „Jetzt synchronisieren" senden nur den heutigen Tag
+(der automatische zusätzlich verpasste Vortage, höchstens 7 Tage zurück).
 :::
