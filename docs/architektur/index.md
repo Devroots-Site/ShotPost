@@ -32,6 +32,8 @@ Schichten genutzt.
 
 1. `Program.Main` konfiguriert Avalonia und startet die Desktop-Lebensdauer.
 2. `App.OnFrameworkInitializationCompleted`:
+   - ruft `InstallationService.ResetIfFreshInstall()` auf: nach einer frischen Installation
+     werden alte Einstellungen und Sync-Verlauf verworfen (siehe [Installer](/einstieg/installer#einstellungen-bei-neuinstallation-und-update)),
    - erstellt den `SettingsService` und wendet die gespeicherte Hauptfarbe an,
    - erstellt `SyncService` (mit `SyncStore`) und `SyncScheduler`; beim Beenden wird der Scheduler gestoppt,
    - erstellt `MainViewModel` und setzt es als `DataContext` des `MainWindow`,

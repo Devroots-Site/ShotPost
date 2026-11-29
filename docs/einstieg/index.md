@@ -12,6 +12,7 @@ und an einen frei einstellbaren Server überträgt.
 | Datenbank-Ansicht (nur lesend, mit Seitenwechsel) | vorhanden |
 | Payload-Vorschau in den Einstellungen | vorhanden |
 | [Synchronisation](/architektur/sync): automatisch (heute) und manuell (beliebiger Tag) | vorhanden |
+| [Installer](./installer) für Windows, Linux (.deb, .rpm) und macOS (.pkg) | vorhanden |
 | Manuelles „Updates senden" im Dashboard | geplant |
 
 ## Technik
@@ -24,7 +25,7 @@ und an einen frei einstellbaren Server überträgt.
 | Datenbank | [MySqlConnector](https://mysqlconnector.net/) gegen MariaDB/MySQL, Mapping mit [Dapper](https://www.learndapper.com/) |
 | Lokaler Sync-Store | SQLite über [Microsoft.Data.Sqlite](https://learn.microsoft.com/dotnet/standard/data/sqlite/) |
 | Formatierung | [CSharpier](https://csharpier.com/) als lokales dotnet-Tool |
-| CI | GitHub Actions (`.github/workflows/ci.yml`) |
+| CI / Release | GitHub Actions (`.github/workflows/ci.yml`, `release.yml`) |
 
 ## Wo weiterlesen?
 

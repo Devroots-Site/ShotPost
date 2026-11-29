@@ -55,6 +55,7 @@ export default defineConfig({
             { text: "Test-Server", link: "/einstieg/testserver" },
             { text: "TestKit", link: "/einstieg/testkit" },
             { text: "Entwicklungs-Workflow", link: "/einstieg/workflow" },
+            { text: "Installer & Release", link: "/einstieg/installer" },
           ],
         },
       ],

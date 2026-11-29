@@ -25,6 +25,11 @@ Compiler-, Nullable-, Analyzer- und `.editorconfig`-Warnungen sind dort Fehler.
 Lokal nachstellen: `CI=true dotnet build` (PowerShell: `$env:CI = 'true'; dotnet build`).
 :::
 
+## Installer bauen
+
+`.github/workflows/release.yml` baut bei einem Tag `v*` (oder manuell) die Installer für Windows,
+Linux (`.deb`, `.rpm`) und macOS und veröffentlicht sie als GitHub-Release – siehe [Installer & Release](./installer).
+
 ## Code-Stil in Kürze
 
 - Formatierung macht **CSharpier** – nicht von Hand diskutieren.
