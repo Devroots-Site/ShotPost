@@ -48,7 +48,7 @@ Mit dem [TestKit](./testkit) lassen sich Testdaten anlegen und direkt an den Tes
 
 ## „Sync neu starten" ausprobieren
 
-1. Test-Server starten, eine [Testdatenbank](./schnellstart#testdatenbanken) in ShotPost eintragen.
+1. Test-Server starten, eine [Testdatenbank](./fast-start#testdatenbanken) in ShotPost eintragen.
 2. Im Server **F** drücken (Fehlermodus).
 3. In ShotPost unter „Sync manuell triggern" den **18.11.2026** wählen und senden. Wurde der Tag
    schon gesendet, „Alles neu senden" einschalten

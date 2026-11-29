@@ -35,9 +35,4 @@ Linux (`.deb`, `.rpm`) und macOS und veröffentlicht sie als GitHub-Release – 
 - Formatierung macht **CSharpier** – nicht von Hand diskutieren.
 - Regeln stehen in `.editorconfig` (u.a. file-scoped Namespaces, max. 100 Zeichen je Zeile).
 - `Nullable` ist aktiviert: `null` muss im Typ sichtbar sein (`string?`).
-- Kommentare im Code sind deutsch und ohne Umlaute geschrieben (`ae`, `oe`, `ue`).
-
-## Dokumentation mitpflegen
-
-Ändert sich das Verhalten des Codes, gehört die passende Doku-Seite in denselben Commit.
-Mit Claude Code passiert das automatisch – siehe [Doku pflegen](/doku/).
+- Kommentare im Code sind in deutsch und werden bald aufenglisch umgestellt

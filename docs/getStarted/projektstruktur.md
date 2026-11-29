@@ -21,17 +21,6 @@ ShotPost/
 └─ .github/workflows/    CI-Pipeline
 ```
 
-## Was gehört wohin?
-
-| Ich möchte … | Ort | Doku |
-| --- | --- | --- |
-| eine neue Seite bauen | `Views/` + `ViewModels/` | [Rezept: neue Seite](/framework/neue-seite) |
-| Layout oder Styles ändern | `Views/*.axaml`, `App.axaml` | [Oberfläche & Navigation](/architektur/oberflaeche) |
-| eine Spalte der SSMDB2 ergänzen | `Models/`, `Data/` | [Datenzugriff](/architektur/datenzugriff) |
-| eine neue Einstellung speichern | `Models/AppSettings.cs`, `SettingsViewModel` | [Einstellungen & Theme](/architektur/einstellungen) |
-| ändern, was gesendet wird | `Services/PayloadBuilder.cs` | [Payload](/architektur/payload) |
-| ändern, wann/wie gesendet wird | `Services/SyncService.cs`, `SyncScheduler.cs`, `ServerClient.cs` | [Synchronisation](/architektur/sync) |
-
 ## Konfigurationsdateien
 
 | Datei | Zweck |
