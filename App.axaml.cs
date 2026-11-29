@@ -19,6 +19,9 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // Frisch installiert: alte Einstellungen und Sync-Verlauf verwerfen (Update: behalten).
+            InstallationService.ResetIfFreshInstall();
+
             var settingsService = new SettingsService();
             ThemeService.ApplyPrimaryColor(
                 ThemeService.ParseOrDefault(settingsService.Load().PrimaryColor)

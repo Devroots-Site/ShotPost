@@ -1,0 +1,109 @@
+name: Release
+
+# Baut die Installer fuer Windows (.exe), Linux (.deb, .rpm) und macOS (.pkg).
+#  - Tag v1.2.3 pushen: Installer bauen und als GitHub-Release veroeffentlichen
+#  - manuell starten: Installer nur als Artefakte des Laufs (Version aus ShotPost.csproj)
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  installer:
+    name: Installer ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: macos-latest
+            rid: osx-arm64
+          - os: macos-latest
+            rid: osx-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: .NET SDK einrichten
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version bestimmen
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=$(dotnet msbuild ShotPost.csproj -getProperty:Version | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Inno Setup installieren
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Windows-Installer bauen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./installer/windows/build.ps1 -Version '${{ steps.version.outputs.value }}'
+
+      - name: Linux-Pakete bauen (.deb, .rpm)
+        if: runner.os == 'Linux'
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends rpm
+          bash installer/linux/build-deb.sh '${{ steps.version.outputs.value }}'
+          SKIP_PUBLISH=1 bash installer/linux/build-rpm.sh '${{ steps.version.outputs.value }}'
+
+      - name: macOS-Paket bauen
+        if: runner.os == 'macOS'
+        env:
+          RID: ${{ matrix.rid }}
+        run: bash installer/macos/build-pkg.sh '${{ steps.version.outputs.value }}'
+
+      - name: Installer hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.rid }}
+          path: artifacts/installer/*
+          if-no-files-found: error
+
+  release:
+    name: GitHub-Release
+    needs: installer
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Installer herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          path: installer
+          merge-multiple: true
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" installer/*
+          --repo "$GITHUB_REPOSITORY" --title "ShotPost $GITHUB_REF_NAME" --generate-notes

@@ -4,6 +4,18 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\avalonia-logo.ico</ApplicationIcon>
+    <!-- Version der Installer; die Release-Pipeline ueberschreibt sie mit dem Git-Tag (v1.2.3). -->
+    <Version>0.1.0</Version>
+    <Product>ShotPost</Product>
+  </PropertyGroup>
+
+  <!-- dotnet publish (Installer): eigenstaendig lauffaehig, ohne Debug-Symbole und XML-Doku. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
   </PropertyGroup>
 
   <!-- Code-Qualitaet: Analyzer und .editorconfig-Stilregeln laufen im Build mit. -->
@@ -23,6 +35,12 @@
     <None Remove="tools\**" />
     <Content Remove="tools\**" />
     <EmbeddedResource Remove="tools\**" />
+  </ItemGroup>
+
+  <!-- Build-/Installer-Ausgaben und Benutzerdaten (settings.json, sync.db) nie mitnehmen. -->
+  <ItemGroup>
+    <None Remove="publish\**;artifacts\**;installer\**;**\settings.json;**\*.db" />
+    <Content Remove="publish\**;artifacts\**;installer\**;**\settings.json;**\*.db" />
   </ItemGroup>
 
   <ItemGroup>

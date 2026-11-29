@@ -15,3 +15,12 @@ docs/.vitepress/cache/
 
 # Claude Code: persoenliche Einstellungen
 .claude/settings.local.json
+
+# Installer-Ausgaben (installer/*/build.*)
+artifacts/
+publish/
+
+# Benutzerdaten nie einchecken
+settings.json
+!.claude/settings.json
+*.db

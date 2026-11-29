@@ -3,3 +3,7 @@
 
 *.ico binary
 *.png binary
+
+# Installer-Skripte laufen unter Linux/macOS: immer LF
+*.sh text eol=lf
+installer/macos/scripts/* text eol=lf
