@@ -2,6 +2,10 @@ import { defineConfig } from "vitepress";
 
 const repo = "https://github.com/Devroots-Site/ShotPost";
 
+const path = {
+    start: "getStarted",
+}
+
 // Bei Hosting unter einem Unterpfad (z.B. GitHub Pages) hier `base: '/ShotPost/'` setzen.
 export default defineConfig({
   lang: "de-DE",
@@ -16,14 +20,12 @@ export default defineConfig({
     logo: "/logo.svg",
 
     nav: [
-      { text: "Einstieg", link: "/einstieg/", activeMatch: "^/einstieg/" },
+      { text: "Einstieg", link: `/${path.start}/`, activeMatch: "^/getStarted/" },
       {
-        text: "Architektur",
-        link: "/architektur/",
-        activeMatch: "^/architektur/",
+        text: "Entwicklung",
+        link: "/development/"
       },
-      { text: "Framework", link: "/framework/", activeMatch: "^/framework/" },
-      { text: "Doku pflegen", link: "/doku/", activeMatch: "^/doku/" },
+
       {
         text: "Offizielle Dokus",
         items: [
@@ -38,23 +40,21 @@ export default defineConfig({
           { text: "VitePress", link: "https://vitepress.dev/" },
         ],
       },
-      {
-        text: "API anbindung",
-        link: "/api"
-      },
     ],
 
     sidebar: {
-      "/einstieg/": [
+      "/getStarted/": [
         {
           text: "Einstieg",
+            base: `${path.start}`,
           items: [
-            { text: "Überblick", link: "/einstieg/" },
-            { text: "Schnellstart", link: "/einstieg/schnellstart" },
-            { text: "Projektstruktur", link: "/einstieg/projektstruktur" },
-            { text: "Test-Server", link: "/einstieg/testserver" },
-            { text: "TestKit", link: "/einstieg/testkit" },
-            { text: "Entwicklungs-Workflow", link: "/einstieg/workflow" },
+            { text: "Überblick", link: "/" },
+            { text: "Schnellstart", link: "/fast-start" },
+            { text: "Projektstruktur", link: "/projektstruktur" },
+            { text: "Test-Server", link: "/testserver" },
+            { text: "TestKit", link: "/testkit" },
+            { text: "Entwicklungs-Workflow", link: "/workflow" },
+            { text: "Installer & Release", link: "/installer" },
           ],
         },
       ],

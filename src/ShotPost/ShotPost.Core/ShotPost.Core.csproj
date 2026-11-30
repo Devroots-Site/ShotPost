@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ShotPost core without UI: read SSMDB2, build payload, send, sync store.
+       Used by ShotPost.Desktop and tools/ShotPost.TestKit. -->
+  <PropertyGroup>
+    <!-- Namespaces stay ShotPost.Data, ShotPost.Models, ShotPost.Services. -->
+    <RootNamespace>ShotPost</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageReference Include="MySqlConnector" Version="3.0.0" />
+  </ItemGroup>
+</Project>

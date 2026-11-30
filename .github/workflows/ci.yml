@@ -35,7 +35,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('ShotPost.csproj', 'dotnet-tools.json') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'dotnet-tools.json') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Lokale Tools wiederherstellen
@@ -45,17 +45,10 @@ jobs:
         run: dotnet csharpier check .
 
       - name: Abhaengigkeiten wiederherstellen
-        run: dotnet restore ShotPost.csproj
+        run: dotnet restore ShotPost.slnx
 
-      # CI=true ist auf GitHub-Runnern gesetzt: Compiler-, Nullable-, Analyzer- und
-      # .editorconfig-Stilwarnungen brechen dadurch den Build (siehe ShotPost.csproj).
+      # Builds all projects of the solution: app (src/ShotPost) and tools (test server, TestKit).
+      # CI=true is set on GitHub runners: compiler, nullable, analyzer and .editorconfig
+      # style warnings therefore break the build (see Directory.Build.props).
       - name: Build und Typpruefung
-        run: dotnet build ShotPost.csproj --configuration Release --no-restore
-
-      # Der Test-Server (tools/MockServer) soll nicht unbemerkt kaputtgehen.
-      - name: Test-Server bauen
-        run: dotnet build tools/MockServer/MockServer.csproj --configuration Release
-
-      # Das TestKit kompiliert den Sync-Code der App mit und faellt so bei Aenderungen auf.
-      - name: TestKit bauen
-        run: dotnet build tools/TestKit/TestKit.csproj --configuration Release
+        run: dotnet build ShotPost.slnx --configuration Release --no-restore

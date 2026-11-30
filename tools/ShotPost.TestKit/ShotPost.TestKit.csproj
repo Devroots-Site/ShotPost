@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TestKit: creates test data in the Docker test databases and sends it to the test server
+       using the app's real sync code (ShotPost.Core). Usage: see docs/getStarted/testkit.md -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>ShotPost.TestKit</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ShotPost\ShotPost.Core\ShotPost.Core.csproj" />
+  </ItemGroup>
+</Project>

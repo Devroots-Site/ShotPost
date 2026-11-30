@@ -1,0 +1,128 @@
+-- =====================================================================
+-- SSMDB2 - database version 5
+-- Source: "Beschreibung der Scheibenablage in der Meyton-DB (SSMDB2)", V5
+--
+-- Purpose: test database for ShotPost. The script creates a SEPARATE database
+-- `ssmdb2_v5` and never touches the real Meyton database `SSMDB2`.
+-- WARNING: tables are dropped first (only in this test database).
+--
+-- Run:  mysql -u root -p < ssmdb2_v5.sql
+-- Note: NOT NULL/default settings are assumed (the PDF only lists types
+-- and keys). All non-key columns are therefore nullable.
+-- =====================================================================
+
+CREATE DATABASE IF NOT EXISTS `ssmdb2_v5` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `ssmdb2_v5`;
+
+DROP TABLE IF EXISTS `Treffer`;
+DROP TABLE IF EXISTS `Serien`;
+DROP TABLE IF EXISTS `Scheiben`;
+
+-- ---------------------------------------------------------------------
+-- Scheiben: base data of the Scheibe (PK: ScheibenID)
+-- ---------------------------------------------------------------------
+CREATE TABLE `Scheiben` (
+  `ScheibenID`       INT          NOT NULL,
+  `Starterliste`     VARCHAR(36)  NULL,
+  `StarterlistenID`  INT          NULL,
+  `Startzeit`        DATETIME     NULL,
+  `StartNr`          INT          NULL,
+  `Nachname`         VARCHAR(36)  NULL,
+  `Vorname`          VARCHAR(36)  NULL,
+  `Geschlecht`       ENUM('male','female','unknown') NULL,
+  `Land`             VARCHAR(3)   NULL,
+  `SportpassID`      INT            NULL,
+  `StandNr`          SMALLINT     NULL,
+  `Disziplin`        VARCHAR(36)  NULL,
+  `DisziplinID`      INT          NULL,
+  `Klasse`           VARCHAR(36)  NULL,
+  `KlassenID`        INT          NULL,
+  `Verein`           VARCHAR(36)  NULL,
+  `VereinsID`        INT          NULL,
+  `Mannschaft`       VARCHAR(36)  NULL,
+  `MannschaftsID`    INT          NULL,
+  `Rangliste`        VARCHAR(36)  NULL,
+  `RanglistenID`     INT          NULL,
+  `Gruppe`           VARCHAR(36)  NULL,
+  `GruppenID`        INT          NULL,
+  `Status`           VARCHAR(72)  NULL,
+  `Trefferzahl`      SMALLINT     NULL,
+  `TotalRing`        INT          NULL,
+  `TotalRing01`      INT          NULL,
+  `BesterTeiler01`   INT          NULL,
+  `Zeitstempel`      DATETIME     NULL,
+  PRIMARY KEY (`ScheibenID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- Serien: Serie results (PK: ScheibenID, Stellung, Serie)
+-- ---------------------------------------------------------------------
+CREATE TABLE `Serien` (
+  `ScheibenID`  INT       NOT NULL,
+  `Stellung`    SMALLINT  NOT NULL,
+  `Serie`       SMALLINT  NOT NULL,
+  `Ring`        INT       NULL,
+  `Ring01`      INT       NULL,
+  PRIMARY KEY (`ScheibenID`, `Stellung`, `Serie`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- Treffer: scoring shots (PK: ScheibenID, Stellung, Treffer)
+-- x/y in 1/100 mm, origin = center of the Scheibe
+-- ---------------------------------------------------------------------
+CREATE TABLE `Treffer` (
+  `ScheibenID`    INT          NOT NULL,
+  `Stellung`      SMALLINT     NOT NULL,                -- from V8: 1..n, 0 = sighters
+  `Treffer`       SMALLINT     NOT NULL,
+  `x`             INT          NULL,
+  `y`             INT          NULL,
+  `Innenzehner`   TINYINT(1)   NULL,
+  `Wertung`       INT          NULL,                    -- scoring mode 0..12
+  `Text`          VARCHAR(36)  NULL,
+  `Ring`          INT          NULL,
+  `Ring01`        INT          NULL,
+  `Teiler01`      INT          NULL,
+  `Teiler001`     INT          NULL,
+  `Zeitstempel`   DATETIME     NULL,
+  `Millisekunden` SMALLINT     NULL,
+  PRIMARY KEY (`ScheibenID`, `Stellung`, `Treffer`),
+  CONSTRAINT `fk_treffer_scheibe` FOREIGN KEY (`ScheibenID`) REFERENCES `Scheiben` (`ScheibenID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `Serien`
+  ADD CONSTRAINT `fk_serien_scheibe` FOREIGN KEY (`ScheibenID`) REFERENCES `Scheiben` (`ScheibenID`) ON DELETE CASCADE;
+
+-- ---------------------------------------------------------------------
+-- Test data: 1 Scheibe (KK 50m liegend, DisziplinID 40180060), 3 Treffer
+-- ---------------------------------------------------------------------
+INSERT INTO `Scheiben` (
+  `ScheibenID`, `Starterliste`, `StarterlistenID`, `Startzeit`, `StartNr`,
+  `Nachname`, `Vorname`, `Geschlecht`, `Land`, `SportpassID`,
+  `StandNr`,
+  `Disziplin`, `DisziplinID`, `Klasse`, `KlassenID`, `Verein`, `VereinsID`,
+  `Mannschaft`, `MannschaftsID`, `Rangliste`, `RanglistenID`, `Gruppe`, `GruppenID`,
+  `Status`, `Trefferzahl`, `TotalRing`, `TotalRing01`, `BesterTeiler01`,
+  `Zeitstempel`
+) VALUES (
+  1, 'Testlauf', 1, '2026-11-18 10:00:00', 1,
+  'Mustermann', 'Max', 'male', 'GER', 1234567,
+  4,
+  'KK 50m liegend 60 Schuss', 40180060, 'Herren', 1, 'SV Test', 1,
+  'SV Test 1', 1, 'Rangliste 1', 1, 'Gruppe A', 1,
+  'RWK', 3, 27, 282, 15,
+  '2026-11-18 10:05:00'
+);
+
+INSERT INTO `Serien` (`ScheibenID`, `Stellung`, `Serie`, `Ring`, `Ring01`) VALUES
+  (1, 1, 1, 27, 282);
+
+INSERT INTO `Treffer` (
+  `ScheibenID`, `Stellung`, `Treffer`,
+  `x`, `y`, `Innenzehner`, `Wertung`, `Text`, `Ring`, `Ring01`, `Teiler01`, `Teiler001`, `Zeitstempel`, `Millisekunden`
+) VALUES
+  (1, 1, 1,
+   120, -80, 0, 1, '10.4', 10, 104, 15, 148, '2026-11-18 10:01:00', 120),
+  (1, 1, 2,
+   -300, 150, 0, 1, '9.3', 9, 93, 34, 335, '2026-11-18 10:02:00', 450),
+  (1, 1, 3,
+   -520, -410, 0, 1, '8.5', 8, 85, 66, 662, '2026-11-18 10:03:00', 870);

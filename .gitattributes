@@ -1,5 +1,9 @@
-# Zeilenenden: im Repository immer LF, im Arbeitsverzeichnis plattformabhaengig
+# Line endings: always LF in the repository, platform-specific in the working tree
 * text=auto
 
 *.ico binary
 *.png binary
+
+# Installer scripts run on Linux/macOS: always LF
+*.sh text eol=lf
+src/ShotPost/installer/macos/scripts/* text eol=lf

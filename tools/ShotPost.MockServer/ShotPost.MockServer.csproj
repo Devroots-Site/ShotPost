@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Test server: accepts ShotPost's sync POSTs and prints them to the console.
+       How to start: see docs/getStarted/testserver.md -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ShotPost.MockServer</RootNamespace>
+  </PropertyGroup>
+</Project>
