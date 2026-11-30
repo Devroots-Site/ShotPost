@@ -4,23 +4,23 @@ using System.IO;
 namespace ShotPost.Services;
 
 /// <summary>
-/// Erkennt eine frische Installation und setzt dann die Benutzerdaten (settings.json, sync.db)
-/// zurueck. Ein Update behaelt sie.
+/// Detects a fresh installation and then resets the user data (settings.json, sync.db).
+/// An update keeps it.
 /// <para>
-/// Der Installer legt bei der ersten Installation eine Datei <c>install.id</c> mit einer
-/// zufaelligen Kennung an und laesst sie bei Updates stehen; die Deinstallation entfernt sie.
-/// Die App merkt sich die Kennung im Datenordner. Weicht sie ab, wurde neu installiert.
-/// Ohne Marker (z.B. <c>dotnet run</c>) passiert nichts.
+/// On first installation the installer creates a file <c>install.id</c> with a random ID and
+/// leaves it in place on updates; uninstalling removes it.
+/// The app remembers the ID in its data folder. If it differs, the app was freshly installed.
+/// Without a marker (e.g. <c>dotnet run</c>) nothing happens.
 /// </para>
 /// </summary>
 public static class InstallationService
 {
     public const string MarkerFileName = "install.id";
 
-    /// <summary>Unter macOS liegt der Marker ausserhalb des App-Bundles (Signatur bleibt intakt).</summary>
+    /// <summary>On macOS the marker lives outside the app bundle (so the signature stays intact).</summary>
     private const string MacMarkerPath = "/Library/Application Support/ShotPost/" + MarkerFileName;
 
-    /// <summary>Dateien im Datenordner, die eine frische Installation loescht.</summary>
+    /// <summary>Files in the data folder that a fresh installation deletes.</summary>
     private static readonly string[] UserFiles =
     [
         "settings.json",
@@ -38,19 +38,19 @@ public static class InstallationService
             "ShotPost"
         );
 
-    /// <summary>Pfad des Installer-Markers fuer diese Plattform.</summary>
+    /// <summary>Path of the installer marker for this platform.</summary>
     public static string DefaultMarkerPath =>
         OperatingSystem.IsMacOS()
             ? MacMarkerPath
             : Path.Combine(AppContext.BaseDirectory, MarkerFileName);
 
-    /// <summary>Beim Start vor dem ersten Laden der Einstellungen aufrufen.</summary>
-    /// <returns><c>true</c>, wenn die Benutzerdaten zurueckgesetzt wurden.</returns>
+    /// <summary>Call at startup before the settings are loaded for the first time.</summary>
+    /// <returns><c>true</c> if the user data was reset.</returns>
     public static bool ResetIfFreshInstall() =>
         ResetIfFreshInstall(DefaultMarkerPath, DefaultDataDirectory);
 
-    /// <param name="markerPath">install.id des Installers.</param>
-    /// <param name="dataDirectory">Ordner mit settings.json und sync.db.</param>
+    /// <param name="markerPath">The installer's install.id.</param>
+    /// <param name="dataDirectory">Folder containing settings.json and sync.db.</param>
     public static bool ResetIfFreshInstall(string markerPath, string dataDirectory)
     {
         try
@@ -81,7 +81,7 @@ public static class InstallationService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Lieber mit alten Einstellungen starten als gar nicht.
+            // Better to start with old settings than not at all.
             return false;
         }
     }

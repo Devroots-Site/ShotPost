@@ -5,7 +5,7 @@ using ShotPost.Models;
 
 namespace ShotPost.Services;
 
-/// <summary>Leitet aus der Hauptfarbe die Brand-Ressourcen ab und setzt sie zur Laufzeit.</summary>
+/// <summary>Derives the brand resources from the primary color and sets them at runtime.</summary>
 public static class ThemeService
 {
     public static Color DefaultPrimary { get; } = Color.Parse(AppSettings.DefaultPrimaryColor);
@@ -21,7 +21,7 @@ public static class ThemeService
         if (resources is null)
             return;
 
-        primary = Color.FromRgb(primary.R, primary.G, primary.B); // Alpha ignorieren
+        primary = Color.FromRgb(primary.R, primary.G, primary.B); // ignore alpha
         var dark = Mix(primary, Colors.Black, 0.45);
         var light = Mix(primary, Colors.White, 0.18);
 

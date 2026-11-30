@@ -18,7 +18,7 @@ dotnet run --project tools/ShotPost.TestKit -- generate --count 30   # 30 Scheib
 dotnet run --project tools/ShotPost.TestKit -- plan                  # Vorschau: 30× Neu
 dotnet run --project tools/ShotPost.TestKit -- sync                  # 2 POSTs (25 + 5) am Server
 dotnet run --project tools/ShotPost.TestKit -- change                # Ring-Korrektur an der neuesten Scheibe
-dotnet run --project tools/ShotPost.TestKit -- sync                  # genau 1 Scheibe „Geaendert"
+dotnet run --project tools/ShotPost.TestKit -- sync                  # genau 1 Scheibe „Geändert"
 dotnet run --project tools/ShotPost.TestKit -- clear                 # TestKit-Scheiben wieder weg
 ```
 

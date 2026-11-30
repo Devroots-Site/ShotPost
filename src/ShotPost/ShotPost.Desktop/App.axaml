@@ -12,8 +12,8 @@
   </Application.DataTemplates>
 
   <Application.Resources>
-    <!-- Brand palette: defaults. Zur Laufzeit ueberschreibt ThemeService diese Werte
-             mit der in den Einstellungen gewaehlten Hauptfarbe (deshalb DynamicResource verwenden). -->
+    <!-- Brand palette: defaults. At runtime ThemeService overrides these values
+             with the primary color chosen in the settings (hence use DynamicResource). -->
     <Color x:Key="BrandPrimaryDark">#1E3A8A</Color>
     <Color x:Key="BrandPrimary">#2563EB</Color>
     <Color x:Key="BrandPrimaryLight">#3B82F6</Color>
@@ -42,13 +42,13 @@
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
 
-    <!-- Seitenueberschrift -->
+    <!-- Page title -->
     <Style Selector="TextBlock.pageTitle">
       <Setter Property="FontSize" Value="28" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
 
-    <!-- Seitenabstaende; MainWindow verkleinert sie bei schmalem Fenster (Klasse "compact") -->
+    <!-- Page margins; MainWindow reduces them for a narrow window (class "compact") -->
     <Style Selector=":is(Panel).pageHeader">
       <Setter Property="Margin" Value="32,24,32,8" />
     </Style>
@@ -65,7 +65,7 @@
       <Setter Property="Margin" Value="32,12" />
     </Style>
 
-    <!-- Karten und Texte, gemeinsam fuer alle Seiten -->
+    <!-- Cards and texts, shared by all pages -->
     <Style Selector="Border.card">
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="Padding" Value="20" />
@@ -80,7 +80,7 @@
     </Style>
     <Style Selector="TextBlock.hint">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="Opacity" Value="0.75" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.label">
@@ -90,13 +90,13 @@
     <Style Selector="TextBlock.error">
       <Setter Property="Foreground" Value="#DC2626" />
     </Style>
-    <!-- Grosse Kennzahl in einer Karte -->
+    <!-- Large key figure in a card -->
     <Style Selector="TextBlock.value">
       <Setter Property="FontSize" Value="26" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- Status-Badge: gruen = erfolgreich, rot = fehlgeschlagen -->
+    <!-- Status badge: green = succeeded, red = failed -->
     <Style Selector="Border.badge">
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="8,2" />
@@ -121,7 +121,7 @@
       <Setter Property="Foreground" Value="#DC2626" />
     </Style>
 
-    <!-- Hauptaktion in der Hauptfarbe -->
+    <!-- Main action in the primary color -->
     <Style Selector="Button.primary">
       <Setter Property="Background" Value="{DynamicResource BrandPrimaryBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource BrandOnPrimaryBrush}" />

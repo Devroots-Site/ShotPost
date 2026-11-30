@@ -19,7 +19,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Frisch installiert: alte Einstellungen und Sync-Verlauf verwerfen (Update: behalten).
+            // Fresh install: discard old settings and sync history (update: keep them).
             InstallationService.ResetIfFreshInstall();
 
             var settingsService = new SettingsService();

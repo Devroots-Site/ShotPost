@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Laeuft IM Container (mcr.microsoft.com/dotnet/sdk), aufgerufen von build-docker.ps1/.sh.
-# Repository unter /src (nur lesend), Ausgabe nach /out. Baut .deb und .rpm.
+# Runs INSIDE the container (mcr.microsoft.com/dotnet/sdk), called by build-docker.ps1/.sh.
+# Repository at /src (read-only), output to /out. Builds .deb and .rpm.
 set -euo pipefail
 
-# rpmbuild nachinstallieren (das SDK-Image basiert auf Debian).
+# Install rpmbuild (the SDK image is based on Debian).
 apt-get update -qq >/dev/null
 apt-get install -y -qq --no-install-recommends rpm >/dev/null
 
-# Kopie ohne bin/obj, damit der Linux-Restore die Build-Ausgaben des Hosts nicht ueberschreibt.
+# Copy without bin/obj so the Linux restore does not overwrite the host's build output.
 mkdir -p /build
 tar -C /src --exclude=bin --exclude=obj --exclude=./src/ShotPost/installer/out \
   --exclude=./artifacts --exclude=./publish --exclude=./docs/node_modules --exclude=./.git \

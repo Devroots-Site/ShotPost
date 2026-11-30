@@ -5,7 +5,7 @@ namespace ShotPost.ViewModels;
 public partial class LoadingViewModel : ViewModelBase
 {
     [ObservableProperty]
-    public partial string Title { get; set; } = "ShootPost";
+    public partial string Title { get; set; } = "ShotPost";
 
     [ObservableProperty]
     public partial string Subtitle { get; set; } =

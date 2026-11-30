@@ -9,13 +9,13 @@
   d:DesignHeight="640"
   x:Class="ShotPost.Views.MainWindow"
   x:DataType="vm:MainViewModel"
-  Icon="/Assets/avalonia-logo.ico"
+  Icon="/Assets/shotpost.png"
   Width="1280"
   Height="800"
-  MinWidth="400"
+  MinWidth="480"
   MinHeight="360"
   WindowStartupLocation="CenterScreen"
-  Title="ShootPost"
+  Title="ShotPost"
 >
   <Design.DataContext>
     <!-- This only sets the DataContext for the previewer in an IDE,
@@ -24,8 +24,8 @@
   </Design.DataContext>
 
   <Window.Styles>
-    <!-- Navigation: breit = Seitenleiste links, schmal ("compact") = Leiste oben.
-             Die Klasse "compact" setzt MainWindow.axaml.cs abhaengig von der Fensterbreite. -->
+    <!-- Navigation: wide = sidebar on the left, narrow ("compact") = bar at the top.
+             MainWindow.axaml.cs sets the class "compact" depending on the window width. -->
     <Style Selector="Border#Sidebar">
       <Setter Property="DockPanel.Dock" Value="Left" />
       <Setter Property="Width" Value="200" />
@@ -46,12 +46,12 @@
       <Setter Property="Orientation" Value="Horizontal" />
       <Setter Property="Margin" Value="8,6" />
     </Style>
+    <!-- Narrow: hide the title so all entries fit into the bar (MinWidth 480) -->
     <Style Selector="Window.compact TextBlock#NavTitle">
-      <Setter Property="Margin" Value="8,0,12,0" />
-      <Setter Property="FontSize" Value="18" />
+      <Setter Property="IsVisible" Value="False" />
     </Style>
 
-    <!-- Kleinere Seitenabstaende bei schmalem Fenster -->
+    <!-- Smaller page margins in a narrow window -->
     <Style Selector="Window.compact :is(Panel).pageHeader">
       <Setter Property="Margin" Value="16,12,16,4" />
     </Style>
@@ -68,7 +68,7 @@
       <Setter Property="Margin" Value="16,10" />
     </Style>
 
-    <!-- Eintraege der Navigation -->
+    <!-- Navigation entries -->
     <Style Selector="Button.nav">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -104,7 +104,7 @@
       <StackPanel Name="NavPanel" Spacing="4">
         <TextBlock
           Name="NavTitle"
-          Text="ShootPost"
+          Text="ShotPost"
           FontSize="22"
           FontWeight="Bold"
           VerticalAlignment="Center"
@@ -119,13 +119,13 @@
         <Button
           Classes="nav"
           Classes.active="{Binding IsSyncActive}"
-          Content="Sync manuell triggern"
+          Content="Tag nachsenden"
           Command="{Binding ShowSyncCommand}"
         />
         <Button
           Classes="nav"
           Classes.active="{Binding IsDatabaseActive}"
-          Content="Datenbank"
+          Content="Meyton-Daten"
           Command="{Binding ShowDatabaseCommand}"
         />
         <Button

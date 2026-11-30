@@ -1,29 +1,29 @@
 -- =====================================================================
--- Testdaten fuer den Sync (alle SSMDB2-Versionen V5-V9)
+-- Test data for the sync (all SSMDB2 versions V5-V9)
 --
--- Zeitstempel sind relativ zu NOW(), damit die Daten beim Einspielen immer
--- "heute" sind. Mehrfach einspielbar: vorhandene Testscheiben (ID >= 100)
--- werden vorher geloescht. Die Scheibe ID 1 aus dem Grunddump bleibt.
+-- Timestamps are relative to NOW(), so the data is always "today" when
+-- imported. Can be imported repeatedly: existing test Scheiben (ID >= 100)
+-- are deleted first. Scheibe ID 1 from the base dump stays.
 --
--- Einspielen (Beispiel V9):
+-- Import (example V9):
 --   docker exec -i shotpost-ssmdb-v9 mariadb -ushotpost -pshotpost ssmdb2_v9 < Database/testdaten-sync.sql
 --
---   ID      Tag            Zweck
---   101-106 heute          normale Scheiben (neu -> werden gesendet)
---   103,105 heute          mit Probeschuessen (Stellung 0)
---   107     heute, jetzt   "Schuetze schiesst noch" -> 60 s zurueckgestellt
---   108     heute          Zeitstempel leer -> Tag ueber Startzeit
---   201-203 gestern        fuer den manuellen Sync / Nachzuegler nach Mitternacht
---   301-302 vor 3 Tagen    fuer den manuellen Sync eines bestimmten Tages
+--   ID      Day             Purpose
+--   101-106 today           normal Scheiben (new -> get sent)
+--   103,105 today           with sighters (Stellung 0)
+--   107     today, now      "shooter still shooting" -> deferred for 60 s
+--   108     today           Zeitstempel empty -> day taken from Startzeit
+--   201-203 yesterday       for the manual sync / late arrivals after midnight
+--   301-302 3 days ago      for the manual sync of a specific day
 --
--- Aenderung simulieren: Database/testdaten-aenderung.sql
+-- Simulate a change: Database/testdaten-aenderung.sql
 -- =====================================================================
 
 DELETE FROM `Treffer`  WHERE `ScheibenID` >= 100;
 DELETE FROM `Serien`   WHERE `ScheibenID` >= 100;
 DELETE FROM `Scheiben` WHERE `ScheibenID` >= 100;
 
--- Heute
+-- Today
 INSERT INTO `Scheiben` (`ScheibenID`, `Starterliste`, `StarterlistenID`, `Startzeit`, `StartNr`,
   `Nachname`, `Vorname`, `Geschlecht`, `Land`, `SportpassID`, `StandNr`, `Disziplin`, `DisziplinID`,
   `Klasse`, `KlassenID`, `Verein`, `VereinsID`, `Mannschaft`, `MannschaftsID`, `Rangliste`, `RanglistenID`,
@@ -249,7 +249,7 @@ INSERT INTO `Treffer` (`ScheibenID`, `Stellung`, `Treffer`, `x`, `y`, `Innenzehn
   (106, 1, 19, -180, 539, 1, 1, '10.8', 10, 108, 469, 4694, NOW() - INTERVAL 1590 SECOND, 313),
   (106, 1, 20, -386, -428, 1, 1, '10.6', 10, 106, 128, 1283, NOW() - INTERVAL 1545 SECOND, 323);
 
--- Heute, laeuft noch: letzter Treffer und Zeitstempel = jetzt -> Ruhezeit
+-- Today, still running: last Treffer and Zeitstempel = now -> quiet period
 INSERT INTO `Scheiben` (`ScheibenID`, `Starterliste`, `StarterlistenID`, `Startzeit`, `StartNr`,
   `Nachname`, `Vorname`, `Geschlecht`, `Land`, `SportpassID`, `StandNr`, `Disziplin`, `DisziplinID`,
   `Klasse`, `KlassenID`, `Verein`, `VereinsID`, `Mannschaft`, `MannschaftsID`, `Rangliste`, `RanglistenID`,
@@ -294,7 +294,7 @@ INSERT INTO `Treffer` (`ScheibenID`, `Stellung`, `Treffer`, `x`, `y`, `Innenzehn
   (107, 1, 29, -57, 520, 0, 1, '8.7', 8, 87, 512, 5124, NOW() - INTERVAL 480 SECOND, 678),
   (107, 1, 30, -80, 766, 0, 1, '10.3', 10, 103, 783, 7838, NOW() - INTERVAL 0 SECOND, 37);
 
--- Heute, ohne Zeitstempel: Tag kommt aus der Startzeit
+-- Today, without Zeitstempel: day comes from Startzeit
 INSERT INTO `Scheiben` (`ScheibenID`, `Starterliste`, `StarterlistenID`, `Startzeit`, `StartNr`,
   `Nachname`, `Vorname`, `Geschlecht`, `Land`, `SportpassID`, `StandNr`, `Disziplin`, `DisziplinID`,
   `Klasse`, `KlassenID`, `Verein`, `VereinsID`, `Mannschaft`, `MannschaftsID`, `Rangliste`, `RanglistenID`,
@@ -339,7 +339,7 @@ INSERT INTO `Treffer` (`ScheibenID`, `Stellung`, `Treffer`, `x`, `y`, `Innenzehn
   (108, 1, 29, 499, -407, 1, 1, '10.8', 10, 108, 514, 5149, NOW() - INTERVAL 540 SECOND, 146),
   (108, 1, 30, -425, 44, 0, 1, '10.1', 10, 101, 658, 6584, NOW() - INTERVAL 495 SECOND, 470);
 
--- Gestern
+-- Yesterday
 INSERT INTO `Scheiben` (`ScheibenID`, `Starterliste`, `StarterlistenID`, `Startzeit`, `StartNr`,
   `Nachname`, `Vorname`, `Geschlecht`, `Land`, `SportpassID`, `StandNr`, `Disziplin`, `DisziplinID`,
   `Klasse`, `KlassenID`, `Verein`, `VereinsID`, `Mannschaft`, `MannschaftsID`, `Rangliste`, `RanglistenID`,
@@ -452,7 +452,7 @@ INSERT INTO `Treffer` (`ScheibenID`, `Stellung`, `Treffer`, `x`, `y`, `Innenzehn
   (203, 1, 29, 118, 629, 0, 1, '10.0', 10, 100, 445, 4452, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '18:00:00') - INTERVAL 2340 SECOND, 132),
   (203, 1, 30, -122, 190, 0, 1, '9.3', 9, 93, 725, 7253, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '18:00:00') - INTERVAL 2295 SECOND, 512);
 
--- Vor 3 Tagen
+-- 3 days ago
 INSERT INTO `Scheiben` (`ScheibenID`, `Starterliste`, `StarterlistenID`, `Startzeit`, `StartNr`,
   `Nachname`, `Vorname`, `Geschlecht`, `Land`, `SportpassID`, `StandNr`, `Disziplin`, `DisziplinID`,
   `Klasse`, `KlassenID`, `Verein`, `VereinsID`, `Mannschaft`, `MannschaftsID`, `Rangliste`, `RanglistenID`,

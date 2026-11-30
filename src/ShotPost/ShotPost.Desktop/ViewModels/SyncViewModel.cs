@@ -14,7 +14,7 @@ using ShotPost.Services;
 
 namespace ShotPost.ViewModels;
 
-/// <summary>Reiter „Sync manuell triggern“: einen beliebigen Tag ansehen und senden.</summary>
+/// <summary>"Tag nachsenden" page: view and send any day.</summary>
 public partial class SyncViewModel : ViewModelBase
 {
     private readonly SettingsService _settingsService;
@@ -31,7 +31,7 @@ public partial class SyncViewModel : ViewModelBase
     private SyncViewModel(SettingsService settingsService, Action openSettings)
         : this(settingsService, new SyncService(settingsService, new SyncStore()), openSettings) { }
 
-    /// <param name="openSettings">Oeffnet die Einstellungen.</param>
+    /// <param name="openSettings">Opens the settings.</param>
     public SyncViewModel(
         SettingsService settingsService,
         SyncService syncService,
@@ -56,8 +56,8 @@ public partial class SyncViewModel : ViewModelBase
                 IsRunning = false;
                 ProgressIsIndeterminate = true;
 
-                // Lauf vom Scheduler oder von der Startseite: Vorschau aktualisieren, solange die
-                // Seite offen ist. Eigene Laeufe laden in SyncDayAsync selbst neu.
+                // Run from the scheduler or the home page: refresh the preview while the page is
+                // open. Own runs reload by themselves in SyncDayAsync.
                 if (_isVisible && !_ownRun)
                     _ = LoadPreviewAsync();
             });
@@ -66,11 +66,11 @@ public partial class SyncViewModel : ViewModelBase
     [ObservableProperty]
     public partial DateTime? SelectedDate { get; set; } = DateTime.Today;
 
-    /// <summary>Auch bereits gesendete, unveraenderte Scheiben erneut senden.</summary>
+    /// <summary>Also resend Scheiben that were already sent and are unchanged.</summary>
     [ObservableProperty]
-    public partial bool AlleNeuSenden { get; set; }
+    public partial bool ResendAll { get; set; }
 
-    /// <summary>Scheiben des gewaehlten Tages mit ihrem Sync-Zustand.</summary>
+    /// <summary>Scheiben of the selected day with their sync state.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasItems), nameof(ShowEmpty))]
     public partial IReadOnlyList<SyncItem> Items { get; set; } = [];
@@ -102,7 +102,7 @@ public partial class SyncViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool MessageIsError { get; set; }
 
-    /// <summary>Button „Zu den Einstellungen“ nur zeigen, wenn die Einstellungen helfen.</summary>
+    /// <summary>Only show the "Zu den Einstellungen" button when the settings help.</summary>
     [ObservableProperty]
     public partial bool ShowSettingsHint { get; set; }
 
@@ -116,8 +116,8 @@ public partial class SyncViewModel : ViewModelBase
 
     partial void OnSelectedDateChanged(DateTime? value)
     {
-        // Geleertes Feld: wieder heute anzeigen statt still mit heute zu arbeiten. Die Zuweisung
-        // loest diesen Handler erneut aus und laedt dann die Vorschau.
+        // Cleared field: show today again instead of silently working with today. The assignment
+        // triggers this handler again, which then loads the preview.
         if (value is null)
         {
             SelectedDate = DateTime.Today;
@@ -128,7 +128,7 @@ public partial class SyncViewModel : ViewModelBase
             _ = LoadPreviewAsync();
     }
 
-    /// <summary>Beim Oeffnen der Seite: Vorschau fuer den gewaehlten Tag laden.</summary>
+    /// <summary>When the page is opened: load the preview for the selected day.</summary>
     public Task ActivateAsync()
     {
         _activated = true;
@@ -137,10 +137,10 @@ public partial class SyncViewModel : ViewModelBase
         return LoadPreviewAsync();
     }
 
-    /// <summary>Beim Verlassen der Seite (aufgerufen von MainViewModel).</summary>
+    /// <summary>When leaving the page (called by MainViewModel).</summary>
     public void Deactivate() => _isVisible = false;
 
-    /// <summary>Liest den Tag und gleicht ihn mit dem Sync-Store ab, ohne zu senden.</summary>
+    /// <summary>Reads the day and compares it with the sync store without sending.</summary>
     [RelayCommand(CanExecute = nameof(CanLoadPreview))]
     private async Task LoadPreviewAsync()
     {
@@ -152,7 +152,7 @@ public partial class SyncViewModel : ViewModelBase
         {
             Items = [];
             PlanSummary = "";
-            // Eine noch laufende alte Vorschau setzt IsLoading nicht mehr zurueck (_previewCts ist neu).
+            // An old preview that is still running no longer resets IsLoading (_previewCts is new).
             IsLoading = false;
             SetMessage(error, isError: true, settingsHint: true);
             return;
@@ -169,16 +169,16 @@ public partial class SyncViewModel : ViewModelBase
 
             Items = plan.Items;
             PlanSummary =
-                $"{plan.Items.Count} Scheiben · {plan.Count(SyncItemState.Neu)} neu · "
-                + $"{plan.Count(SyncItemState.Geaendert)} geändert · "
-                + $"{plan.Count(SyncItemState.Unveraendert)} gesendet · "
-                + $"{plan.Count(SyncItemState.Zurueckgestellt)} zurückgestellt";
+                $"{plan.Items.Count} Scheiben · {plan.Count(SyncItemState.New)} neu · "
+                + $"{plan.Count(SyncItemState.Changed)} geändert · "
+                + $"{plan.Count(SyncItemState.Unchanged)} bereits gesendet · "
+                + $"{plan.Count(SyncItemState.Deferred)} zurückgestellt";
             if (MessageIsError)
                 SetMessage("", isError: false);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
-            // Von einer neueren Vorschau abgeloest.
+            // Superseded by a newer preview.
         }
         catch (OperationCanceledException)
         {
@@ -186,8 +186,8 @@ public partial class SyncViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is MySqlException or SsmdbSchemaException)
         {
-            // Meist falscher DB-Zugang: die Einstellungen helfen.
-            ShowPreviewError($"Laden fehlgeschlagen: {ex.Message}", settingsHint: true);
+            // Usually wrong DB credentials: the settings help.
+            ShowPreviewError($"Laden fehlgeschlagen. {ErrorText.Describe(ex)}", settingsHint: true);
         }
         catch (Exception ex)
             when (ex is InvalidOperationException or SqliteException or IOException)
@@ -201,7 +201,7 @@ public partial class SyncViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Sendet den gewaehlten Tag (neue und geaenderte, optional alle Scheiben).</summary>
+    /// <summary>Sends the selected day (new and changed, optionally all Scheiben).</summary>
     [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task SyncDayAsync()
     {
@@ -210,11 +210,11 @@ public partial class SyncViewModel : ViewModelBase
         _ownRun = true;
         try
         {
-            run = await _syncService.RunAsync([SelectedDay], SyncTrigger.Manuell, AlleNeuSenden);
+            run = await _syncService.RunAsync([SelectedDay], SyncTrigger.Manual, ResendAll);
         }
         finally
         {
-            // RunCompleted wird per Post auf den UI-Thread gereicht und liest _ownRun erst danach.
+            // RunCompleted is posted to the UI thread and only reads _ownRun afterwards.
             Dispatcher.UIThread.Post(() => _ownRun = false);
         }
 
@@ -224,12 +224,15 @@ public partial class SyncViewModel : ViewModelBase
             return;
         }
 
+        // Don't accidentally send everything again next time.
+        ResendAll = false;
+
         SetMessage(
-            run.IstFehlgeschlagen
-                ? $"Sync fehlgeschlagen: {run.Fehler} ({run.ErgebnisText})"
-                : $"Sync erfolgreich: {run.ErgebnisText}.",
-            run.IstFehlgeschlagen,
-            settingsHint: run.IstFehlgeschlagen
+            run.IsFailed
+                ? $"Sync fehlgeschlagen: {run.Error} ({run.ResultText})"
+                : $"Sync erfolgreich: {run.ResultText}.",
+            run.IsFailed,
+            settingsHint: run.IsFailed
                 && SyncService.CheckConfiguration(_settingsService.Load()) is not null
         );
         await LoadPreviewAsync();

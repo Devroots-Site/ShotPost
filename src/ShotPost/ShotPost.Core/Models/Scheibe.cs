@@ -3,10 +3,10 @@ using System;
 namespace ShotPost.Models;
 
 /// <summary>
-/// Tabelle "Scheiben" (SSMDB2). Entspricht dem Schema von V9 (Obermenge aller Versionen).
-/// Spalten, die in aelteren Versionen fehlen, bleiben <c>null</c>:
-///   StandNrText     ab V8
-///   BesterTeiler001 ab V9
+/// Table "Scheiben" (SSMDB2). Matches the V9 schema (superset of all versions).
+/// Columns missing in older versions stay <c>null</c>:
+///   StandNrText     since V8
+///   BesterTeiler001 since V9
 /// </summary>
 public sealed class Scheibe
 {
@@ -18,17 +18,17 @@ public sealed class Scheibe
     public string? Nachname { get; set; }
     public string? Vorname { get; set; }
 
-    /// <summary>'male', 'female' oder 'unknown'.</summary>
+    /// <summary>'male', 'female' or 'unknown'.</summary>
     public string? Geschlecht { get; set; }
 
-    /// <summary>IOC-Landeskuerzel.</summary>
+    /// <summary>IOC country code.</summary>
     public string? Land { get; set; }
 
-    /// <summary>int(11) oder bigint(20) je nach Version -> immer long.</summary>
+    /// <summary>int(11) or bigint(20) depending on the version -> always long.</summary>
     public long? SportpassID { get; set; }
     public short? StandNr { get; set; }
 
-    /// <summary>Ab V8: alphanumerische Standnummer (z.B. "H" bei ISSF Finals).</summary>
+    /// <summary>Since V8: alphanumeric lane number (e.g. "H" for ISSF finals).</summary>
     public string? StandNrText { get; set; }
     public string? Disziplin { get; set; }
     public int? DisziplinID { get; set; }
@@ -43,14 +43,14 @@ public sealed class Scheibe
     public string? Gruppe { get; set; }
     public int? GruppenID { get; set; }
 
-    /// <summary>z.B. RWK, Liga, Heim, Gast, S, E, F, AK, Einlage, GMM, BMM, I.</summary>
+    /// <summary>e.g. RWK, Liga, Heim, Gast, S, E, F, AK, Einlage, GMM, BMM, I.</summary>
     public string? Status { get; set; }
     public short? Trefferzahl { get; set; }
     public int? TotalRing { get; set; }
     public int? TotalRing01 { get; set; }
     public int? BesterTeiler01 { get; set; }
 
-    /// <summary>Ab V9.</summary>
+    /// <summary>Since V9.</summary>
     public int? BesterTeiler001 { get; set; }
     public DateTime? Zeitstempel { get; set; }
 }

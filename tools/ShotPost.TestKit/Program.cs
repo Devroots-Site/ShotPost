@@ -1,9 +1,9 @@
-// TestKit fuer ShotPost: Testdaten in den Docker-Testdatenbanken anlegen, aendern, loeschen und
-// mit dem echten Sync-Code der App an den Test-Server senden.
+// TestKit for ShotPost: creates, changes and deletes test data in the Docker test databases and
+// sends it to the test server using the app's real sync code.
 //
-//   dotnet run --project tools/ShotPost.TestKit -- <befehl> [optionen]
+//   dotnet run --project tools/ShotPost.TestKit -- <command> [options]
 //
-// Befehle und Optionen: siehe TestKitOptions.Usage bzw. docs/getStarted/testkit.md
+// Commands and options: see TestKitOptions.Usage or docs/getStarted/testkit.md
 
 using System;
 using MySqlConnector;
@@ -20,7 +20,7 @@ if (options.Reset && options.Command is "sync" or "plan")
     TestSync.Reset();
 
 var ok = true;
-foreach (var version in options.Versionen)
+foreach (var version in options.Versions)
 {
     Console.WriteLine($"== V{version} (localhost:{TestDb.Port(version)}/{TestDb.Name(version)})");
     var settings = TestDb.Settings(version, options.ServerUrl);
@@ -32,13 +32,13 @@ foreach (var version in options.Versionen)
             case "generate":
                 var ids = await generator.GenerateAsync(
                     options.Count,
-                    options.Tag,
-                    options.Schuss,
-                    options.Probe,
+                    options.Day,
+                    options.Shots,
+                    options.Sighters,
                     options.Live
                 );
                 Console.WriteLine(
-                    $"  {ids.Count} Scheiben am {options.Tag:dd.MM.yyyy} angelegt: "
+                    $"  {ids.Count} Scheiben am {options.Day:dd.MM.yyyy} angelegt: "
                         + (ids.Count == 1 ? $"ID {ids[0]}" : $"ID {ids[0]}–{ids[^1]}")
                         + (options.Live ? $" (ID {ids[0]} 'schiesst noch')" : "")
                 );
@@ -57,10 +57,10 @@ foreach (var version in options.Versionen)
                 Console.WriteLine($"  {await generator.ClearAsync()} TestKit-Scheiben geloescht.");
                 break;
             case "plan":
-                ok &= await TestSync.PlanAsync(settings, options.Tag);
+                ok &= await TestSync.PlanAsync(settings, options.Day);
                 break;
             case "sync":
-                ok &= await TestSync.SyncAsync(settings, options.Tag, options.AlleNeu);
+                ok &= await TestSync.SyncAsync(settings, options.Day, options.SendAll);
                 break;
         }
     }

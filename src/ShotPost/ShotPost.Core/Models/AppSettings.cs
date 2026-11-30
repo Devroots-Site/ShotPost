@@ -2,37 +2,37 @@ using System.Collections.Generic;
 
 namespace ShotPost.Models;
 
-/// <summary>Vom Benutzer einstellbare Werte. Wird als JSON gespeichert (siehe SettingsService).</summary>
+/// <summary>User-configurable values. Stored as JSON (see SettingsService).</summary>
 public sealed class AppSettings
 {
     public const string DefaultPrimaryColor = "#2563EB";
 
-    // Zielserver
+    // Target server
     public string ServerUrl { get; set; } = "";
 
-    // Optionaler Header fuer jeden POST, z.B. "Authorization" / "Bearer abc". Leer = keiner.
+    // Optional header for every POST, e.g. "Authorization" / "Bearer abc". Empty = none.
     public string ServerHeaderName { get; set; } = "";
     public string ServerHeaderValue { get; set; } = "";
 
-    // Welche Tabellen an den Server gehen
+    // Which tables are sent to the server
     public bool SendScheiben { get; set; } = true;
     public bool SendSerien { get; set; } = true;
     public bool SendTreffer { get; set; } = true;
     public bool SendProbeschuesse { get; set; }
 
-    // Welche Felder (Property-Namen der Modelle) je Tabelle gesendet werden. null = alle.
+    // Which fields (model property names) are sent per table. null = all.
     public List<string>? ScheibenFelder { get; set; }
     public List<string>? SerienFelder { get; set; }
     public List<string>? TrefferFelder { get; set; }
 
-    // Darstellung
+    // Appearance
     public string PrimaryColor { get; set; } = DefaultPrimaryColor;
 
-    // Synchronisation: automatischer Sync des heutigen Tages im Intervall (siehe SyncScheduler)
+    // Synchronization: automatic sync of today at a fixed interval (see SyncScheduler)
     public bool AutoSyncEnabled { get; set; } = true;
     public int SyncIntervalMinutes { get; set; } = 5;
 
-    // Meyton-Datenbank (SSMDB2). Passwort und Header-Wert liegen im Klartext in der Datei.
+    // Meyton database (SSMDB2). Password and header value are stored in plain text in the file.
     public string DbHost { get; set; } = "localhost";
     public int DbPort { get; set; } = 3306;
     public string DbUser { get; set; } = "";
@@ -40,9 +40,8 @@ public sealed class AppSettings
     public string DbName { get; set; } = "SSMDB2";
 
     /// <summary>
-    /// Ersetzt null und ungueltige Werte (z.B. <c>"ServerUrl": null</c> in einer von Hand
-    /// bearbeiteten Datei) durch die Standardwerte. System.Text.Json setzt null auch bei
-    /// nicht-nullable Properties.
+    /// Replaces null and invalid values (e.g. <c>"ServerUrl": null</c> in a hand-edited file)
+    /// with the defaults. System.Text.Json sets null even on non-nullable properties.
     /// </summary>
     public AppSettings Normalize()
     {

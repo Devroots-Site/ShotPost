@@ -11,13 +11,13 @@ using ShotPost.Models;
 
 namespace ShotPost.Data;
 
-/// <summary>Eine erfolgreich gesendete Scheibe: welcher Inhalt (Hash) wann beim Server angekommen ist.</summary>
-public sealed record SyncedEntry(int ScheibenID, DateOnly Tag, string Hash, DateTime SyncedAt);
+/// <summary>A successfully sent Scheibe: which content (hash) reached the server and when.</summary>
+public sealed record SyncedEntry(int ScheibenID, DateOnly Day, string Hash, DateTime SyncedAt);
 
 /// <summary>
-/// Lokaler Sync-Store (SQLite, Datei sync.db neben settings.json). Merkt sich je Quelle und
-/// ScheibenID den zuletzt gesendeten Hash und protokolliert jeden Sync-Lauf.
-/// Die Meyton-Datenbank selbst bleibt unangetastet.
+/// Local sync store (SQLite, file sync.db next to settings.json). Remembers the last sent hash per
+/// source and ScheibenID and logs every sync run.
+/// The Meyton database itself is left untouched.
 /// </summary>
 public sealed class SyncStore
 {
@@ -75,9 +75,9 @@ public sealed class SyncStore
 
     public string FilePath { get; }
 
-    /// <summary>Zuletzt gesendeter Stand je ScheibenID (nur fuer bereits gesendete Scheiben).</summary>
+    /// <summary>Last sent state per ScheibenID (only for Scheiben that were already sent).</summary>
     public async Task<Dictionary<int, SyncedEntry>> GetSyncedAsync(
-        string quelle,
+        string source,
         IEnumerable<int> scheibenIds,
         CancellationToken ct = default
     )
@@ -92,7 +92,7 @@ public sealed class SyncStore
                     SELECT ScheibenID, Tag, Hash, SyncedAt FROM SyncedScheiben
                     WHERE Quelle = @quelle AND ScheibenID IN @ids
                     """,
-                    new { quelle, ids = chunk },
+                    new { quelle = source, ids = chunk },
                     cancellationToken: ct
                 )
             );
@@ -106,9 +106,9 @@ public sealed class SyncStore
         return result;
     }
 
-    /// <summary>Markiert Scheiben als gesendet (eine Transaktion je Aufruf).</summary>
+    /// <summary>Marks Scheiben as sent (one transaction per call).</summary>
     public async Task MarkSyncedAsync(
-        string quelle,
+        string source,
         IEnumerable<SyncedEntry> entries,
         CancellationToken ct = default
     )
@@ -125,9 +125,9 @@ public sealed class SyncStore
                 """,
                 entries.Select(e => new
                 {
-                    Quelle = quelle,
+                    Quelle = source,
                     e.ScheibenID,
-                    Tag = e.Tag.ToString(DateFormat, CultureInfo.InvariantCulture),
+                    Tag = e.Day.ToString(DateFormat, CultureInfo.InvariantCulture),
                     e.Hash,
                     SyncedAt = FormatTime(e.SyncedAt),
                 }),
@@ -138,10 +138,10 @@ public sealed class SyncStore
         await transaction.CommitAsync(ct);
     }
 
-    /// <summary>Anzahl der Scheiben eines Tages, die schon beim Server sind.</summary>
+    /// <summary>Number of Scheiben of a day that are already on the server.</summary>
     public async Task<int> CountSyncedAsync(
-        string quelle,
-        DateOnly tag,
+        string source,
+        DateOnly day,
         CancellationToken ct = default
     )
     {
@@ -149,7 +149,11 @@ public sealed class SyncStore
         return await connection.ExecuteScalarAsync<int>(
             new CommandDefinition(
                 "SELECT COUNT(*) FROM SyncedScheiben WHERE Quelle = @quelle AND Tag = @tag",
-                new { quelle, tag = tag.ToString(DateFormat, CultureInfo.InvariantCulture) },
+                new
+                {
+                    quelle = source,
+                    tag = day.ToString(DateFormat, CultureInfo.InvariantCulture),
+                },
                 cancellationToken: ct
             )
         );
@@ -173,7 +177,7 @@ public sealed class SyncStore
         );
     }
 
-    /// <summary>Die letzten Laeufe, neuester zuerst.</summary>
+    /// <summary>The most recent runs, newest first.</summary>
     public async Task<List<SyncRun>> GetRecentRunsAsync(int count, CancellationToken ct = default)
     {
         await using var connection = await OpenAsync(ct);
@@ -187,7 +191,7 @@ public sealed class SyncStore
         return rows.Select(r => r.ToRun()).ToList();
     }
 
-    /// <summary>Letzter erfolgreicher Lauf eines Ausloesers; <c>null</c> = keiner.</summary>
+    /// <summary>Last successful run for a trigger; <c>null</c> = none.</summary>
     public async Task<SyncRun?> GetLastSuccessfulRunAsync(
         SyncTrigger trigger,
         CancellationToken ct = default
@@ -201,7 +205,7 @@ public sealed class SyncStore
                 WHERE Ausloeser = @trigger AND Status = @status
                 ORDER BY Id DESC LIMIT 1
                 """,
-                new { trigger = (long)trigger, status = (long)SyncRunStatus.Erfolgreich },
+                new { trigger = (long)trigger, status = (long)SyncRunStatus.Succeeded },
                 cancellationToken: ct
             )
         );
@@ -258,7 +262,7 @@ public sealed class SyncStore
     private static DateOnly ParseDate(string value) =>
         DateOnly.ParseExact(value, DateFormat, CultureInfo.InvariantCulture);
 
-    // SQLite kennt nur INTEGER/TEXT: Zeilen werden ueber diese Hilfsklassen umgewandelt.
+    // SQLite only knows INTEGER/TEXT: rows are converted via these helper classes.
     private sealed class SyncedRow
     {
         public long ScheibenID { get; set; }
@@ -296,18 +300,18 @@ public sealed class SyncStore
                 Ausloeser = (long)r.Trigger,
                 Tage = string.Join(
                     ",",
-                    r.Tage.Select(t => t.ToString(DateFormat, CultureInfo.InvariantCulture))
+                    r.Days.Select(t => t.ToString(DateFormat, CultureInfo.InvariantCulture))
                 ),
-                AlleNeuSenden = r.AlleNeuSenden ? 1 : 0,
-                Neu = r.Neu,
-                Geaendert = r.Geaendert,
-                Unveraendert = r.Unveraendert,
-                Zurueckgestellt = r.Zurueckgestellt,
-                Offen = r.Offen,
-                Serien = r.Serien,
-                Treffer = r.Treffer,
+                AlleNeuSenden = r.ResendAll ? 1 : 0,
+                Neu = r.NewCount,
+                Geaendert = r.ChangedCount,
+                Unveraendert = r.UnchangedCount,
+                Zurueckgestellt = r.DeferredCount,
+                Offen = r.PendingCount,
+                Serien = r.SerienCount,
+                Treffer = r.TrefferCount,
                 Status = (long)r.Status,
-                Fehler = r.Fehler,
+                Fehler = r.Error,
             };
 
         public SyncRun ToRun() =>
@@ -317,19 +321,19 @@ public sealed class SyncStore
                 StartedAt = ParseTime(StartedAt),
                 FinishedAt = ParseTime(FinishedAt),
                 Trigger = (SyncTrigger)Ausloeser,
-                Tage = Tage.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                Days = Tage.Split(',', StringSplitOptions.RemoveEmptyEntries)
                     .Select(ParseDate)
                     .ToList(),
-                AlleNeuSenden = AlleNeuSenden != 0,
-                Neu = (int)Neu,
-                Geaendert = (int)Geaendert,
-                Unveraendert = (int)Unveraendert,
-                Zurueckgestellt = (int)Zurueckgestellt,
-                Offen = (int)Offen,
-                Serien = (int)Serien,
-                Treffer = (int)Treffer,
+                ResendAll = AlleNeuSenden != 0,
+                NewCount = (int)Neu,
+                ChangedCount = (int)Geaendert,
+                UnchangedCount = (int)Unveraendert,
+                DeferredCount = (int)Zurueckgestellt,
+                PendingCount = (int)Offen,
+                SerienCount = (int)Serien,
+                TrefferCount = (int)Treffer,
                 Status = (SyncRunStatus)Status,
-                Fehler = Fehler,
+                Error = Fehler,
             };
     }
 }

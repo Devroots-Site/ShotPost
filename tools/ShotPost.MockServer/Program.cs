@@ -1,13 +1,13 @@
-// Test-Server fuer ShotPost: nimmt POSTs auf jedem Pfad an und gibt den Inhalt in der Konsole aus.
+// Test server for ShotPost: accepts POSTs on any path and prints the content to the console.
 //
-//   dotnet run --project tools/ShotPost.MockServer [-- Optionen]
+//   dotnet run --project tools/ShotPost.MockServer [-- options]
 //
-//   --port <n>                  Port (Standard 5080)
-//   --fail                      startet im Fehlermodus (Antwort 500)
-//   --verbose                   gibt zusaetzlich das komplette JSON aus
-//   --require-header Name=Wert  ohne passenden Header Antwort 401
+//   --port <n>                   port (default 5080)
+//   --fail                       starts in failure mode (response 500)
+//   --verbose                    additionally prints the complete JSON
+//   --require-header Name=Value  response 401 without a matching header
 //
-// Tasten zur Laufzeit: F = Fehlermodus an/aus, V = ausfuehrlich an/aus, Q = beenden.
+// Keys at runtime: F = failure mode on/off, V = verbose on/off, Q = quit.
 
 using System.Text;
 using System.Text.Json;
@@ -23,31 +23,31 @@ if (options is null)
 var state = new ServerState { Fail = options.Fail, Verbose = options.Verbose };
 var output = new RequestPrinter(options);
 
-// Leere args: die eigenen Optionen sollen nicht als ASP.NET-Konfiguration gelesen werden.
+// Empty args: our own options must not be read as ASP.NET configuration.
 var builder = WebApplication.CreateBuilder([]);
 builder.WebHost.UseUrls($"http://localhost:{options.Port}");
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
-// Ein belegter Port wird unten verstaendlich gemeldet, nicht als Stacktrace des Hosts.
+// A port already in use is reported clearly below, not as a stack trace from the host.
 builder.Logging.AddFilter("Microsoft.Extensions.Hosting", LogLevel.None);
 var app = builder.Build();
 
 app.MapPost("/{**pfad}", async (HttpRequest request) =>
 {
-    var nummer = state.NextRequestNumber();
+    var number = state.NextRequestNumber();
     using var reader = new StreamReader(request.Body);
     var body = await reader.ReadToEndAsync(request.HttpContext.RequestAborted);
     var length = Encoding.UTF8.GetByteCount(body);
 
     if (options.RequiredHeader is { } required)
     {
-        // TryGetValue: ein fehlender Header darf nicht als leerer Wert durchgehen.
+        // TryGetValue: a missing header must not pass as an empty value.
         if (
             !request.Headers.TryGetValue(required.Name, out var values)
             || values.ToString() != required.Value
         )
         {
-            output.PrintRejected(nummer, request, length, "401 – Header fehlt oder falsch");
+            output.PrintRejected(number, request, length, "401 – Header fehlt oder falsch");
             return Results.Json(
                 new { ok = false, fehler = "Header fehlt oder falsch" },
                 statusCode: 401
@@ -62,7 +62,7 @@ app.MapPost("/{**pfad}", async (HttpRequest request) =>
     }
     catch (JsonException ex)
     {
-        output.PrintRejected(nummer, request, length, $"400 – kein gueltiges JSON: {ex.Message}");
+        output.PrintRejected(number, request, length, $"400 – kein gueltiges JSON: {ex.Message}");
         return Results.Json(new { ok = false, fehler = "Kein gueltiges JSON" }, statusCode: 400);
     }
 
@@ -70,18 +70,18 @@ app.MapPost("/{**pfad}", async (HttpRequest request) =>
     {
         if (document.RootElement.ValueKind != JsonValueKind.Object)
         {
-            output.PrintRejected(nummer, request, length, "400 – JSON-Objekt erwartet");
+            output.PrintRejected(number, request, length, "400 – JSON-Objekt erwartet");
             return Results.Json(
                 new { ok = false, fehler = "JSON-Objekt erwartet" },
                 statusCode: 400
             );
         }
 
-        // Modus einmal lesen, damit Konsolenausgabe und Antwort zusammenpassen (F kann jederzeit kommen).
+        // Read the mode once so console output and response match (F can come at any time).
         var fail = state.Fail;
         var verbose = state.Verbose;
         var counts = PayloadCounts.From(document.RootElement);
-        output.PrintPayload(nummer, request, length, document.RootElement, counts, fail, verbose);
+        output.PrintPayload(number, request, length, document.RootElement, counts, fail, verbose);
 
         return fail
             ? Results.Json(
@@ -116,7 +116,7 @@ catch (IOException ex)
 }
 output.PrintStartup(state);
 
-// Tastatur nur abfragen, wenn eine echte Konsole dranhaengt (nicht bei umgeleiteter Eingabe).
+// Only poll the keyboard when a real console is attached (not with redirected input).
 if (!Console.IsInputRedirected)
 {
     _ = Task.Run(async () =>

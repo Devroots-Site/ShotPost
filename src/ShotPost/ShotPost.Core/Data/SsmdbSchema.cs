@@ -4,15 +4,15 @@ using System.Collections.Generic;
 namespace ShotPost.Data;
 
 /// <summary>
-/// Beschreibt, welche Spalten in der angebundenen SSMDB2 tatsaechlich existieren.
-/// Statt nach Versionsnummer zu verzweigen (die steht nicht in der Datenbank), wird
-/// per Feature-Erkennung gearbeitet. Das deckt auch unbekannte Zwischenversionen ab.
+/// Describes which columns actually exist in the connected SSMDB2.
+/// Instead of branching on a version number (which is not stored in the database), it uses
+/// feature detection. This also covers unknown intermediate versions.
 /// </summary>
 public sealed class SsmdbSchema
 {
-    public const string TabelleScheiben = "Scheiben";
-    public const string TabelleSerien = "Serien";
-    public const string TabelleTreffer = "Treffer";
+    public const string ScheibenTableName = "Scheiben";
+    public const string SerienTableName = "Serien";
+    public const string TrefferTableName = "Treffer";
 
     private readonly Dictionary<string, HashSet<string>> _columns;
 
@@ -30,12 +30,12 @@ public sealed class SsmdbSchema
     public bool Has(string table, string column) =>
         _columns.TryGetValue(table, out var cols) && cols.Contains(column);
 
-    // Aenderungen gegenueber V5
-    public bool HasStandNrText => Has(TabelleScheiben, "StandNrText"); // ab V8
-    public bool HasTrefferSerie => Has(TabelleTreffer, "Serie"); // ab V8
-    public bool HasBesterTeiler001 => Has(TabelleScheiben, "BesterTeiler001"); // ab V9
+    // Changes compared to V5
+    public bool HasStandNrText => Has(ScheibenTableName, "StandNrText"); // since V8
+    public bool HasTrefferSerie => Has(TrefferTableName, "Serie"); // since V8
+    public bool HasBesterTeiler001 => Has(ScheibenTableName, "BesterTeiler001"); // since V9
 
-    /// <summary>Grobe Einordnung fuer Logs/Anzeige. V5 und V7 sind an den Spaltennamen nicht unterscheidbar.</summary>
+    /// <summary>Rough classification for logs/display. V5 and V7 cannot be told apart by their column names.</summary>
     public string VersionLabel =>
         HasBesterTeiler001 ? "V9 oder neuer"
         : HasStandNrText || HasTrefferSerie ? "V8"

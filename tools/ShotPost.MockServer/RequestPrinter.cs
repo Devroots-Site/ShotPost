@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace ShotPost.MockServer;
 
-/// <summary>Anzahl der Zeilen je Tabelle im empfangenen Payload.</summary>
+/// <summary>Number of rows per table in the received payload.</summary>
 public sealed record PayloadCounts(int Scheiben, int Serien, int Treffer)
 {
     public static PayloadCounts From(JsonElement root) =>
@@ -17,10 +17,10 @@ public sealed record PayloadCounts(int Scheiben, int Serien, int Treffer)
             : 0;
 }
 
-/// <summary>Gibt Requests lesbar und farbig in der Konsole aus.</summary>
+/// <summary>Prints requests to the console in a readable, colored form.</summary>
 public sealed class RequestPrinter(ServerOptions options)
 {
-    /// <summary>Diese Header sagen beim Testen nichts aus und werden nicht angezeigt.</summary>
+    /// <summary>These headers are meaningless for testing and are not shown.</summary>
     private static readonly HashSet<string> IgnoredHeaders = new(StringComparer.OrdinalIgnoreCase)
     {
         "Host",
@@ -32,14 +32,14 @@ public sealed class RequestPrinter(ServerOptions options)
         "traceparent",
     };
 
-    // Umlaute lesbar ausgeben statt als \u-Escapes (nur Konsolenausgabe).
+    // Print umlauts readably instead of as \u escapes (console output only).
     private static readonly JsonSerializerOptions IndentedJson = new()
     {
         WriteIndented = true,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    // Requests kommen parallel an: Ausgaben duerfen sich nicht mischen.
+    // Requests arrive in parallel: outputs must not interleave.
     private readonly Lock _consoleLock = new();
 
     public void PrintStartup(ServerState state)
@@ -66,17 +66,17 @@ public sealed class RequestPrinter(ServerOptions options)
             WriteMode(state);
     }
 
-    public void PrintRejected(int nummer, HttpRequest request, int length, string reason)
+    public void PrintRejected(int number, HttpRequest request, int length, string reason)
     {
         lock (_consoleLock)
         {
-            WriteRequestHeader(nummer, request, length);
+            WriteRequestHeader(number, request, length);
             Write(ConsoleColor.Red, $"  -> {reason}\n\n");
         }
     }
 
     public void PrintPayload(
-        int nummer,
+        int number,
         HttpRequest request,
         int length,
         JsonElement root,
@@ -87,7 +87,7 @@ public sealed class RequestPrinter(ServerOptions options)
     {
         lock (_consoleLock)
         {
-            WriteRequestHeader(nummer, request, length);
+            WriteRequestHeader(number, request, length);
             Console.WriteLine(
                 $"  {counts.Scheiben} Scheiben · {counts.Serien} Serien · {counts.Treffer} Treffer"
             );
@@ -114,8 +114,8 @@ public sealed class RequestPrinter(ServerOptions options)
     }
 
     /// <summary>
-    /// Eine Zeile je Scheibe. Die Feldauswahl in ShotPost ist frei, deshalb nur Felder zeigen, die
-    /// tatsaechlich im Payload stehen.
+    /// One line per Scheibe. The field selection in ShotPost is configurable, so only show fields
+    /// that are actually in the payload.
     /// </summary>
     private static string DescribeScheibe(JsonElement scheibe)
     {
@@ -149,7 +149,7 @@ public sealed class RequestPrinter(ServerOptions options)
 
     private static string? Field(JsonElement element, string name)
     {
-        // Elemente von "Scheiben" muessen keine Objekte sein (z.B. [1,2]).
+        // Elements of "Scheiben" need not be objects (e.g. [1,2]).
         if (
             element.ValueKind != JsonValueKind.Object
             || !element.TryGetProperty(name, out var value)
@@ -164,10 +164,10 @@ public sealed class RequestPrinter(ServerOptions options)
         };
     }
 
-    private void WriteRequestHeader(int nummer, HttpRequest request, int length)
+    private void WriteRequestHeader(int number, HttpRequest request, int length)
     {
         var time = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        Write(ConsoleColor.Yellow, $"[{time}] #{nummer} POST {request.Path} ({length} Bytes)\n");
+        Write(ConsoleColor.Yellow, $"[{time}] #{number} POST {request.Path} ({length} Bytes)\n");
 
         foreach (var header in request.Headers)
         {
@@ -180,7 +180,7 @@ public sealed class RequestPrinter(ServerOptions options)
         }
     }
 
-    /// <summary>Geheimnisse (Authorization, Keys, Tokens, der erwartete Header) nur angedeutet zeigen.</summary>
+    /// <summary>Show secrets (Authorization, keys, tokens, expected header) only partially.</summary>
     private string Mask(string name, string value)
     {
         var secret =

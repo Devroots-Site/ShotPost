@@ -1,29 +1,29 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Desktop-App ShotPost (Avalonia). Logik ohne Oberflaeche liegt in ShotPost.Core,
-       die Installer daneben unter src/ShotPost/installer/. -->
+  <!-- ShotPost desktop app (Avalonia). Logic without UI lives in ShotPost.Core,
+       the installers next to it under src/ShotPost/installer/. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Programm, avares://-URIs und Namespaces heissen weiter "ShotPost". -->
+    <!-- Executable, avares:// URIs and namespaces keep the name "ShotPost". -->
     <AssemblyName>ShotPost</AssemblyName>
     <RootNamespace>ShotPost</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\avalonia-logo.ico</ApplicationIcon>
-    <!-- Version der Installer; die Release-Pipeline ueberschreibt sie mit dem Git-Tag (v1.2.3). -->
+    <!-- Installer version; the release pipeline overrides it with the Git tag (v1.2.3). -->
     <Version>0.1.0</Version>
     <Product>ShotPost</Product>
   </PropertyGroup>
 
-  <!-- dotnet publish (Installer): eigenstaendig lauffaehig, ohne Debug-Symbole und XML-Doku. -->
+  <!-- dotnet publish (installers): self-contained, without debug symbols and XML docs. -->
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
     <SelfContained>true</SelfContained>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <PublishDocumentationFile>false</PublishDocumentationFile>
-    <!-- Auch die XML-Doku von ShotPost.Core nicht mitnehmen. -->
+    <!-- Also leave out the XML docs of ShotPost.Core. -->
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
   </PropertyGroup>
 
-  <!-- Benutzerdaten (settings.json, sync.db) beim Debuggen nie mitnehmen. -->
+  <!-- Never include user data (settings.json, sync.db) when debugging. -->
   <ItemGroup>
     <None Remove="**\settings.json;**\*.db" />
     <Content Remove="**\settings.json;**\*.db" />

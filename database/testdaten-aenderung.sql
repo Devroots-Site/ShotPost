@@ -1,11 +1,11 @@
 -- =====================================================================
--- Aenderung simulieren (nach Database/testdaten-sync.sql und einem ersten Sync)
+-- Simulate a change (after Database/testdaten-sync.sql and a first sync)
 --
--- Die Aufsicht korrigiert bei Anna Mueller (ScheibenID 101) den 2. Treffer um
--- +1,0 Ringe. Die Scheibe hat danach einen neuen Hash und muss beim naechsten
--- Sync als "Geaendert" erneut gesendet werden. Mehrfach ausfuehren = weitere Aenderung.
+-- The range officer corrects Anna Mueller's 2nd Treffer (ScheibenID 101) by
+-- +1.0 rings. The Scheibe then has a new hash and must be sent again as
+-- "Geaendert" on the next sync. Running it again = another change.
 --
--- Einspielen (Beispiel V9):
+-- Import (example V9):
 --   docker exec -i shotpost-ssmdb-v9 mariadb -ushotpost -pshotpost ssmdb2_v9 < Database/testdaten-aenderung.sql
 -- =====================================================================
 

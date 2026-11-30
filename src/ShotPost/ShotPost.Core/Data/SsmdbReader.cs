@@ -10,10 +10,10 @@ using ShotPost.Models;
 
 namespace ShotPost.Data;
 
-/// <summary>Eine Seite Zeilen einer SSMDB2-Tabelle. <see cref="Rows"/> ist eine List&lt;Scheibe|Serie|Treffer&gt;.</summary>
+/// <summary>One page of rows from an SSMDB2 table. <see cref="Rows"/> is a List&lt;Scheibe|Serie|Treffer&gt;.</summary>
 public sealed record SsmdbPage(IList Rows, long TotalCount, string VersionLabel);
 
-/// <summary>Alle Scheiben eines Tages mit ihren Serien und Treffern.</summary>
+/// <summary>All Scheiben of a day with their Serien and Treffer.</summary>
 public sealed record SsmdbDayData(
     List<Scheibe> Scheiben,
     List<Serie> Serien,
@@ -21,7 +21,7 @@ public sealed record SsmdbDayData(
     string VersionLabel
 );
 
-/// <summary>Lesender Zugriff auf die Meyton-Datenbank. Fuehrt ausschliesslich SELECTs aus.</summary>
+/// <summary>Read-only access to the Meyton database. Executes SELECTs only.</summary>
 public static class SsmdbReader
 {
     public static MySqlConnectionStringBuilder BuildConnectionString(AppSettings s) =>
@@ -44,11 +44,11 @@ public static class SsmdbReader
             ConnectionTimeout = 5,
         };
 
-    /// <param name="settings">Zugangsdaten.</param>
-    /// <param name="table">SsmdbSchema.TabelleScheiben, TabelleSerien oder TabelleTreffer.</param>
-    /// <param name="limit">Zeilen pro Seite; <c>null</c> = alle.</param>
-    /// <param name="offset">Anzahl zu ueberspringender Zeilen.</param>
-    /// <param name="ct">Abbruch.</param>
+    /// <param name="settings">Connection credentials.</param>
+    /// <param name="table">SsmdbSchema.ScheibenTableName, SerienTableName or TrefferTableName.</param>
+    /// <param name="limit">Rows per page; <c>null</c> = all.</param>
+    /// <param name="offset">Number of rows to skip.</param>
+    /// <param name="ct">Cancellation.</param>
     public static async Task<SsmdbPage> ReadPageAsync(
         AppSettings settings,
         string table,
@@ -64,12 +64,12 @@ public static class SsmdbReader
         await connection.OpenAsync(ct);
         var schema = await SsmdbSchemaDetector.DetectAsync(connection, databaseName, ct);
 
-        // Tabellenname stammt aus der festen Liste unten, nie aus Nutzereingaben.
+        // The table name comes from the fixed list below, never from user input.
         var sql = table switch
         {
-            SsmdbSchema.TabelleScheiben => SsmdbQueries.Scheiben(schema),
-            SsmdbSchema.TabelleSerien => SsmdbQueries.Serien(schema),
-            SsmdbSchema.TabelleTreffer => SsmdbQueries.Treffer(schema),
+            SsmdbSchema.ScheibenTableName => SsmdbQueries.Scheiben(schema),
+            SsmdbSchema.SerienTableName => SsmdbQueries.Serien(schema),
+            SsmdbSchema.TrefferTableName => SsmdbQueries.Treffer(schema),
             _ => throw new ArgumentException($"Unbekannte Tabelle '{table}'.", nameof(table)),
         };
 
@@ -87,24 +87,24 @@ public static class SsmdbReader
         var query = new CommandDefinition(sql, param, cancellationToken: ct);
         IList rows = table switch
         {
-            SsmdbSchema.TabelleScheiben => await QueryAsync<Scheibe>(connection, query),
-            SsmdbSchema.TabelleSerien => await QueryAsync<Serie>(connection, query),
+            SsmdbSchema.ScheibenTableName => await QueryAsync<Scheibe>(connection, query),
+            SsmdbSchema.SerienTableName => await QueryAsync<Serie>(connection, query),
             _ => await QueryAsync<Treffer>(connection, query),
         };
 
         return new SsmdbPage(rows, total, schema.VersionLabel);
     }
 
-    /// <summary>Anzahl ScheibenIDs je "IN (...)"-Abfrage.</summary>
+    /// <summary>Number of ScheibenIDs per "IN (...)" query.</summary>
     private const int IdChunkSize = 500;
 
     /// <summary>
-    /// Liest alle Scheiben eines Tages samt ihren Serien und Treffern. Der Tag richtet sich nach
-    /// Scheiben.Zeitstempel; ist der leer, nach Startzeit.
+    /// Reads all Scheiben of a day together with their Serien and Treffer. The day is determined by
+    /// Scheiben.Zeitstempel; if that is empty, by Startzeit.
     /// </summary>
     public static async Task<SsmdbDayData> ReadDayAsync(
         AppSettings settings,
-        DateOnly tag,
+        DateOnly day,
         CancellationToken ct = default
     )
     {
@@ -115,17 +115,17 @@ public static class SsmdbReader
         await connection.OpenAsync(ct);
         var schema = await SsmdbSchemaDetector.DetectAsync(connection, databaseName, ct);
 
-        var von = tag.ToDateTime(TimeOnly.MinValue);
-        var bis = von.AddDays(1);
-        const string tagFilter =
+        var start = day.ToDateTime(TimeOnly.MinValue);
+        var end = start.AddDays(1);
+        const string dayFilter =
             "(`Zeitstempel` >= @von AND `Zeitstempel` < @bis)"
             + " OR (`Zeitstempel` IS NULL AND `Startzeit` >= @von AND `Startzeit` < @bis)";
 
         var scheiben = await QueryAsync<Scheibe>(
             connection,
             new CommandDefinition(
-                SsmdbQueries.Scheiben(schema, tagFilter),
-                new { von, bis },
+                SsmdbQueries.Scheiben(schema, dayFilter),
+                new { von = start, bis = end },
                 cancellationToken: ct
             )
         );
@@ -134,7 +134,7 @@ public static class SsmdbReader
         var treffer = new List<Treffer>();
         foreach (var chunk in scheiben.Select(s => s.ScheibenID).Chunk(IdChunkSize))
         {
-            // Dapper expandiert "IN @ids" zu einer Parameterliste.
+            // Dapper expands "IN @ids" into a parameter list.
             var param = new { ids = chunk };
             serien.AddRange(
                 await QueryAsync<Serie>(
@@ -161,7 +161,7 @@ public static class SsmdbReader
         return new SsmdbDayData(scheiben, serien, treffer, schema.VersionLabel);
     }
 
-    // Dapper mappt Spalten ueber den Namen auf die Properties (Gross-/Kleinschreibung egal).
+    // Dapper maps columns to properties by name (case-insensitive).
     private static async Task<List<T>> QueryAsync<T>(
         MySqlConnection connection,
         CommandDefinition query

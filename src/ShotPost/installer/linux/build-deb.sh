@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Baut das Paket fuer Debian/Ubuntu: src/ShotPost/installer/out/shotpost_<Version>_<arch>.deb
-# Laeuft unter Linux (braucht dpkg-deb und das .NET-SDK). Unter Windows: build-docker.ps1.
+# Builds the package for Debian/Ubuntu: src/ShotPost/installer/out/shotpost_<version>_<arch>.deb
+# Runs on Linux (needs dpkg-deb and the .NET SDK). On Windows: build-docker.ps1.
 #
-#   ./src/ShotPost/installer/linux/build-deb.sh                      # Version aus ShotPost.Desktop.csproj, linux-x64
+#   ./src/ShotPost/installer/linux/build-deb.sh                      # version from ShotPost.Desktop.csproj, linux-x64
 #   RID=linux-arm64 ./src/ShotPost/installer/linux/build-deb.sh 1.2.0
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
@@ -14,7 +14,7 @@ rm -rf "$PKG"
 stage_files "$PKG"
 mkdir -p "$PKG/DEBIAN"
 
-# Bibliotheken, die .NET bzw. Avalonia zur Laufzeit nachladen (ICU, OpenSSL fuer HTTPS, X11).
+# Libraries that .NET and Avalonia load at runtime (ICU, OpenSSL for HTTPS, X11).
 cat > "$PKG/DEBIAN/control" <<EOF
 Package: shotpost
 Version: $PKG_VERSION
@@ -28,7 +28,7 @@ Description: Meyton-Ergebnisse an einen Server senden
  Liest Ergebnisse aus der Meyton-Datenbank (SSMDB2) und sendet sie an einen Server.
 EOF
 
-# install.id nur bei der Erstinstallation anlegen (Update: bleibt, Einstellungen bleiben).
+# Create install.id only on first install (update: it stays, settings stay).
 cat > "$PKG/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
@@ -40,7 +40,7 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q
 exit 0
 EOF
 
-# Beim Entfernen (nicht beim Update) den Marker loeschen: naechste Installation ist frisch.
+# On removal (not on update) delete the marker: the next install is a fresh one.
 cat > "$PKG/DEBIAN/postrm" <<'EOF'
 #!/bin/sh
 set -e

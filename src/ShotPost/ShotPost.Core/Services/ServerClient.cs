@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -8,16 +9,16 @@ using ShotPost.Models;
 
 namespace ShotPost.Services;
 
-/// <summary>Der Server hat nicht mit HTTP 2xx geantwortet.</summary>
+/// <summary>The server did not respond with HTTP 2xx.</summary>
 public sealed class SyncServerException(string message) : Exception(message);
 
-/// <summary>Sendet Payloads per POST an die in den Einstellungen hinterlegte Server-Adresse.</summary>
+/// <summary>Sends payloads via POST to the server address configured in the settings.</summary>
 public static class ServerClient
 {
     public static readonly JsonSerializerOptions JsonOptions = new();
 
-    // Keine automatischen Umleitungen: .NET wuerde aus dem POST ein GET ohne Body machen, und eine
-    // 2xx-Antwort der Zielseite saehe wie ein erfolgreicher Sync aus.
+    // No automatic redirects: .NET would turn the POST into a GET without a body, and a
+    // 2xx response from the target page would look like a successful sync.
     private static readonly HttpClient Http = new(
         new SocketsHttpHandler { AllowAutoRedirect = false }
     )
@@ -26,7 +27,7 @@ public static class ServerClient
     };
 
     /// <exception cref="SyncServerException">
-    /// Antwort ohne Erfolgsstatus, Umleitung oder ungueltiger Zusatz-Header.
+    /// Response without a success status, a redirect, or an invalid extra header.
     /// </exception>
     public static async Task PostAsync(AppSettings settings, object payload, CancellationToken ct)
     {
@@ -44,22 +45,55 @@ public static class ServerClient
                 $"Der Header '{headerName}' ist ungültig oder nicht erlaubt und wurde nicht gesendet."
             );
 
-        using var response = await Http.SendAsync(request, ct);
+        // ResponseHeadersRead: the body of an error response is only read partially (ReadShortBodyAsync).
+        using var response = await Http.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            ct
+        );
         if (response.IsSuccessStatusCode)
             return;
 
-        if ((int)response.StatusCode is >= 300 and < 400)
+        var status = (int)response.StatusCode;
+        if (status is >= 300 and < 400)
             throw new SyncServerException(
-                $"Server leitet um ({(int)response.StatusCode}) nach {response.Headers.Location} – "
-                    + "bitte die Server-Adresse in den Einstellungen anpassen."
+                $"Der Server leitet auf eine andere Adresse um ({status} nach {response.Headers.Location}). "
+                    + "Bitte die Server-Adresse unter Einstellungen › Server anpassen."
             );
 
-        var body = await response.Content.ReadAsStringAsync(ct);
-        if (body.Length > 200)
-            body = body[..200] + "…";
+        var hint = status switch
+        {
+            401 or 403 =>
+                "Der Server hat den Zugang abgelehnt. Prüfe den Zugangsschlüssel unter Einstellungen › Server.",
+            404 =>
+                "Unter dieser Server-Adresse wurde nichts gefunden. Prüfe die Adresse unter Einstellungen › Server.",
+            >= 500 =>
+                "Der Server hat einen Fehler gemeldet. Versuche es später erneut oder wende dich an den Server-Betreiber.",
+            _ => "Der Server hat die Daten nicht angenommen.",
+        };
+        var body = await ReadShortBodyAsync(response.Content, ct);
         throw new SyncServerException(
-            $"Server antwortet mit {(int)response.StatusCode} {response.ReasonPhrase}"
-                + (body.Length > 0 ? $": {body}" : ".")
+            $"{hint} (Server: {status} {response.ReasonPhrase}"
+                + (body.Length > 0 ? $": {body})" : ")")
         );
+    }
+
+    /// <summary>
+    /// Reads at most 200 characters of the error response. HTML error pages are omitted; in the
+    /// UI they would just be unreadable source code.
+    /// </summary>
+    private static async Task<string> ReadShortBodyAsync(HttpContent content, CancellationToken ct)
+    {
+        const int MaxChars = 200;
+        var mediaType = content.Headers.ContentType?.MediaType ?? "";
+        if (mediaType.Contains("html", StringComparison.OrdinalIgnoreCase))
+            return "";
+
+        await using var stream = await content.ReadAsStreamAsync(ct);
+        using var reader = new StreamReader(stream);
+        var buffer = new char[MaxChars + 1];
+        var read = await reader.ReadBlockAsync(buffer.AsMemory(), ct);
+        var text = new string(buffer, 0, Math.Min(read, MaxChars)).Trim();
+        return read > MaxChars ? text + "…" : text;
     }
 }

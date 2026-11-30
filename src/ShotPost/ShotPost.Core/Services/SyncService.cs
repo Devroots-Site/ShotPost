@@ -14,24 +14,33 @@ using ShotPost.Models;
 
 namespace ShotPost.Services;
 
-/// <summary>Ergebnis des Abgleichs eines Tages: jede Scheibe mit ihrem Sync-Zustand.</summary>
-public sealed record SyncPlan(DateOnly Tag, IReadOnlyList<SyncItem> Items, string VersionLabel)
+/// <summary>Result of comparing a day: every Scheibe with its sync state.</summary>
+public sealed record SyncPlan(DateOnly Day, IReadOnlyList<SyncItem> Items, string VersionLabel)
 {
     public int Count(SyncItemState state) => Items.Count(i => i.State == state);
 }
 
+/// <summary>Missing part of the setup, see <see cref="SyncService.FindConfigurationProblem"/>.</summary>
+public enum ConfigurationProblem
+{
+    None,
+    Database,
+    Server,
+    Data,
+}
+
 /// <summary>
-/// Synchronisiert Scheiben (mit Serien und Treffern) an den Server. Ablauf je Tag:
-/// lesen -> Hash je Scheibe -> Abgleich mit dem lokalen SyncStore -> neue/geaenderte in Batches
-/// senden -> nach jedem erfolgreichen Batch markieren. Siehe docs/development/architektur/sync.md.
+/// Synchronizes Scheiben (with Serien and Treffer) to the server. Flow per day:
+/// read -> hash per Scheibe -> compare with the local SyncStore -> send new/changed ones in batches
+/// -> mark after each successful batch. See docs/development/architektur/sync.md.
 /// </summary>
 public sealed class SyncService(SettingsService settingsService, SyncStore store)
 {
-    /// <summary>Scheiben je POST.</summary>
+    /// <summary>Scheiben per POST.</summary>
     public const int BatchSize = 25;
 
-    /// <summary>So lange muss eine Scheibe unveraendert sein, bevor sie gesendet wird.</summary>
-    public static readonly TimeSpan Ruhezeit = TimeSpan.FromSeconds(60);
+    /// <summary>How long a Scheibe must stay unchanged before it is sent.</summary>
+    public static readonly TimeSpan QuietPeriod = TimeSpan.FromSeconds(60);
 
     private readonly SemaphoreSlim _runLock = new(1, 1);
 
@@ -39,17 +48,17 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
 
     public bool IsRunning { get; private set; }
 
-    /// <summary>Zuletzt abgeschlossener Lauf (auch aus einer frueheren Sitzung).</summary>
+    /// <summary>Last completed run (also from an earlier session).</summary>
     public SyncRun? LastRun { get; private set; }
 
     public event Action? RunStarted;
 
-    /// <summary>(gesendet, gesamt) in Scheiben.</summary>
+    /// <summary>(sent, total) in Scheiben.</summary>
     public event Action<int, int>? Progress;
 
     public event Action<SyncRun>? RunCompleted;
 
-    /// <summary>Laedt den letzten Lauf aus dem Store. Fehler hier sind nicht kritisch.</summary>
+    /// <summary>Loads the last run from the store. Errors here are not critical.</summary>
     public async Task InitializeAsync()
     {
         try
@@ -58,58 +67,68 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         }
         catch (Exception)
         {
-            // Nur Anzeige: ohne lesbaren Store gibt es eben keinen letzten Lauf.
+            // Display only: without a readable store there simply is no last run.
             LastRun = null;
         }
     }
 
-    /// <summary>Kennung der Meyton-Datenbank im Store, damit ein DB-Wechsel nichts vermischt.</summary>
+    /// <summary>Identifier of the Meyton database in the store, so switching databases mixes nothing up.</summary>
     public static string SourceKey(AppSettings s) =>
         $"{s.DbHost.Trim()}:{s.DbPort}/{s.DbName.Trim()}";
 
     /// <summary>
-    /// Fehlermeldung, wenn Datenbank oder Server nicht eingerichtet sind oder keine Tabelle zum
-    /// Senden ausgewaehlt ist; sonst <c>null</c>.
+    /// Error message if the database or server is not configured or no table is selected for
+    /// sending; otherwise <c>null</c>.
     /// </summary>
-    public static string? CheckConfiguration(AppSettings s)
+    public static string? CheckConfiguration(AppSettings s) =>
+        FindConfigurationProblem(s) switch
+        {
+            ConfigurationProblem.Database => "Die Meyton-Datenbank ist nicht eingerichtet.",
+            ConfigurationProblem.Server => "Es ist keine gültige Server-Adresse eingerichtet.",
+            ConfigurationProblem.Data => "Es ist keine Tabelle zum Senden ausgewählt.",
+            _ => null,
+        };
+
+    /// <summary>Which part of the setup is missing first (the UI opens the matching tab).</summary>
+    public static ConfigurationProblem FindConfigurationProblem(AppSettings s)
     {
         if (
             string.IsNullOrWhiteSpace(s.DbHost)
             || string.IsNullOrWhiteSpace(s.DbUser)
             || string.IsNullOrWhiteSpace(s.DbName)
         )
-            return "Die Meyton-Datenbank ist nicht eingerichtet.";
+            return ConfigurationProblem.Database;
 
         if (
             !Uri.TryCreate(s.ServerUrl.Trim(), UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
         )
-            return "Es ist keine gültige Server-Adresse eingerichtet.";
+            return ConfigurationProblem.Server;
 
         if (!s.SendScheiben && !s.SendSerien && !s.SendTreffer)
-            return "Es ist keine Tabelle zum Senden ausgewählt.";
+            return ConfigurationProblem.Data;
 
-        return null;
+        return ConfigurationProblem.None;
     }
 
-    /// <summary>Gleicht einen Tag ab, ohne etwas zu senden (Vorschau im Reiter „Sync manuell“).</summary>
-    public Task<SyncPlan> PlanAsync(DateOnly tag, CancellationToken ct = default) =>
-        Task.Run(() => PlanAsync(settingsService.Load(), tag, ct), ct);
+    /// <summary>Compares a day without sending anything (preview in the „Tag nachsenden“ tab).</summary>
+    public Task<SyncPlan> PlanAsync(DateOnly day, CancellationToken ct = default) =>
+        Task.Run(() => PlanAsync(settingsService.Load(), day, ct), ct);
 
-    /// <summary>Wiederholt den letzten Lauf mit denselben Tagen.</summary>
+    /// <summary>Repeats the last run with the same days.</summary>
     public Task<SyncRun?> RetryLastAsync(CancellationToken ct = default) =>
         LastRun is { } last
-            ? RunAsync(last.Tage, SyncTrigger.Wiederholung, last.AlleNeuSenden, ct)
-            : RunAsync([DateOnly.FromDateTime(DateTime.Now)], SyncTrigger.Wiederholung, false, ct);
+            ? RunAsync(last.Days, SyncTrigger.Retry, last.ResendAll, ct)
+            : RunAsync([DateOnly.FromDateTime(DateTime.Now)], SyncTrigger.Retry, false, ct);
 
     /// <summary>
-    /// Fuehrt einen Lauf aus. Liefert <c>null</c>, wenn bereits ein Lauf aktiv ist.
-    /// Wirft nicht: Fehler stehen im zurueckgegebenen <see cref="SyncRun"/>.
+    /// Executes a run. Returns <c>null</c> if a run is already active.
+    /// Does not throw: errors are recorded in the returned <see cref="SyncRun"/>.
     /// </summary>
     public async Task<SyncRun?> RunAsync(
-        IReadOnlyList<DateOnly> tage,
+        IReadOnlyList<DateOnly> days,
         SyncTrigger trigger,
-        bool alleNeuSenden,
+        bool resendAll,
         CancellationToken ct = default
     )
     {
@@ -120,8 +139,8 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         {
             StartedAt = DateTime.Now,
             Trigger = trigger,
-            Tage = tage,
-            AlleNeuSenden = alleNeuSenden,
+            Days = days,
+            ResendAll = resendAll,
         };
         try
         {
@@ -137,8 +156,8 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            run.Status = SyncRunStatus.Abgebrochen;
-            run.Fehler = "Der Sync wurde abgebrochen.";
+            run.Status = SyncRunStatus.Cancelled;
+            run.Error = "Der Sync wurde abgebrochen.";
         }
         catch (OperationCanceledException)
         {
@@ -155,11 +174,11 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
                         or IOException
             )
         {
-            Fail(run, ex.Message);
+            Fail(run, ErrorText.Describe(ex));
         }
         catch (Exception ex)
         {
-            // Z.B. Mapping-Fehler aus Dapper oder eine defekte Zeile im SyncStore.
+            // E.g. mapping errors from Dapper or a corrupt row in the SyncStore.
             Fail(run, $"Unerwarteter Fehler: {ex.Message}");
         }
         finally
@@ -183,30 +202,30 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
 
     private async Task ExecuteAsync(AppSettings settings, SyncRun run, CancellationToken ct)
     {
-        // Erst alle Tage abgleichen, damit der Fortschritt die Gesamtzahl kennt.
-        var zuSenden = new List<SyncItem>();
-        foreach (var tag in run.Tage)
+        // Compare all days first so the progress knows the total count.
+        var toSend = new List<SyncItem>();
+        foreach (var day in run.Days)
         {
-            // Lesen, Hashen und Abgleichen abseits des UI-Threads.
-            var plan = await Task.Run(() => PlanAsync(settings, tag, ct), ct);
-            run.Zurueckgestellt += plan.Count(SyncItemState.Zurueckgestellt);
+            // Read, hash and compare off the UI thread.
+            var plan = await Task.Run(() => PlanAsync(settings, day, ct), ct);
+            run.DeferredCount += plan.Count(SyncItemState.Deferred);
             foreach (var item in plan.Items)
             {
-                if (item.State is SyncItemState.Neu or SyncItemState.Geaendert)
-                    zuSenden.Add(item);
-                else if (item.State == SyncItemState.Unveraendert && run.AlleNeuSenden)
-                    zuSenden.Add(item);
-                else if (item.State == SyncItemState.Unveraendert)
-                    run.Unveraendert++;
+                if (item.State is SyncItemState.New or SyncItemState.Changed)
+                    toSend.Add(item);
+                else if (item.State == SyncItemState.Unchanged && run.ResendAll)
+                    toSend.Add(item);
+                else if (item.State == SyncItemState.Unchanged)
+                    run.UnchangedCount++;
             }
         }
 
-        var quelle = SourceKey(settings);
-        run.Offen = zuSenden.Count;
-        var gesendet = 0;
-        Progress?.Invoke(0, zuSenden.Count);
+        var source = SourceKey(settings);
+        run.PendingCount = toSend.Count;
+        var sent = 0;
+        Progress?.Invoke(0, toSend.Count);
 
-        foreach (var batch in zuSenden.Chunk(BatchSize))
+        foreach (var batch in toSend.Chunk(BatchSize))
         {
             var payload = PayloadBuilder.BuildBatch(
                 batch.Select(i => i.Scheibe),
@@ -216,37 +235,39 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
             );
             await ServerClient.PostAsync(settings, payload, ct);
 
-            // Ab hier ist der Batch beim Server: sofort markieren, damit er nicht doppelt geht.
+            // From here on the batch is on the server: mark it immediately so it is not sent twice.
             var now = DateTime.Now;
             await store.MarkSyncedAsync(
-                quelle,
-                batch.Select(i => new SyncedEntry(i.ScheibenID, TagOf(i.Scheibe), i.Hash, now)),
+                source,
+                batch.Select(i => new SyncedEntry(i.ScheibenID, DayOf(i.Scheibe), i.Hash, now)),
                 CancellationToken.None
             );
 
             foreach (var item in batch)
             {
-                if (item.State == SyncItemState.Neu)
-                    run.Neu++;
+                if (item.State == SyncItemState.New)
+                    run.NewCount++;
                 else
-                    run.Geaendert++;
+                    run.ChangedCount++;
                 if (settings.SendSerien)
-                    run.Serien += item.Serien.Count;
+                    run.SerienCount += item.Serien.Count;
                 if (settings.SendTreffer)
-                    run.Treffer += PayloadBuilder.FilterTreffer(item.Treffer, settings).Count();
+                    run.TrefferCount += PayloadBuilder
+                        .FilterTreffer(item.Treffer, settings)
+                        .Count();
             }
 
-            gesendet += batch.Length;
-            run.Offen = zuSenden.Count - gesendet;
-            Progress?.Invoke(gesendet, zuSenden.Count);
+            sent += batch.Length;
+            run.PendingCount = toSend.Count - sent;
+            Progress?.Invoke(sent, toSend.Count);
         }
 
-        run.Status = SyncRunStatus.Erfolgreich;
+        run.Status = SyncRunStatus.Succeeded;
     }
 
-    private async Task<SyncPlan> PlanAsync(AppSettings settings, DateOnly tag, CancellationToken ct)
+    private async Task<SyncPlan> PlanAsync(AppSettings settings, DateOnly day, CancellationToken ct)
     {
-        var data = await SsmdbReader.ReadDayAsync(settings, tag, ct);
+        var data = await SsmdbReader.ReadDayAsync(settings, day, ct);
         var serien = data.Serien.ToLookup(s => s.ScheibenID);
         var treffer = data.Treffer.ToLookup(t => t.ScheibenID);
         var synced = await store.GetSyncedAsync(
@@ -254,31 +275,31 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
             data.Scheiben.Select(s => s.ScheibenID),
             ct
         );
-        var grenze = DateTime.Now - Ruhezeit;
+        var cutoff = DateTime.Now - QuietPeriod;
 
         var items = data
             .Scheiben.Select(scheibe =>
             {
-                var eigeneSerien = serien[scheibe.ScheibenID].ToList();
-                var eigeneTreffer = treffer[scheibe.ScheibenID].ToList();
-                var hash = ComputeHash(settings, scheibe, eigeneSerien, eigeneTreffer);
+                var scheibeSerien = serien[scheibe.ScheibenID].ToList();
+                var scheibeTreffer = treffer[scheibe.ScheibenID].ToList();
+                var hash = ComputeHash(settings, scheibe, scheibeSerien, scheibeTreffer);
                 synced.TryGetValue(scheibe.ScheibenID, out var entry);
 
-                var letzteAenderung = eigeneTreffer
+                var lastChange = scheibeTreffer
                     .Select(t => t.Zeitstempel)
                     .Append(scheibe.Zeitstempel)
                     .Max();
                 var state =
-                    letzteAenderung > grenze ? SyncItemState.Zurueckgestellt
-                    : entry is null ? SyncItemState.Neu
-                    : entry.Hash != hash ? SyncItemState.Geaendert
-                    : SyncItemState.Unveraendert;
+                    lastChange > cutoff ? SyncItemState.Deferred
+                    : entry is null ? SyncItemState.New
+                    : entry.Hash != hash ? SyncItemState.Changed
+                    : SyncItemState.Unchanged;
 
                 return new SyncItem
                 {
                     Scheibe = scheibe,
-                    Serien = eigeneSerien,
-                    Treffer = eigeneTreffer,
+                    Serien = scheibeSerien,
+                    Treffer = scheibeTreffer,
                     Hash = hash,
                     State = state,
                     LastSyncedAt = entry?.SyncedAt,
@@ -286,12 +307,12 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
             })
             .ToList();
 
-        return new SyncPlan(tag, items, data.VersionLabel);
+        return new SyncPlan(day, items, data.VersionLabel);
     }
 
     /// <summary>
-    /// SHA-256 ueber genau das JSON, das fuer diese Scheibe gesendet wuerde. Aendern sich Daten
-    /// oder Feldauswahl, aendert sich der Hash und die Scheibe wird erneut gesendet.
+    /// SHA-256 over exactly the JSON that would be sent for this Scheibe. If the data or the field
+    /// selection changes, the hash changes and the Scheibe is sent again.
     /// </summary>
     private static string ComputeHash(
         AppSettings settings,
@@ -305,13 +326,13 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         return Convert.ToHexString(SHA256.HashData(json));
     }
 
-    private static DateOnly TagOf(Scheibe s) =>
+    private static DateOnly DayOf(Scheibe s) =>
         DateOnly.FromDateTime(s.Zeitstempel ?? s.Startzeit ?? DateTime.Now);
 
     private static void Fail(SyncRun run, string message)
     {
-        run.Status = SyncRunStatus.Fehlgeschlagen;
-        run.Fehler = message;
+        run.Status = SyncRunStatus.Failed;
+        run.Error = message;
     }
 
     private async Task SaveRunAsync(SyncRun run)
@@ -322,7 +343,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         }
         catch (Exception)
         {
-            // Protokoll ist nur Anzeige; ein Fehler hier darf den Sync nicht kippen.
+            // The log is display only; an error here must not fail the sync.
         }
     }
 }
