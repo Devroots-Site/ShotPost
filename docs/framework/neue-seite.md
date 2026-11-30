@@ -4,7 +4,7 @@ Am Beispiel einer Seite „Protokoll".
 
 ## 1. ViewModel anlegen
 
-`ViewModels/ProtokollViewModel.cs`
+`src/ShotPost/ShotPost.Desktop/ViewModels/ProtokollViewModel.cs`
 
 ```csharp
 namespace ShotPost.ViewModels;
@@ -18,7 +18,7 @@ public partial class ProtokollViewModel : ViewModelBase
 
 ## 2. View anlegen
 
-`Views/ProtokollView.axaml` (+ `ProtokollView.axaml.cs` mit `InitializeComponent()`,
+`src/ShotPost/ShotPost.Desktop/Views/ProtokollView.axaml` (+ `ProtokollView.axaml.cs` mit `InitializeComponent()`,
 wie bei `HomeView`)
 
 ```xml
@@ -41,7 +41,7 @@ Der Name muss zur Konvention des [ViewLocators](./#viewlocator) passen.
 
 ## 3. In die Navigation einhängen
 
-`ViewModels/MainViewModel.cs`
+`src/ShotPost/ShotPost.Desktop/ViewModels/MainViewModel.cs`
 
 ```csharp
 private readonly ProtokollViewModel _protokoll = new();
@@ -57,7 +57,7 @@ sonst wird der Eintrag nicht als aktiv markiert.
 
 ## 4. Button im MainWindow
 
-`Views/MainWindow.axaml`
+`src/ShotPost/ShotPost.Desktop/Views/MainWindow.axaml`
 
 ```xml
 <Button
@@ -77,4 +77,4 @@ dotnet run
 ```
 
 Und die Seite in der Tabelle unter
-[Oberfläche & Navigation](/architektur/oberflaeche#seiten) nachtragen.
+[Oberfläche & Navigation](/development/architektur/oberflaeche#seiten) nachtragen.

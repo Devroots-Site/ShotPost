@@ -1,20 +1,20 @@
-# Testdatenbanken fuer ShotPost: je SSMDB2-Version ein eigener MariaDB-Container.
-# Der Port zaehlt je Version hoch:
+# Test databases for ShotPost: a separate MariaDB container per SSMDB2 version.
+# The port counts up per version:
 #
-#   Version   Port   Datenbankname
+#   Version   Port   Database name
 #   V5        3306   ssmdb2_v5
 #   V7        3307   ssmdb2_v7
 #   V8        3308   ssmdb2_v8
 #   V9        3309   ssmdb2_v9
 #
-# Zugang ueberall: Adresse localhost, Benutzer shotpost, Passwort shotpost (root: shotpost)
+# Access everywhere: host localhost, user shotpost, password shotpost (root: shotpost)
 #
-# Starten:         docker compose up -d
-# Stoppen:         docker compose down
-# Daten neu laden: docker compose down -v && docker compose up -d
+# Start:           docker compose up -d
+# Stop:            docker compose down
+# Reload data:     docker compose down -v && docker compose up -d
 #
-# Die Container sind nur von diesem Rechner aus erreichbar (127.0.0.1) und
-# starten nach einem Neustart von Docker automatisch wieder.
+# The containers are only reachable from this machine (127.0.0.1) and
+# start again automatically after Docker restarts.
 
 name: shotpost-testdb
 
@@ -42,7 +42,7 @@ services:
     ports:
       - "127.0.0.1:3306:3306"
     volumes:
-      - ./Database/ssmdb2_v5.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/ssmdb2_v5.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
   ssmdb-v7:
     <<: *ssmdb
@@ -53,7 +53,7 @@ services:
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
-      - ./Database/ssmdb2_v7.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/ssmdb2_v7.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
   ssmdb-v8:
     <<: *ssmdb
@@ -64,7 +64,7 @@ services:
     ports:
       - "127.0.0.1:3308:3306"
     volumes:
-      - ./Database/ssmdb2_v8.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/ssmdb2_v8.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
   ssmdb-v9:
     <<: *ssmdb
@@ -75,4 +75,4 @@ services:
     ports:
       - "127.0.0.1:3309:3306"
     volumes:
-      - ./Database/ssmdb2_v9.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/ssmdb2_v9.sql:/docker-entrypoint-initdb.d/init.sql:ro

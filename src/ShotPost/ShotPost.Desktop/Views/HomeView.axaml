@@ -1,0 +1,268 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:ShotPost.ViewModels"
+  xmlns:m="using:ShotPost.Models"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="d"
+  d:DesignWidth="1000"
+  d:DesignHeight="700"
+  x:Class="ShotPost.Views.HomeView"
+  x:DataType="vm:HomeViewModel"
+>
+  <Design.DataContext>
+    <vm:HomeViewModel />
+  </Design.DataContext>
+
+  <UserControl.Styles>
+    <!-- Key figure cards wrap in a narrow window -->
+    <Style Selector="WrapPanel.cards > Border.card">
+      <Setter Property="Width" Value="300" />
+      <Setter Property="MinHeight" Value="150" />
+      <Setter Property="Margin" Value="0,0,16,16" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Panel Classes="pageHeader">
+      <TextBlock Classes="pageTitle" Text="Start" />
+    </Panel>
+
+    <!-- Progress of a running sync -->
+    <ProgressBar
+      Grid.Row="1"
+      IsVisible="{Binding IsRunning}"
+      IsIndeterminate="{Binding ProgressIsIndeterminate}"
+      Value="{Binding ProgressValue}"
+      Maximum="{Binding ProgressMaximum}"
+      Foreground="{DynamicResource BrandPrimaryBrush}"
+      Height="3"
+      MinHeight="3"
+    />
+
+    <ScrollViewer Grid.Row="2" Padding="0,8,0,24">
+      <!-- Side margin via "pageSide" so the compact layout applies -->
+      <StackPanel Classes="pageSide" Spacing="16">
+        <!-- Not set up -->
+        <Border
+          Classes="card"
+          IsVisible="{Binding !IsConfigured}"
+          MaxWidth="640"
+          HorizontalAlignment="Left"
+        >
+          <StackPanel Spacing="10">
+            <TextBlock Classes="cardTitle" Text="Sync ist noch nicht eingerichtet" />
+            <TextBlock Text="{Binding ConfigurationError}" TextWrapping="Wrap" />
+            <TextBlock
+              Classes="hint"
+              Text="Hinterlege in den Einstellungen die Meyton-Datenbank und die Server-Adresse und wähle unter „Daten“ mindestens eine Tabelle zum Senden aus. „Zu den Einstellungen“ öffnet direkt den Reiter, in dem noch etwas fehlt."
+            />
+            <Button
+              Classes="primary"
+              Content="Zu den Einstellungen"
+              Command="{Binding OpenSettingsCommand}"
+            />
+          </StackPanel>
+        </Border>
+
+        <!-- Actions -->
+        <WrapPanel>
+          <Button
+            Classes="primary"
+            Content="Sync neu starten"
+            ToolTip.Tip="Den fehlgeschlagenen Sync mit denselben Tagen wiederholen"
+            IsVisible="{Binding LastRunFailed}"
+            Command="{Binding RetryCommand}"
+            Margin="0,0,12,8"
+          />
+          <Button
+            Classes.primary="{Binding !LastRunFailed}"
+            Content="Jetzt synchronisieren"
+            ToolTip.Tip="Neue und geänderte Scheiben von heute sofort senden"
+            Command="{Binding SyncNowCommand}"
+            Margin="0,0,16,8"
+          />
+          <TextBlock
+            Classes="hint"
+            Text="{Binding ProgressText}"
+            IsVisible="{Binding IsRunning}"
+            VerticalAlignment="Center"
+            Margin="0,0,0,8"
+          />
+        </WrapPanel>
+
+        <WrapPanel Classes="cards">
+          <!-- Last sync -->
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="cardTitle" Text="Letzter Sync" />
+              <TextBlock Classes="value" Text="{Binding LastRunTimeText}" TextWrapping="Wrap" />
+              <Border Classes="badge ok" IsVisible="{Binding LastRunSucceeded}">
+                <TextBlock Text="Erfolgreich" />
+              </Border>
+              <Border Classes="badge fail" IsVisible="{Binding LastRunFailed}">
+                <TextBlock Text="{Binding LastRun.StatusText, FallbackValue=''}" />
+              </Border>
+              <TextBlock Classes="hint" Text="{Binding LastRunDetails}" />
+              <TextBlock
+                Classes="error"
+                Text="{Binding LastRun.Error, FallbackValue=''}"
+                IsVisible="{Binding LastRunFailed}"
+                TextWrapping="Wrap"
+              />
+              <TextBlock
+                Classes="hint"
+                Text="{Binding LastSuccessText}"
+                IsVisible="{Binding LastRunFailed}"
+              />
+            </StackPanel>
+          </Border>
+
+          <!-- Next sync -->
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="cardTitle" Text="Nächster Sync" />
+              <TextBlock Classes="value" Text="{Binding NextRunText}" />
+              <TextBlock Text="{Binding NextRunCountdown}" Opacity="0.8" />
+              <TextBlock Classes="hint" Text="{Binding IntervalText}" />
+            </StackPanel>
+          </Border>
+
+          <!-- Result of the last sync -->
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="cardTitle" Text="Ergebnis des letzten Syncs" />
+              <TextBlock
+                Classes="hint"
+                Text="Noch keine Daten."
+                IsVisible="{Binding !HasLastRun}"
+              />
+              <Grid
+                ColumnDefinitions="*,Auto"
+                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                RowSpacing="4"
+                IsVisible="{Binding HasLastRun}"
+              >
+                <TextBlock Grid.Row="0" Text="Neue Scheiben" />
+                <TextBlock
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  FontWeight="SemiBold"
+                  Text="{Binding LastRun.NewCount, FallbackValue=0}"
+                />
+                <TextBlock Grid.Row="1" Text="Aktualisierte Scheiben" />
+                <TextBlock
+                  Grid.Row="1"
+                  Grid.Column="1"
+                  FontWeight="SemiBold"
+                  Text="{Binding LastRun.ChangedCount, FallbackValue=0}"
+                />
+                <TextBlock Grid.Row="2" Text="Unverändert" Opacity="0.7" />
+                <TextBlock
+                  Grid.Row="2"
+                  Grid.Column="1"
+                  Opacity="0.7"
+                  Text="{Binding LastRun.UnchangedCount, FallbackValue=0}"
+                />
+                <TextBlock
+                  Grid.Row="3"
+                  Text="Zurückgestellt"
+                  ToolTip.Tip="Auf der Scheibe wurde gerade noch geschossen – sie kommt beim nächsten Sync."
+                  Opacity="0.7"
+                />
+                <TextBlock
+                  Grid.Row="3"
+                  Grid.Column="1"
+                  Opacity="0.7"
+                  Text="{Binding LastRun.DeferredCount, FallbackValue=0}"
+                />
+                <TextBlock
+                  Grid.Row="4"
+                  Text="Nicht angekommen"
+                  ToolTip.Tip="Wird beim nächsten Sync erneut gesendet."
+                  Opacity="0.7"
+                />
+                <TextBlock
+                  Grid.Row="4"
+                  Grid.Column="1"
+                  Opacity="0.7"
+                  Text="{Binding LastRun.PendingCount, FallbackValue=0}"
+                />
+                <TextBlock Grid.Row="5" Text="Serien" Opacity="0.7" />
+                <TextBlock
+                  Grid.Row="5"
+                  Grid.Column="1"
+                  Opacity="0.7"
+                  Text="{Binding LastRun.SerienCount, FallbackValue=0}"
+                />
+                <TextBlock Grid.Row="6" Text="Treffer" Opacity="0.7" />
+                <TextBlock
+                  Grid.Row="6"
+                  Grid.Column="1"
+                  Opacity="0.7"
+                  Text="{Binding LastRun.TrefferCount, FallbackValue=0}"
+                />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Today -->
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="cardTitle" Text="Heute" />
+              <TextBlock Classes="value" Text="{Binding TodaySyncedCount}" />
+              <TextBlock Classes="hint" Text="Scheiben von heute sind beim Server." />
+            </StackPanel>
+          </Border>
+        </WrapPanel>
+
+        <!-- History -->
+        <Border Classes="card" Margin="0,0,16,0">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="cardTitle" Text="Verlauf" />
+            <TextBlock
+              Classes="hint"
+              Text="Noch keine Sync-Läufe."
+              IsVisible="{Binding !HasHistory}"
+            />
+            <ItemsControl ItemsSource="{Binding History}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:SyncRun">
+                  <!-- Two rows so days and result fit even in a narrow window -->
+                  <Grid RowDefinitions="Auto,Auto" Margin="0,4">
+                    <WrapPanel>
+                      <TextBlock
+                        Text="{Binding TimeText}"
+                        MinWidth="130"
+                        VerticalAlignment="Center"
+                      />
+                      <TextBlock
+                        Text="{Binding TriggerText}"
+                        Opacity="0.7"
+                        MinWidth="110"
+                        VerticalAlignment="Center"
+                      />
+                      <Border
+                        Classes="badge"
+                        Classes.ok="{Binding !IsFailed}"
+                        Classes.fail="{Binding IsFailed}"
+                      >
+                        <TextBlock Text="{Binding StatusText}" />
+                      </Border>
+                    </WrapPanel>
+                    <TextBlock Grid.Row="1" Margin="0,4,0,0" TextWrapping="Wrap">
+                      <Run Text="{Binding DaysText}" FontWeight="SemiBold" />
+                      <Run Text=" · " />
+                      <Run Text="{Binding ResultText}" />
+                    </TextBlock>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

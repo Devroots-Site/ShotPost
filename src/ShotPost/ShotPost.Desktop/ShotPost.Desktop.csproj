@@ -1,0 +1,53 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ShotPost desktop app (Avalonia). Logic without UI lives in ShotPost.Core,
+       the installers next to it under src/ShotPost/installer/. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Executable, avares:// URIs and namespaces keep the name "ShotPost". -->
+    <AssemblyName>ShotPost</AssemblyName>
+    <RootNamespace>ShotPost</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\avalonia-logo.ico</ApplicationIcon>
+    <!-- Installer version; the release pipeline overrides it with the Git tag (v1.2.3). -->
+    <Version>0.1.0</Version>
+    <Product>ShotPost</Product>
+  </PropertyGroup>
+
+  <!-- dotnet publish (installers): self-contained, without debug symbols and XML docs. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <!-- Also leave out the XML docs of ShotPost.Core. -->
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <!-- Never include user data (settings.json, sync.db) when debugging. -->
+  <ItemGroup>
+    <None Remove="**\settings.json;**\*.db" />
+    <Content Remove="**\settings.json;**\*.db" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShotPost.Core\ShotPost.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.6" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,162 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:ShotPost.ViewModels"
+  xmlns:m="using:ShotPost.Models"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="d"
+  d:DesignWidth="1000"
+  d:DesignHeight="700"
+  x:Class="ShotPost.Views.SyncView"
+  x:DataType="vm:SyncViewModel"
+>
+  <Design.DataContext>
+    <vm:SyncViewModel />
+  </Design.DataContext>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+    <Panel Classes="pageHeader">
+      <TextBlock Classes="pageTitle" Text="Tag nachsenden" TextWrapping="Wrap" />
+    </Panel>
+
+    <!-- Choose a day and send -->
+    <Border Grid.Row="1" Classes="card pageSide" HorizontalAlignment="Left" MaxWidth="900">
+      <StackPanel Spacing="10">
+        <TextBlock
+          Classes="hint"
+          Text="Wähle einen Tag. Gesendet werden neue und geänderte Scheiben dieses Tages. Bereits gesendete, unveränderte Scheiben werden übersprungen – außer „Alles neu senden“ ist an."
+        />
+        <TextBlock
+          Classes="hint"
+          Text="„Zurückgestellt“ heißt: Auf der Scheibe wurde vor weniger als einer Minute noch geschossen. Sie wird beim nächsten Sync gesendet."
+        />
+        <WrapPanel>
+          <CalendarDatePicker
+            SelectedDate="{Binding SelectedDate}"
+            SelectedDateFormat="Short"
+            MinWidth="160"
+            VerticalAlignment="Center"
+            Margin="0,0,12,8"
+          />
+          <Button
+            Content="Vorschau laden"
+            Command="{Binding LoadPreviewCommand}"
+            VerticalAlignment="Center"
+            Margin="0,0,12,8"
+          />
+          <ToggleSwitch
+            IsChecked="{Binding ResendAll}"
+            Content="Alles neu senden"
+            OnContent="An"
+            OffContent="Aus"
+            VerticalAlignment="Center"
+            Margin="0,0,16,8"
+          />
+          <Button
+            Classes="primary"
+            Content="Tag synchronisieren"
+            Command="{Binding SyncDayCommand}"
+            VerticalAlignment="Center"
+            Margin="0,0,0,8"
+          />
+        </WrapPanel>
+        <TextBlock
+          Classes="hint"
+          Text="Gerade läuft ein Sync – bitte kurz warten."
+          IsVisible="{Binding IsRunning}"
+        />
+        <TextBlock
+          Text="{Binding Message}"
+          IsVisible="{Binding HasMessage}"
+          Classes.error="{Binding MessageIsError}"
+          TextWrapping="Wrap"
+        />
+        <Button
+          Content="Zu den Einstellungen"
+          IsVisible="{Binding ShowSettingsHint}"
+          Command="{Binding OpenSettingsCommand}"
+        />
+      </StackPanel>
+    </Border>
+
+    <ProgressBar
+      Grid.Row="2"
+      IsVisible="{Binding IsRunning}"
+      IsIndeterminate="{Binding ProgressIsIndeterminate}"
+      Value="{Binding ProgressValue}"
+      Maximum="{Binding ProgressMaximum}"
+      Foreground="{DynamicResource BrandPrimaryBrush}"
+      Height="3"
+      MinHeight="3"
+      Margin="0,12,0,0"
+    />
+    <ProgressBar
+      Grid.Row="2"
+      IsVisible="{Binding IsLoading}"
+      IsIndeterminate="True"
+      Foreground="{DynamicResource BrandPrimaryBrush}"
+      Height="3"
+      MinHeight="3"
+      Margin="0,12,0,0"
+    />
+
+    <Panel Grid.Row="3" Margin="0,12,0,8">
+      <TextBlock Classes="hint pageSide" Text="{Binding PlanSummary}" />
+    </Panel>
+
+    <!-- Scheiben of the day -->
+    <DataGrid
+      Grid.Row="4"
+      Classes="pageSide"
+      ItemsSource="{Binding Items}"
+      IsVisible="{Binding HasItems}"
+      AutoGenerateColumns="False"
+      IsReadOnly="True"
+      CanUserResizeColumns="True"
+      CanUserSortColumns="True"
+      GridLinesVisibility="Horizontal"
+      BorderThickness="1"
+      BorderBrush="#33808080"
+    >
+      <DataGrid.Columns>
+        <DataGridTextColumn
+          Header="ScheibenID"
+          Binding="{Binding ScheibenID}"
+          x:DataType="m:SyncItem"
+        />
+        <DataGridTextColumn Header="Name" Binding="{Binding Name}" x:DataType="m:SyncItem" />
+        <DataGridTextColumn
+          Header="Disziplin"
+          Binding="{Binding Disziplin}"
+          x:DataType="m:SyncItem"
+        />
+        <DataGridTextColumn
+          Header="Zeitstempel"
+          Binding="{Binding ZeitstempelText}"
+          x:DataType="m:SyncItem"
+        />
+        <DataGridTextColumn
+          Header="Zustand"
+          Binding="{Binding StateText}"
+          x:DataType="m:SyncItem"
+        />
+        <DataGridTextColumn
+          Header="Zuletzt gesendet"
+          Binding="{Binding LastSyncedText}"
+          x:DataType="m:SyncItem"
+        />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <TextBlock
+      Grid.Row="4"
+      IsVisible="{Binding ShowEmpty}"
+      Text="Für diesen Tag gibt es keine Scheiben."
+      Opacity="0.55"
+      HorizontalAlignment="Center"
+      VerticalAlignment="Center"
+      Margin="16"
+    />
+  </Grid>
+</UserControl>

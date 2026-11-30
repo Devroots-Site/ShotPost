@@ -1,8 +1,0 @@
-#!/bin/sh
-# Ist ShotPost.app nicht (mehr) installiert, gilt die Installation als frisch: Marker entfernen,
-# postinstall legt dann eine neue Kennung an und die App setzt die Einstellungen zurueck.
-# $3 = Zielvolume
-if [ ! -d "${3%/}/Applications/ShotPost.app" ]; then
-  rm -f "/Library/Application Support/ShotPost/install.id"
-fi
-exit 0

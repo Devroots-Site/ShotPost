@@ -61,7 +61,7 @@ erscheint zur Laufzeit nur der Text „Not Found: …".
 - Klassen setzt man im XAML (`Classes="primary"`) oder gebunden (`Classes.active="{Binding …}"`).
 - **Ressourcen** (Farben, Pinsel) liegen in `App.axaml`.
   In ShotPost immer `{DynamicResource …}` verwenden – Grund siehe
-  [Theme](/architektur/einstellungen#theme).
+  [Theme](/development/architektur/einstellungen#theme).
 
 ## Entwicklerwerkzeuge
 

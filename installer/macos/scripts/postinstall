@@ -1,9 +1,0 @@
-#!/bin/sh
-# install.id nur anlegen, wenn sie fehlt (Erstinstallation). Bei Updates bleibt sie stehen.
-MARKER_DIR="/Library/Application Support/ShotPost"
-mkdir -p "$MARKER_DIR"
-if [ ! -s "$MARKER_DIR/install.id" ]; then
-  uuidgen > "$MARKER_DIR/install.id"
-  chmod 644 "$MARKER_DIR/install.id"
-fi
-exit 0

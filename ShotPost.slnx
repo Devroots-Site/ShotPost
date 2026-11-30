@@ -1,0 +1,17 @@
+<Solution>
+    <Folder Name="/src/" />
+    <Folder Name="/src/ShotPost/">
+        <Project Path="src/ShotPost/ShotPost.Core/ShotPost.Core.csproj" />
+        <Project Path="src/ShotPost/ShotPost.Desktop/ShotPost.Desktop.csproj" />
+    </Folder>
+    <Folder Name="/tools/">
+        <Project Path="tools/ShotPost.MockServer/ShotPost.MockServer.csproj" />
+        <Project Path="tools/ShotPost.TestKit/ShotPost.TestKit.csproj" />
+    </Folder>
+    <Folder Name="/Solution Items/">
+        <File Path="Directory.Build.props" />
+        <File Path="global.json" />
+        <File Path="docker-compose.yml" />
+        <File Path=".editorconfig" />
+    </Folder>
+</Solution>
