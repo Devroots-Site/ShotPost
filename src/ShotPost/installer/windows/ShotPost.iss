@@ -1,14 +1,14 @@
-; Inno-Setup-Skript fuer den Windows-Installer. Aufruf ueber installer/windows/build.ps1.
+; Inno-Setup-Skript fuer den Windows-Installer. Aufruf ueber src/ShotPost/installer/windows/build.ps1.
 ; Installiert pro Benutzer (ohne Admin-Rechte) nach %LocalAppData%\Programs\ShotPost.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
 #ifndef SourceDir
-  #define SourceDir "..\..\artifacts\publish\win-x64"
+  #define SourceDir "..\obj\publish\win-x64"
 #endif
 #ifndef OutputDir
-  #define OutputDir "..\..\artifacts\installer"
+  #define OutputDir "..\out"
 #endif
 
 [Setup]
@@ -29,7 +29,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutputDir}
 OutputBaseFilename=ShotPost-{#AppVersion}-win-x64-setup
-SetupIconFile=..\..\Assets\avalonia-logo.ico
+SetupIconFile=..\..\ShotPost.Desktop\Assets\avalonia-logo.ico
 UninstallDisplayIcon={app}\ShotPost.exe
 Compression=lzma2
 SolidCompression=yes

@@ -3,14 +3,15 @@
 #   Eingaben: $1 = Version (optional), RID (Standard linux-x64), SKIP_PUBLISH=1 (Publish wiederverwenden)
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PROJECT="$ROOT/ShotPost.csproj"
+# installer/ liegt neben den Projekten von ShotPost (src/ShotPost/installer).
+INSTALLER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT="$INSTALLER/../ShotPost.Desktop/ShotPost.Desktop.csproj"
 RID="${RID:-linux-x64}"
 VERSION="${1:-$(dotnet msbuild "$PROJECT" -getProperty:Version | tr -d '[:space:]')}"
 # deb und rpm sortieren Vorabversionen mit "~" vor der finalen Version (1.0.0~beta < 1.0.0).
 PKG_VERSION="${VERSION//-/\~}"
-PUBLISH="$ROOT/artifacts/publish/$RID"
-OUT="$ROOT/artifacts/installer"
+PUBLISH="$INSTALLER/obj/publish/$RID"
+OUT="$INSTALLER/out"
 
 case "$RID" in
   linux-x64) DEB_ARCH=amd64 RPM_ARCH=x86_64 ;;
@@ -48,7 +49,7 @@ stage_files() {
   find "$dest/opt/shotpost" -type f -exec chmod 644 {} +
   chmod 755 "$dest/opt/shotpost/ShotPost" "$dest/opt/shotpost/createdump"
 
-  install -m 644 "$ROOT/installer/assets/shotpost.png" \
+  install -m 644 "$INSTALLER/assets/shotpost.png" \
     "$dest/usr/share/icons/hicolor/128x128/apps/shotpost.png"
 
   cat > "$dest/usr/bin/shotpost" <<'EOF'

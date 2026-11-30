@@ -11,7 +11,9 @@ ShotPost wird als eigenständige App ausgeliefert (`dotnet publish --self-contai
 | macOS Apple Silicon / Intel | `ShotPost-<Version>-osx-arm64.pkg` / `-osx-x64.pkg` | `pkgbuild` | `/Applications/ShotPost.app` |
 
 Unter Linux startet ShotPost über das Menü oder mit `shotpost` im Terminal. Die Skripte liegen
-unter `installer/`, die fertigen Installer landen in `artifacts/installer/` (nicht eingecheckt).
+beim Produkt unter `src/ShotPost/installer/`, die fertigen Installer landen in
+`src/ShotPost/installer/out/`, Zwischenstände (Publish, Paket-Bäume) in `installer/obj/`
+(beides nicht eingecheckt).
 
 ## Wo lässt sich was bauen?
 
@@ -22,7 +24,7 @@ unter `installer/`, die fertigen Installer landen in `artifacts/installer/` (nic
 | macOS | ❌ | ✅ über Docker | ✅ `build-pkg.sh` |
 | GitHub Actions | ✅ | ✅ | ✅ – alles auf einmal, siehe [Release](#release-uber-github) |
 
-Ohne Argument kommt die Version aus `<Version>` in `ShotPost.csproj`. Eine andere Version gibt
+Ohne Argument kommt die Version aus `<Version>` in `ShotPost.Desktop.csproj`. Eine andere Version gibt
 man als Argument mit (`-Version 1.2.0` bei PowerShell, `1.2.0` bei den Shell-Skripten).
 
 ### Unter Windows
@@ -31,12 +33,13 @@ Voraussetzungen: .NET-SDK, [Inno Setup 6](https://jrsoftware.org/isinfo.php)
 (`winget install JRSoftware.InnoSetup`) und für die Linux-Pakete Docker Desktop.
 
 ```powershell
-./installer/windows/build.ps1              # Windows-Installer (.exe)
-./installer/linux/build-docker.ps1         # Linux-Pakete (.deb und .rpm) im Container
+./src/ShotPost/installer/windows/build.ps1        # Windows-Installer (.exe)
+./src/ShotPost/installer/linux/build-docker.ps1   # Linux-Pakete (.deb und .rpm) im Container
 ```
 
-Der Container (`mcr.microsoft.com/dotnet/sdk:10.0`) baut auf einer Kopie der Quellen; `bin/` und
-`obj/` des Windows-Builds bleiben unberührt.
+Der Container (`mcr.microsoft.com/dotnet/sdk:10.0`) bekommt das ganze Repository (wegen
+`global.json` und `Directory.Build.props`) und baut auf einer Kopie ohne `bin/` und `obj/`; die
+Ausgaben des Windows-Builds bleiben unberührt.
 
 ### Unter Linux
 
@@ -49,15 +52,15 @@ Voraussetzungen: .NET-SDK, dazu `dpkg-deb` für das `.deb` und `rpmbuild` für d
 | Fedora | `sudo dnf install dpkg` | `sudo dnf install rpm-build` |
 
 ```bash
-./installer/linux/build-deb.sh                     # .deb
-./installer/linux/build-rpm.sh                     # .rpm
-SKIP_PUBLISH=1 ./installer/linux/build-rpm.sh      # .rpm aus dem Publish des .deb-Builds (schneller)
-RID=linux-arm64 ./installer/linux/build-deb.sh     # für ARM64 (z.B. Raspberry Pi)
+./src/ShotPost/installer/linux/build-deb.sh                  # .deb
+./src/ShotPost/installer/linux/build-rpm.sh                  # .rpm
+SKIP_PUBLISH=1 ./src/ShotPost/installer/linux/build-rpm.sh   # .rpm aus dem Publish des .deb-Builds (schneller)
+RID=linux-arm64 ./src/ShotPost/installer/linux/build-deb.sh  # für ARM64 (z.B. Raspberry Pi)
 ```
 
-Alternativ ohne zusätzliche Pakete über Docker: `./installer/linux/build-docker.sh`.
+Alternativ ohne zusätzliche Pakete über Docker: `./src/ShotPost/installer/linux/build-docker.sh`.
 Gemeinsame Schritte beider Pakete (Publish, Dateibaum, Menüeintrag) stehen in
-`installer/linux/common.sh`.
+`src/ShotPost/installer/linux/common.sh`.
 
 ### Unter macOS
 
@@ -65,9 +68,9 @@ Voraussetzungen: .NET-SDK und die Xcode Command Line Tools (`xcode-select --inst
 `pkgbuild` und `codesign`).
 
 ```bash
-./installer/macos/build-pkg.sh                 # Apple Silicon (osx-arm64)
-RID=osx-x64 ./installer/macos/build-pkg.sh     # Intel
-./installer/linux/build-docker.sh              # Linux-Pakete über Docker Desktop
+./src/ShotPost/installer/macos/build-pkg.sh               # Apple Silicon (osx-arm64)
+RID=osx-x64 ./src/ShotPost/installer/macos/build-pkg.sh   # Intel
+./src/ShotPost/installer/linux/build-docker.sh            # Linux-Pakete über Docker Desktop
 ```
 
 ## Installieren (für Benutzer)
@@ -105,8 +108,9 @@ Einstellungen (`settings.json`) und Sync-Store (`sync.db`) gehören dem Benutzer
 im Programmordner, sondern im Datenordner (`%AppData%\ShotPost` bzw. `~/.config/ShotPost`).
 Doppelt abgesichert:
 
-- `ShotPost.csproj` schließt `settings.json`, `*.db`, `publish/`, `artifacts/` und `installer/`
-  aus; beim Publish gibt es keine `.pdb`- und XML-Doku-Dateien.
+- `ShotPost.Desktop.csproj` schließt `settings.json` und `*.db` aus; beim Publish gibt es keine
+  `.pdb`- und XML-Doku-Dateien. Der Installer-Ordner liegt neben dem Projekt und wird gar nicht
+  erst vom Build erfasst.
 - Jedes Build-Skript bricht ab, wenn im Publish-Ordner `settings.json`, `*.db` oder `install.id`
   auftaucht.
 

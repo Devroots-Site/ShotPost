@@ -83,7 +83,7 @@ ein GET ohne Body machen, und eine `2xx`-Antwort der Zielseite sähe wie ein erf
 Die Server-Adresse muss also direkt stimmen (z. B. `https://` statt `http://`). Der Server sollte Datensätze über die
 [Schlüsselfelder](./payload#schlusselfelder) **upserten**, denn geänderte Scheiben kommen erneut.
 
-Zum lokalen Ausprobieren gibt es den [Test-Server](/einstieg/testserver).
+Zum lokalen Ausprobieren gibt es den [Test-Server](/getStarted/testserver).
 
 ## Lokaler Store (SQLite)
 

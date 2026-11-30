@@ -15,12 +15,11 @@ Die CI führt dieselben Prüfungen aus – wer sie lokal laufen lässt, erlebt k
 
 1. `dotnet tool restore`
 2. `dotnet csharpier check .` – schlägt fehl, wenn etwas nicht formatiert ist
-3. `dotnet build --configuration Release` für `ShotPost.csproj`
-4. dasselbe für den [Test-Server](./testserver) (`tools/MockServer/MockServer.csproj`)
-5. dasselbe für das [TestKit](./testkit) (`tools/TestKit/TestKit.csproj`) – es kompiliert den Sync-Code der App mit
+3. `dotnet build ShotPost.slnx --configuration Release` – baut alle Projekte: App
+   (`ShotPost.Core`, `ShotPost.Desktop`), [Test-Server](./testserver) und [TestKit](./testkit)
 
 ::: warning Warnungen brechen den Build in der CI
-Auf GitHub ist `CI=true` gesetzt. Dadurch gilt `TreatWarningsAsErrors` (siehe `ShotPost.csproj`):
+Auf GitHub ist `CI=true` gesetzt. Dadurch gilt `TreatWarningsAsErrors` (siehe `Directory.Build.props`):
 Compiler-, Nullable-, Analyzer- und `.editorconfig`-Warnungen sind dort Fehler.
 Lokal nachstellen: `CI=true dotnet build` (PowerShell: `$env:CI = 'true'; dotnet build`).
 :::

@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
-# Baut den macOS-Installer: artifacts/installer/ShotPost-<Version>-<rid>.pkg
+# Baut den macOS-Installer: src/ShotPost/installer/out/ShotPost-<Version>-<rid>.pkg
 # Laeuft nur unter macOS (pkgbuild, sips, codesign).
 #
-#   ./installer/macos/build-pkg.sh                       # Version aus ShotPost.csproj, osx-arm64
-#   RID=osx-x64 ./installer/macos/build-pkg.sh 1.2.0     # Intel-Macs
+#   ./src/ShotPost/installer/macos/build-pkg.sh                       # Version aus ShotPost.Desktop.csproj, osx-arm64
+#   RID=osx-x64 ./src/ShotPost/installer/macos/build-pkg.sh 1.2.0     # Intel-Macs
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-PROJECT="$ROOT/ShotPost.csproj"
+# installer/ liegt neben den Projekten von ShotPost (src/ShotPost/installer).
+INSTALLER="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT="$INSTALLER/../ShotPost.Desktop/ShotPost.Desktop.csproj"
 RID="${RID:-osx-arm64}"
 VERSION="${1:-$(dotnet msbuild "$PROJECT" -getProperty:Version | tr -d '[:space:]')}"
 # CFBundleVersion erlaubt nur Ziffern und Punkte.
 BUNDLE_VERSION="${VERSION%%-*}"
 echo "ShotPost $VERSION ($RID)"
 
-PUBLISH="$ROOT/artifacts/publish/$RID"
+PUBLISH="$INSTALLER/obj/publish/$RID"
 rm -rf "$PUBLISH"
 dotnet publish "$PROJECT" -c Release -r "$RID" -o "$PUBLISH" "-p:Version=$VERSION"
 find "$PUBLISH" -name '*.pdb' -delete
@@ -25,13 +26,13 @@ if find "$PUBLISH" \( -name settings.json -o -name '*.db' -o -name install.id \)
   exit 1
 fi
 
-WORK="$ROOT/artifacts/macos/$RID"
+WORK="$INSTALLER/obj/macos/$RID"
 PAYLOAD="$WORK/payload"
 APP="$PAYLOAD/ShotPost.app"
 rm -rf "$WORK"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp -R "$PUBLISH/." "$APP/Contents/MacOS/"
-sips -s format icns "$ROOT/installer/assets/shotpost.png" --out "$APP/Contents/Resources/ShotPost.icns" >/dev/null
+sips -s format icns "$INSTALLER/assets/shotpost.png" --out "$APP/Contents/Resources/ShotPost.icns" >/dev/null
 
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -61,13 +62,13 @@ COMPONENT="$WORK/component.plist"
 pkgbuild --analyze --root "$PAYLOAD" "$COMPONENT"
 plutil -replace 0.BundleIsRelocatable -bool NO "$COMPONENT"
 
-OUT="$ROOT/artifacts/installer"
+OUT="$INSTALLER/out"
 mkdir -p "$OUT"
 pkgbuild --root "$PAYLOAD" \
   --component-plist "$COMPONENT" \
   --identifier de.devroots.shotpost \
   --version "$BUNDLE_VERSION" \
   --install-location /Applications \
-  --scripts "$ROOT/installer/macos/scripts" \
+  --scripts "$INSTALLER/macos/scripts" \
   "$OUT/ShotPost-$VERSION-$RID.pkg"
 echo "Fertig: $OUT/ShotPost-$VERSION-$RID.pkg"

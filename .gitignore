@@ -16,7 +16,8 @@ docs/.vitepress/cache/
 # Claude Code: persoenliche Einstellungen
 .claude/settings.local.json
 
-# Installer-Ausgaben (installer/*/build.*)
+# Installer-Ausgaben (src/*/installer/out, Zwischenstaende unter obj/)
+**/installer/out/
 artifacts/
 publish/
 

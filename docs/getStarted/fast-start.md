@@ -17,7 +17,7 @@ dotnet run
 
 ## Testdatenbanken
 
-`docker-compose.yml` startet je SSMDB2-Version einen MariaDB-Container, befüllt aus `Database/*.sql`.
+`docker-compose.yml` startet je SSMDB2-Version einen MariaDB-Container, befüllt aus `database/*.sql`.
 
 ```bash
 docker compose up -d                           # starten
@@ -37,7 +37,7 @@ Die Container sind nur lokal erreichbar (`127.0.0.1`).
 
 ## Sync ausprobieren
 
-Einen Server zum Empfangen liefert das Repo mit: `dotnet run --project tools/MockServer` und in
+Einen Server zum Empfangen liefert das Repo mit: `dotnet run --project tools/ShotPost.MockServer` und in
 den Einstellungen `http://localhost:5080/sync` eintragen – Details unter [Test-Server](./testserver).
 
 ### Testdaten für den Sync
@@ -49,11 +49,11 @@ lässt sich beliebig oft einspielen; vorhandene Testscheiben (ID ≥ 100) werden
 ```bash
 # in alle vier Testdatenbanken (PowerShell: Get-Content … | docker exec -i …)
 for v in 5 7 8 9; do
-  docker exec -i shotpost-ssmdb-v$v mariadb -ushotpost -pshotpost ssmdb2_v$v < Database/testdaten-sync.sql
+  docker exec -i shotpost-ssmdb-v$v mariadb -ushotpost -pshotpost ssmdb2_v$v < database/testdaten-sync.sql
 done
 ```
 
 ::: tip Wo liegen die Einstellungen?
 In `%AppData%\ShotPost\settings.json`. Datei löschen = Standardwerte.
-Mehr dazu unter [Einstellungen & Theme](/architektur/einstellungen).
+Mehr dazu unter [Einstellungen & Theme](/development/architektur/einstellungen).
 :::

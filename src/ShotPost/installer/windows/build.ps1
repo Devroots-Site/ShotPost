@@ -1,20 +1,21 @@
-# Baut den Windows-Installer: artifacts/installer/ShotPost-<Version>-win-x64-setup.exe
+# Baut den Windows-Installer: src/ShotPost/installer/out/ShotPost-<Version>-win-x64-setup.exe
 # Voraussetzung: Inno Setup 6 (https://jrsoftware.org/isinfo.php), z.B. `winget install JRSoftware.InnoSetup`.
 #
-#   ./installer/windows/build.ps1                 # Version aus ShotPost.csproj
-#   ./installer/windows/build.ps1 -Version 1.2.0
+#   ./src/ShotPost/installer/windows/build.ps1                 # Version aus ShotPost.Desktop.csproj
+#   ./src/ShotPost/installer/windows/build.ps1 -Version 1.2.0
 param([string]$Version)
 
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$project = Join-Path $root 'ShotPost.csproj'
+# installer/ liegt neben den Projekten von ShotPost (src/ShotPost/installer).
+$installer = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$project = (Resolve-Path (Join-Path $installer '..\ShotPost.Desktop\ShotPost.Desktop.csproj')).Path
 
 if (-not $Version) {
     $Version = (dotnet msbuild $project -getProperty:Version).Trim()
 }
 Write-Host "ShotPost $Version (win-x64)"
 
-$publish = Join-Path $root 'artifacts\publish\win-x64'
+$publish = Join-Path $installer 'obj\publish\win-x64'
 if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
 
 dotnet publish $project -c Release -r win-x64 -o $publish "-p:Version=$Version"
@@ -38,7 +39,7 @@ if (-not $iscc) {
 }
 if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) nicht gefunden.' }
 
-$output = Join-Path $root 'artifacts\installer'
+$output = Join-Path $installer 'out'
 & $iscc "/DAppVersion=$Version" "/DSourceDir=$publish" "/DOutputDir=$output" (Join-Path $PSScriptRoot 'ShotPost.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup fehlgeschlagen' }
 

@@ -1,20 +1,18 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <!-- Test-Server: nimmt die Sync-POSTs von ShotPost an und gibt sie in der Konsole aus.
-       Starten siehe docs/einstieg/testserver.md -->
+<Project>
+  <!-- Gilt fuer alle Projekte im Repository (src/ und tools/). -->
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>ShotPost.MockServer</RootNamespace>
   </PropertyGroup>
 
-  <!-- Gleiche Code-Qualitaet wie ShotPost: in der CI (CI=true) brechen Warnungen den Build. -->
+  <!-- Code-Qualitaet: Analyzer und .editorconfig-Stilregeln laufen im Build mit. -->
   <PropertyGroup>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Noetig, damit IDE0005 (ueberfluessige usings) im Build geprueft wird; CS1591/CS1573 = fehlende XML-Kommentare bzw. param-Tags. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <!-- In der CI-Pipeline (CI=true) brechen Warnungen den Build. -->
     <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>

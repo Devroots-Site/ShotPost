@@ -24,7 +24,7 @@ public sealed record TestKitOptions(
     public static readonly int[] AlleVersionen = [5, 7, 8, 9];
 
     public const string Usage = """
-        Aufruf: dotnet run --project tools/TestKit -- <befehl> [optionen]
+        Aufruf: dotnet run --project tools/ShotPost.TestKit -- <befehl> [optionen]
 
         Befehle:
           generate   neue Testscheiben anlegen (IDs ab 1000)

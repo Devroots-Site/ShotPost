@@ -2,7 +2,7 @@ name: Release
 
 # Baut die Installer fuer Windows (.exe), Linux (.deb, .rpm) und macOS (.pkg).
 #  - Tag v1.2.3 pushen: Installer bauen und als GitHub-Release veroeffentlichen
-#  - manuell starten: Installer nur als Artefakte des Laufs (Version aus ShotPost.csproj)
+#  - manuell starten: Installer nur als Artefakte des Laufs (Version aus ShotPost.Desktop.csproj)
 on:
   push:
     tags: ["v*"]
@@ -48,7 +48,7 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           else
-            echo "value=$(dotnet msbuild ShotPost.csproj -getProperty:Version | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+            echo "value=$(dotnet msbuild src/ShotPost/ShotPost.Desktop/ShotPost.Desktop.csproj -getProperty:Version | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Inno Setup installieren
@@ -62,7 +62,7 @@ jobs:
       - name: Windows-Installer bauen
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./installer/windows/build.ps1 -Version '${{ steps.version.outputs.value }}'
+        run: ./src/ShotPost/installer/windows/build.ps1 -Version '${{ steps.version.outputs.value }}'
 
       - name: Linux-Pakete bauen (.deb, .rpm)
         if: runner.os == 'Linux'
@@ -71,20 +71,20 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends rpm
-          bash installer/linux/build-deb.sh '${{ steps.version.outputs.value }}'
-          SKIP_PUBLISH=1 bash installer/linux/build-rpm.sh '${{ steps.version.outputs.value }}'
+          bash src/ShotPost/installer/linux/build-deb.sh '${{ steps.version.outputs.value }}'
+          SKIP_PUBLISH=1 bash src/ShotPost/installer/linux/build-rpm.sh '${{ steps.version.outputs.value }}'
 
       - name: macOS-Paket bauen
         if: runner.os == 'macOS'
         env:
           RID: ${{ matrix.rid }}
-        run: bash installer/macos/build-pkg.sh '${{ steps.version.outputs.value }}'
+        run: bash src/ShotPost/installer/macos/build-pkg.sh '${{ steps.version.outputs.value }}'
 
       - name: Installer hochladen
         uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.rid }}
-          path: artifacts/installer/*
+          path: src/ShotPost/installer/out/*
           if-no-files-found: error
 
   release:

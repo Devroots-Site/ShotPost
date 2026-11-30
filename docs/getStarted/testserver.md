@@ -1,13 +1,13 @@
 # Test-Server
 
-`tools/MockServer` ist ein kleiner lokaler Server zum Ausprobieren des [Syncs](/architektur/sync).
+`tools/ShotPost.MockServer` ist ein kleiner lokaler Server zum Ausprobieren des [Syncs](/development/architektur/sync).
 Er nimmt die POSTs von ShotPost an, gibt sie lesbar in der Konsole aus und kann Fehler simulieren.
 Technisch eine ASP.NET-Core-Minimal-API ohne Zusatzpakete.
 
 ## Starten
 
 ```bash
-dotnet run --project tools/MockServer
+dotnet run --project tools/ShotPost.MockServer
 ```
 
 Dann in ShotPost unter **Einstellungen → Server** eintragen: `http://localhost:5080/sync`
@@ -20,7 +20,7 @@ Dann in ShotPost unter **Einstellungen → Server** eintragen: `http://localhost
 | `--verbose` | gibt zusätzlich das komplette JSON aus |
 | `--require-header Name=Wert` | ohne passenden Header Antwort `401` – testet den Header aus den Einstellungen |
 
-Optionen stehen nach `--`, z. B. `dotnet run --project tools/MockServer -- --require-header X-Key=geheim`.
+Optionen stehen nach `--`, z. B. `dotnet run --project tools/ShotPost.MockServer -- --require-header X-Key=geheim`.
 
 Tasten zur Laufzeit: **F** Fehlermodus an/aus · **V** ausführlich an/aus · **Q** beenden.
 

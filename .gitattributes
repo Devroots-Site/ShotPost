@@ -6,4 +6,4 @@
 
 # Installer-Skripte laufen unter Linux/macOS: immer LF
 *.sh text eol=lf
-installer/macos/scripts/* text eol=lf
+src/ShotPost/installer/macos/scripts/* text eol=lf

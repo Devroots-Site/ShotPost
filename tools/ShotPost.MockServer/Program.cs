@@ -1,6 +1,6 @@
 // Test-Server fuer ShotPost: nimmt POSTs auf jedem Pfad an und gibt den Inhalt in der Konsole aus.
 //
-//   dotnet run --project tools/MockServer [-- Optionen]
+//   dotnet run --project tools/ShotPost.MockServer [-- Optionen]
 //
 //   --port <n>                  Port (Standard 5080)
 //   --fail                      startet im Fehlermodus (Antwort 500)

@@ -17,10 +17,13 @@ const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CODE_EXTENSIONS = ['.cs', '.axaml', '.csproj', '.sql']
 const CODE_FILES = ['docker-compose.yml', 'global.json', 'dotnet-tools.json', '.editorconfig']
 const CODE_PREFIXES = ['.github/']
-const IGNORED_PREFIXES = ['.claude/', 'bin/', 'obj/', '.idea/', '.git/']
+const IGNORED_PREFIXES = ['.claude/', '.idea/', '.git/']
+// Build-Ausgaben liegen je Projekt (src/ShotPost/*/bin, tools/*/obj, installer/out, ...).
+const IGNORED_SEGMENTS = ['bin', 'obj', 'out']
 
 function isDocRelevant(path) {
   if (IGNORED_PREFIXES.some((p) => path.startsWith(p))) return false
+  if (path.split('/').some((s) => IGNORED_SEGMENTS.includes(s))) return false
   return (
     CODE_EXTENSIONS.some((e) => path.endsWith(e)) ||
     CODE_FILES.includes(path) ||

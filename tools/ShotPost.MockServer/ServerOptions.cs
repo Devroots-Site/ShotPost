@@ -14,7 +14,7 @@ public sealed record ServerOptions(
     public const int DefaultPort = 5080;
 
     public const string Usage = """
-        Aufruf: dotnet run --project tools/MockServer -- [Optionen]
+        Aufruf: dotnet run --project tools/ShotPost.MockServer -- [Optionen]
 
           --port <n>                  Port (Standard 5080)
           --fail                      startet im Fehlermodus (Antwort 500)

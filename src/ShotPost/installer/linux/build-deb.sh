@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Baut das Paket fuer Debian/Ubuntu: artifacts/installer/shotpost_<Version>_<arch>.deb
+# Baut das Paket fuer Debian/Ubuntu: src/ShotPost/installer/out/shotpost_<Version>_<arch>.deb
 # Laeuft unter Linux (braucht dpkg-deb und das .NET-SDK). Unter Windows: build-docker.ps1.
 #
-#   ./installer/linux/build-deb.sh                      # Version aus ShotPost.csproj, linux-x64
-#   RID=linux-arm64 ./installer/linux/build-deb.sh 1.2.0
+#   ./src/ShotPost/installer/linux/build-deb.sh                      # Version aus ShotPost.Desktop.csproj, linux-x64
+#   RID=linux-arm64 ./src/ShotPost/installer/linux/build-deb.sh 1.2.0
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
 publish_app
 
-PKG="$ROOT/artifacts/deb/shotpost_${PKG_VERSION}_${DEB_ARCH}"
+PKG="$INSTALLER/obj/deb/shotpost_${PKG_VERSION}_${DEB_ARCH}"
 rm -rf "$PKG"
 stage_files "$PKG"
 mkdir -p "$PKG/DEBIAN"

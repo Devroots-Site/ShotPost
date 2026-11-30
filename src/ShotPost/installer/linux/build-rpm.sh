@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Baut das Paket fuer openSUSE (und Fedora): artifacts/installer/shotpost-<Version>-1.<arch>.rpm
+# Baut das Paket fuer openSUSE (und Fedora): src/ShotPost/installer/out/shotpost-<Version>-1.<arch>.rpm
 # Laeuft unter Linux (braucht rpmbuild und das .NET-SDK). Unter Windows: build-docker.ps1.
 #   openSUSE: sudo zypper install rpm-build   Debian/Ubuntu: sudo apt install rpm
 #
-#   ./installer/linux/build-rpm.sh                      # Version aus ShotPost.csproj, linux-x64
-#   RID=linux-arm64 ./installer/linux/build-rpm.sh 1.2.0
+#   ./src/ShotPost/installer/linux/build-rpm.sh                      # Version aus ShotPost.Desktop.csproj, linux-x64
+#   RID=linux-arm64 ./src/ShotPost/installer/linux/build-rpm.sh 1.2.0
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
 publish_app
 
-TOP="$ROOT/artifacts/rpm"
+TOP="$INSTALLER/obj/rpm"
 STAGE="$TOP/stage"
 rm -rf "$TOP"
 mkdir -p "$TOP/SPECS" "$TOP/RPMS"

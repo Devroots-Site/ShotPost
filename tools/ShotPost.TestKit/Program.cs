@@ -1,9 +1,9 @@
 // TestKit fuer ShotPost: Testdaten in den Docker-Testdatenbanken anlegen, aendern, loeschen und
 // mit dem echten Sync-Code der App an den Test-Server senden.
 //
-//   dotnet run --project tools/TestKit -- <befehl> [optionen]
+//   dotnet run --project tools/ShotPost.TestKit -- <befehl> [optionen]
 //
-// Befehle und Optionen: siehe TestKitOptions.Usage bzw. docs/einstieg/testkit.md
+// Befehle und Optionen: siehe TestKitOptions.Usage bzw. docs/getStarted/testkit.md
 
 using System;
 using MySqlConnector;

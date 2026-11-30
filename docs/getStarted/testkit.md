@@ -1,25 +1,25 @@
 # TestKit
 
-`tools/TestKit` ist ein Konsolen-Tool zum Testen des [Syncs](/architektur/sync) ohne Oberfläche:
-Es legt beliebig viele Testscheiben in den [Testdatenbanken](./schnellstart#testdatenbanken) an,
+`tools/ShotPost.TestKit` ist ein Konsolen-Tool zum Testen des [Syncs](/development/architektur/sync) ohne Oberfläche:
+Es legt beliebig viele Testscheiben in den [Testdatenbanken](./fast-start#testdatenbanken) an,
 simuliert Änderungen und sendet einen Tag mit dem **echten** `SyncService` der App an den
 [Test-Server](./testserver).
 
-Der Sync-Code wird nicht kopiert: `TestKit.csproj` kompiliert `Data/`, die Modelle und die
-Sync-Services der App per `<Compile Include … Link>` mit (alles ohne Avalonia).
+Der Sync-Code wird nicht kopiert: `ShotPost.TestKit.csproj` referenziert die Bibliothek
+`src/ShotPost/ShotPost.Core` (Data, Modelle, Sync-Services – alles ohne Avalonia).
 
 ## Typischer Ablauf
 
 ```bash
 docker compose up -d
-dotnet run --project tools/MockServer          # zweites Terminal
+dotnet run --project tools/ShotPost.MockServer          # zweites Terminal
 
-dotnet run --project tools/TestKit -- generate --count 30   # 30 Scheiben für heute in V9
-dotnet run --project tools/TestKit -- plan                  # Vorschau: 30× Neu
-dotnet run --project tools/TestKit -- sync                  # 2 POSTs (25 + 5) am Server
-dotnet run --project tools/TestKit -- change                # Ring-Korrektur an der neuesten Scheibe
-dotnet run --project tools/TestKit -- sync                  # genau 1 Scheibe „Geaendert"
-dotnet run --project tools/TestKit -- clear                 # TestKit-Scheiben wieder weg
+dotnet run --project tools/ShotPost.TestKit -- generate --count 30   # 30 Scheiben für heute in V9
+dotnet run --project tools/ShotPost.TestKit -- plan                  # Vorschau: 30× Neu
+dotnet run --project tools/ShotPost.TestKit -- sync                  # 2 POSTs (25 + 5) am Server
+dotnet run --project tools/ShotPost.TestKit -- change                # Ring-Korrektur an der neuesten Scheibe
+dotnet run --project tools/ShotPost.TestKit -- sync                  # genau 1 Scheibe „Geaendert"
+dotnet run --project tools/ShotPost.TestKit -- clear                 # TestKit-Scheiben wieder weg
 ```
 
 ## Befehle

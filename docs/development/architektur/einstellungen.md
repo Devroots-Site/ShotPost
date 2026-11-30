@@ -19,7 +19,7 @@
   [`SyncScheduler`](./sync#automatik) liest dann Intervall und Schalter neu).
 - Ein zweiter Konstruktor nimmt einen anderen Dateipfad, z. B. für Tests.
 - Nach einer frischen Installation löscht `InstallationService` die Datei vor dem ersten
-  `Load()`, bei einem Update bleibt sie (siehe [Installer](/einstieg/installer#einstellungen-bei-neuinstallation-und-update)).
+  `Load()`, bei einem Update bleibt sie (siehe [Installer](/getStarted/installer#einstellungen-bei-neuinstallation-und-update)).
 
 ::: warning Passwort im Klartext
 Das Datenbank-Passwort und der Wert des Server-Headers stehen unverschlüsselt in der Datei. Unter

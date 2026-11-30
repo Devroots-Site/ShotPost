@@ -23,7 +23,7 @@ public sealed record SyncPlan(DateOnly Tag, IReadOnlyList<SyncItem> Items, strin
 /// <summary>
 /// Synchronisiert Scheiben (mit Serien und Treffern) an den Server. Ablauf je Tag:
 /// lesen -> Hash je Scheibe -> Abgleich mit dem lokalen SyncStore -> neue/geaenderte in Batches
-/// senden -> nach jedem erfolgreichen Batch markieren. Siehe docs/architektur/sync.md.
+/// senden -> nach jedem erfolgreichen Batch markieren. Siehe docs/development/architektur/sync.md.
 /// </summary>
 public sealed class SyncService(SettingsService settingsService, SyncStore store)
 {
