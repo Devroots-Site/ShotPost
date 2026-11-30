@@ -118,6 +118,12 @@
         />
         <Button
           Classes="nav"
+          Classes.active="{Binding IsSyncActive}"
+          Content="Sync manuell triggern"
+          Command="{Binding ShowSyncCommand}"
+        />
+        <Button
+          Classes="nav"
           Classes.active="{Binding IsDatabaseActive}"
           Content="Datenbank"
           Command="{Binding ShowDatabaseCommand}"

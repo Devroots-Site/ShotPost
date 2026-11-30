@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media;
@@ -47,6 +48,7 @@ public partial class SettingsViewModel : ViewModelBase
             table.Changed += UpdatePayloadPreview;
 
         Apply(_settingsService.Load());
+        ShowLoadError();
     }
 
     public IReadOnlyList<SyncIntervalOption> SyncIntervalOptions { get; } =
@@ -71,6 +73,12 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ServerUrl { get; set; } = "";
 
+    [ObservableProperty]
+    public partial string ServerHeaderName { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string ServerHeaderValue { get; set; } = "";
+
     // Datenauswahl
     public DataTableViewModel ScheibenTable { get; }
     public DataTableViewModel SerienTable { get; }
@@ -89,6 +97,9 @@ public partial class SettingsViewModel : ViewModelBase
     public partial Color PrimaryColor { get; set; }
 
     // Synchronisation
+    [ObservableProperty]
+    public partial bool AutoSyncEnabled { get; set; } = true;
+
     [ObservableProperty]
     public partial SyncIntervalOption SelectedSyncInterval { get; set; }
 
@@ -149,30 +160,32 @@ public partial class SettingsViewModel : ViewModelBase
             return;
         }
 
+        var headerName = ServerHeaderName.Trim();
+        if (CheckHeader(headerName, ServerHeaderValue) is { } headerError)
+        {
+            SetStatus(headerError, isError: true);
+            return;
+        }
+
         try
         {
-            _settingsService.Save(
-                new AppSettings
-                {
-                    ServerUrl = url,
-                    SendScheiben = ScheibenTable.IsEnabled,
-                    SendSerien = SerienTable.IsEnabled,
-                    SendTreffer = TrefferTable.IsEnabled,
-                    SendProbeschuesse = SendProbeschuesse,
-                    ScheibenFelder = ScheibenTable.SelectedFieldNames,
-                    SerienFelder = SerienTable.SelectedFieldNames,
-                    TrefferFelder = TrefferTable.SelectedFieldNames,
-                    PrimaryColor = ThemeService.ToHex(PrimaryColor),
-                    SyncIntervalMinutes = SelectedSyncInterval.Minutes,
-                    DbHost = DbHost.Trim(),
-                    DbPort = (int)DbPort.Value,
-                    DbUser = DbUser.Trim(),
-                    DbPassword = DbPassword,
-                    DbName = DbName.Trim(),
-                }
-            );
+            _settingsService.Save(ToSettings());
             ServerUrl = url;
-            SetStatus("Einstellungen gespeichert.", isError: false);
+            ServerHeaderName = headerName;
+
+            // Speichern bleibt erlaubt, aber ein Token ueber http:// geht unverschluesselt raus.
+            if (
+                headerName.Length > 0
+                && Uri.TryCreate(url, UriKind.Absolute, out var saved)
+                && saved.Scheme == Uri.UriSchemeHttp
+                && !saved.IsLoopback
+            )
+                SetStatus(
+                    "Gespeichert. Achtung: Der Header wird über http:// unverschlüsselt gesendet – https:// empfohlen.",
+                    isError: false
+                );
+            else
+                SetStatus("Einstellungen gespeichert.", isError: false);
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
@@ -187,6 +200,45 @@ public partial class SettingsViewModel : ViewModelBase
         Apply(_settingsService.Load());
         DbTestMessage = "";
         SetStatus("Änderungen verworfen.", isError: false);
+        ShowLoadError();
+    }
+
+    /// <summary>
+    /// Beim Verlassen der Einstellungen: ungespeicherte Eingaben und die Farbvorschau verwerfen,
+    /// damit Anzeige und gespeicherter Stand uebereinstimmen.
+    /// </summary>
+    public void DiscardUnsaved()
+    {
+        Apply(_settingsService.Load());
+        SetStatus("", isError: false);
+        DbTestMessage = "";
+        ShowLoadError();
+    }
+
+    /// <summary>
+    /// Fehlermeldung fuer einen ungueltigen Zusatz-Header; <c>null</c>, wenn er passt oder leer ist.
+    /// Erlaubt sind Token-Zeichen nach RFC 9110, Content-Header gehoeren nicht an den Request.
+    /// </summary>
+    private static string? CheckHeader(string name, string value)
+    {
+        if (name.Length == 0)
+            return null;
+        if (!HeaderNameRegex().IsMatch(name))
+            return $"Der Header-Name „{name}“ enthält ungültige Zeichen (z. B. Leerzeichen, Doppelpunkt oder Umlaute).";
+        if (name.StartsWith("Content-", StringComparison.OrdinalIgnoreCase))
+            return $"Der Header „{name}“ wird von ShotPost selbst gesetzt und kann nicht angegeben werden.";
+        if (value.Contains('\r') || value.Contains('\n'))
+            return "Der Header-Wert darf keinen Zeilenumbruch enthalten.";
+        return null;
+    }
+
+    [GeneratedRegex(@"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")]
+    private static partial Regex HeaderNameRegex();
+
+    private void ShowLoadError()
+    {
+        if (_settingsService.LoadError is { } error)
+            SetStatus(error, isError: true);
     }
 
     /// <summary>Prueft die eingegebenen Zugangsdaten. Nur lesender Zugriff, kein Sync.</summary>
@@ -231,9 +283,36 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Der aktuelle (ungespeicherte) Stand der Eingaben.</summary>
+    private AppSettings ToSettings() =>
+        new()
+        {
+            ServerUrl = ServerUrl.Trim(),
+            ServerHeaderName = ServerHeaderName.Trim(),
+            ServerHeaderValue = ServerHeaderValue,
+            SendScheiben = ScheibenTable.IsEnabled,
+            SendSerien = SerienTable.IsEnabled,
+            SendTreffer = TrefferTable.IsEnabled,
+            SendProbeschuesse = SendProbeschuesse,
+            ScheibenFelder = ScheibenTable.SelectedFieldNames,
+            SerienFelder = SerienTable.SelectedFieldNames,
+            TrefferFelder = TrefferTable.SelectedFieldNames,
+            PrimaryColor = ThemeService.ToHex(PrimaryColor),
+            AutoSyncEnabled = AutoSyncEnabled,
+            SyncIntervalMinutes = SelectedSyncInterval.Minutes,
+            DbHost = DbHost.Trim(),
+            DbPort = (int)(DbPort ?? 0),
+            DbUser = DbUser.Trim(),
+            DbPassword = DbPassword,
+            DbName = DbName.Trim(),
+        };
+
     private void Apply(AppSettings s)
     {
         ServerUrl = s.ServerUrl;
+        ServerHeaderName = s.ServerHeaderName;
+        ServerHeaderValue = s.ServerHeaderValue;
+        AutoSyncEnabled = s.AutoSyncEnabled;
         ScheibenTable.Load(s.SendScheiben, s.ScheibenFelder);
         SerienTable.Load(s.SendSerien, s.SerienFelder);
         TrefferTable.Load(s.SendTreffer, s.TrefferFelder);
@@ -253,23 +332,13 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>Zeigt mit leeren Beispieldatensaetzen, welche Felder gesendet wuerden.</summary>
     private void UpdatePayloadPreview()
     {
-        var payload = new Dictionary<string, object?>();
-        if (ScheibenTable.IsEnabled)
-            payload["Scheiben"] = new[]
-            {
-                PayloadBuilder.Build(new Scheibe(), ScheibenTable.SelectedFieldNames),
-            };
-        if (SerienTable.IsEnabled)
-            payload["Serien"] = new[]
-            {
-                PayloadBuilder.Build(new Serie(), SerienTable.SelectedFieldNames),
-            };
-        if (TrefferTable.IsEnabled)
-            payload["Treffer"] = new[]
-            {
-                PayloadBuilder.Build(new Treffer(), TrefferTable.SelectedFieldNames),
-            };
-
+        // Stellung 1: ein Wertungsschuss, damit er unabhaengig vom Probeschuss-Schalter erscheint.
+        var payload = PayloadBuilder.BuildBatch(
+            [new Scheibe()],
+            [new Serie()],
+            [new Treffer { Stellung = 1 }],
+            ToSettings()
+        );
         PayloadPreview = JsonSerializer.Serialize(payload, PreviewJsonOptions);
     }
 

@@ -51,3 +51,11 @@ jobs:
       # .editorconfig-Stilwarnungen brechen dadurch den Build (siehe ShotPost.csproj).
       - name: Build und Typpruefung
         run: dotnet build ShotPost.csproj --configuration Release --no-restore
+
+      # Der Test-Server (tools/MockServer) soll nicht unbemerkt kaputtgehen.
+      - name: Test-Server bauen
+        run: dotnet build tools/MockServer/MockServer.csproj --configuration Release
+
+      # Das TestKit kompiliert den Sync-Code der App mit und faellt so bei Aenderungen auf.
+      - name: TestKit bauen
+        run: dotnet build tools/TestKit/TestKit.csproj --configuration Release

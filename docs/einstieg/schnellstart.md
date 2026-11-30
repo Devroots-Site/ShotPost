@@ -42,6 +42,45 @@ Die Container sind nur lokal erreichbar (`127.0.0.1`).
 3. **Verbindung testen** – die erkannte SSMDB2-Version wird angezeigt
 4. **Speichern**, dann links **Datenbank** öffnen
 
+## Sync ausprobieren
+
+Einen Server zum Empfangen liefert das Repo mit: `dotnet run --project tools/MockServer` und in
+den Einstellungen `http://localhost:5080/sync` eintragen – Details unter [Test-Server](./testserver).
+
+### Testdaten für den Sync
+
+Die Grunddumps enthalten nur eine Scheibe vom 18.11.2026. Für den Sync gibt es zusätzliche
+Testdaten, deren Zeitstempel relativ zum Einspielzeitpunkt sind (also immer „heute"). Das Skript
+lässt sich beliebig oft einspielen; vorhandene Testscheiben (ID ≥ 100) werden vorher gelöscht.
+
+```bash
+# in alle vier Testdatenbanken (PowerShell: Get-Content … | docker exec -i …)
+for v in 5 7 8 9; do
+  docker exec -i shotpost-ssmdb-v$v mariadb -ushotpost -pshotpost ssmdb2_v$v < Database/testdaten-sync.sql
+done
+```
+
+| ScheibenID | Tag | Wofür |
+| --- | --- | --- |
+| 101–106 | heute | normale Scheiben → werden gesendet (103, 105 mit Probeschüssen) |
+| 107 | heute, gerade eben | Schütze schießt noch → 60 s zurückgestellt, danach gesendet |
+| 108 | heute, ohne `Zeitstempel` | Tag kommt aus `Startzeit` |
+| 201–203 | gestern | manueller Sync bzw. Nachzügler nach Mitternacht |
+| 301–302 | vor 3 Tagen | manueller Sync eines bestimmten Tages |
+
+Beliebig viele eigene Testscheiben anlegen und ohne Oberfläche senden: [TestKit](./testkit).
+
+Eine Änderung simulieren (Ring-Korrektur bei Scheibe 101 → wird als „Geändert" erneut gesendet):
+
+```bash
+docker exec -i shotpost-ssmdb-v9 mariadb -ushotpost -pshotpost ssmdb2_v9 < Database/testdaten-aenderung.sql
+```
+
+::: warning Kurz nach Mitternacht
+Wer die Testdaten in der ersten Stunde nach Mitternacht einspielt, bekommt einen Teil der
+„heutigen" Scheiben auf den Vortag – sie liegen bis zu 1,5 Stunden zurück.
+:::
+
 ::: tip Wo liegen die Einstellungen?
 In `%AppData%\ShotPost\settings.json`. Datei löschen = Standardwerte.
 Mehr dazu unter [Einstellungen & Theme](/architektur/einstellungen).

@@ -7,16 +7,12 @@ und an einen frei einstellbaren Server überträgt.
 
 | Bereich | Status |
 | --- | --- |
-| Startseite, Ladebildschirm, Navigation | vorhanden |
+| Startseite als Sync-Dashboard, Ladebildschirm, Navigation | vorhanden |
 | Einstellungen (Server, Daten, Darstellung, Synchronisation, Datenbank) | vorhanden |
 | Datenbank-Ansicht (nur lesend, mit Seitenwechsel) | vorhanden |
 | Payload-Vorschau in den Einstellungen | vorhanden |
-| **Synchronisation zum Server** | **noch nicht implementiert** |
-
-::: warning Sync fehlt noch
-Server-Adresse, Intervall und Feldauswahl werden bereits gespeichert, aber es wird noch nichts
-gesendet. Der [`PayloadBuilder`](/architektur/payload) wird bisher nur für die Vorschau genutzt.
-:::
+| [Synchronisation](/architektur/sync): automatisch (heute) und manuell (beliebiger Tag) | vorhanden |
+| Manuelles „Updates senden" im Dashboard | geplant |
 
 ## Technik
 
@@ -26,6 +22,7 @@ gesendet. Der [`PayloadBuilder`](/architektur/payload) wird bisher nur für die 
 | Oberfläche | [Avalonia UI](https://docs.avaloniaui.net/) 12 mit Fluent-Theme |
 | MVVM | [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/) |
 | Datenbank | [MySqlConnector](https://mysqlconnector.net/) gegen MariaDB/MySQL, Mapping mit [Dapper](https://www.learndapper.com/) |
+| Lokaler Sync-Store | SQLite über [Microsoft.Data.Sqlite](https://learn.microsoft.com/dotnet/standard/data/sqlite/) |
 | Formatierung | [CSharpier](https://csharpier.com/) als lokales dotnet-Tool |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
 

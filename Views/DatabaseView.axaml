@@ -19,11 +19,6 @@
       <Setter Property="FontSize" Value="15" />
       <Setter Property="MinHeight" Value="36" />
     </Style>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Opacity" Value="0.6" />
-      <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
   </UserControl.Styles>
 
   <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
