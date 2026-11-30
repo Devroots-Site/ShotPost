@@ -1,6 +1,6 @@
 # Test-Server
 
-`tools/ShotPost.MockServer` ist ein kleiner lokaler Server zum Ausprobieren des [Syncs](/development/architektur/sync).
+`tools/ShotPost.MockServer` ist ein kleiner lokaler Server zum Ausprobieren des [Syncs](/development/architecture/sync/).
 Er nimmt die POSTs von ShotPost an, gibt sie lesbar in der Konsole aus und kann Fehler simulieren.
 Technisch eine ASP.NET-Core-Minimal-API ohne Zusatzpakete.
 

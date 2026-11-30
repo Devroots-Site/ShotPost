@@ -1,8 +1,9 @@
-# Einstieg
+# Entwicklung
 
-In diesen Bereich geht es um die Entwicklung selber und allen anbindungen im Code. Der Bereich ist extra dafür gedacht und soll statisch gruppiert sein um es wirklcih mal zu trennen.\
+Dieser Bereich beschreibt den Code selbst: wie er aufgebaut ist und wie die Teile zusammenspielen.
+Wer das Projekt erst einrichten will, startet beim [Einstieg](/getStarted/).
 
-
-
-
-
+- [Architektur im Überblick](./architecture/) – Projekte, Schichten, wo was liegt
+- [ShotPost.Core](./architecture/core/) – Datenzugriff, Modelle, Einstellungen, Payload
+- [Synchronisation](./architecture/sync/) – Ablauf, Automatik, Server, lokaler Store
+- [ShotPost.Desktop](./architecture/desktop/) – Programmstart, Navigation, Seiten, Theme

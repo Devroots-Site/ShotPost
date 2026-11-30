@@ -1,6 +1,6 @@
 # TestKit
 
-`tools/ShotPost.TestKit` ist ein Konsolen-Tool zum Testen des [Syncs](/development/architektur/sync) ohne Oberfläche:
+`tools/ShotPost.TestKit` ist ein Konsolen-Tool zum Testen des [Syncs](/development/architecture/sync/) ohne Oberfläche:
 Es legt beliebig viele Testscheiben in den [Testdatenbanken](./fast-start#testdatenbanken) an,
 simuliert Änderungen und sendet einen Tag mit dem **echten** `SyncService` der App an den
 [Test-Server](./testserver).

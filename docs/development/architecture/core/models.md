@@ -1,6 +1,6 @@
 # Modelle
 
-Unter `Models/`. Die drei Datenmodelle bilden je eine Tabelle der SSMDB2 ab und orientieren sich
+Unter `Core/Models/`. Die drei Datenmodelle bilden je eine Tabelle der SSMDB2 ab und orientieren sich
 am Schema von **V9** (Obermenge aller Versionen). Spalten, die es in einer älteren Version nicht
 gibt, bleiben `null`.
 
@@ -37,7 +37,7 @@ Tabelle `Treffer` – jeder einzelne Schuss. Schlüssel: `ScheibenID`, `Stellung
 ## AppSettings
 
 Alle vom Benutzer einstellbaren Werte; wird als JSON gespeichert.
-Details unter [Einstellungen & Theme](./einstellungen).
+Details unter [Einstellungen](./settings), die Oberfläche dazu unter [Einstellungen & Theme](../desktop/settings-theme).
 
 ::: tip Properties sind die Feldliste
 Der [`PayloadBuilder`](./payload) liest die sendbaren Felder per Reflection aus den Modellen:

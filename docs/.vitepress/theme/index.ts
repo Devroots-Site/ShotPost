@@ -6,6 +6,6 @@ import './custom.css'
 
 export default {
   extends: DefaultTheme,
-  // Badge mit dem Aenderungsdatum ueber jeder Doku-Seite.
+  // Badge with the last-changed date above every docs page.
   Layout: () => h(DefaultTheme.Layout, null, { 'doc-before': () => h(LastUpdatedBadge) }),
 } satisfies Theme

@@ -1,6 +1,6 @@
 # Datenzugriff (SSMDB2)
 
-Alles unter `Data/`. Der Zugriff ist **ausschließlich lesend**.
+Alles unter `Core/Data/`. Der Zugriff ist **ausschließlich lesend**.
 
 ## Ablauf einer Abfrage
 
@@ -25,8 +25,8 @@ Ergebnis: `SsmdbDayData(Scheiben, Serien, Treffer, VersionLabel)`.
 | `SsmdbReader` | Einstieg: baut die Verbindung, liest eine Seite einer Tabelle oder einen ganzen Tag (per Dapper) |
 | `SsmdbSchemaDetector` | liest vorhandene Spalten aus `information_schema.COLUMNS` |
 | `SsmdbSchema` | beantwortet `Has(tabelle, spalte)` und liefert ein `VersionLabel` |
-| `SsmdbQueries` | baut die `SELECT`-Statements aus festen Spaltenlisten (`SsmdbColumn`) |
-| `SyncStore` | **eigene** SQLite-Datei `sync.db`: gesendete Scheiben und Sync-Protokoll – siehe [Synchronisation](./sync#lokaler-store-sqlite) |
+| `SsmdbQueries` | baut die `SELECT`-Statements aus festen Spaltenlisten (`SsmdbColumn`) – siehe [Schemaversionen](./schema-versions) |
+| `SyncStore` | **eigene** SQLite-Datei `sync.db`: gesendete Scheiben und Sync-Protokoll – siehe [Lokaler Store](../sync/store) |
 
 ## Mapping mit Dapper
 
@@ -39,44 +39,6 @@ Die SSMDB2 gehört Meyton: Wir lesen nur und spielen keine Migrations ein. Auße
 Version Spalten, ein festes EF-Modell würde dort fehlschlagen. Dapper mit selbst gebautem `SELECT`
 deckt das mit wenig Aufwand ab.
 :::
-
-## Umgang mit Schemaversionen
-
-Die Versionsnummer steht nicht in der Datenbank. Deshalb wird geprüft, **welche Spalten
-existieren**:
-
-| Spalte | vorhanden ab |
-| --- | --- |
-| `Scheiben.StandNrText` | V8 |
-| `Treffer.Serie` | V8 |
-| `Scheiben.BesterTeiler001` | V9 |
-
-Fehlt eine Spalte, schreibt `SsmdbQueries` stattdessen `NULL AS Spalte` ins `SELECT`. Dadurch
-liefert jede Version **dieselben Spaltennamen**, und dieselben Modelle passen für alle Versionen.
-
-```sql
--- V5: StandNrText fehlt
-SELECT `ScheibenID`, …, NULL AS `StandNrText`, … FROM `Scheiben` ORDER BY ScheibenID
-```
-
-`VersionLabel` ist nur eine grobe Einordnung für die Anzeige: `V5/V7`, `V8` oder `V9 oder neuer`
-(V5 und V7 lassen sich an den Spalten nicht unterscheiden).
-
-## Eine Spalte ergänzen
-
-Zwei Stellen:
-
-1. Property im Modell (`Models/`)
-2. Spaltenname in der Liste in `SsmdbQueries` (`ScheibenColumns`, `SerienColumns`, `TrefferColumns`)
-
-Heißt die Property anders als die Spalte, einen Alias angeben:
-
-```csharp
-new("Serie", "SerieNr"),   // SELECT `Serie` AS `SerieNr`
-```
-
-Gibt es die Spalte erst ab einer bestimmten Version, die Property nullable machen und die Version
-in die Tabelle oben eintragen.
 
 ## Sicherheit
 
