@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Gemeinsame Schritte fuer build-deb.sh und build-rpm.sh (wird per `source` eingebunden).
-#   Eingaben: $1 = Version (optional), RID (Standard linux-x64), SKIP_PUBLISH=1 (Publish wiederverwenden)
+# Shared steps for build-deb.sh and build-rpm.sh (included via `source`).
+#   Inputs: $1 = version (optional), RID (default linux-x64), SKIP_PUBLISH=1 (reuse publish output)
 set -euo pipefail
 
-# installer/ liegt neben den Projekten von ShotPost (src/ShotPost/installer).
+# installer/ sits next to the ShotPost projects (src/ShotPost/installer).
 INSTALLER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT="$INSTALLER/../ShotPost.Desktop/ShotPost.Desktop.csproj"
 RID="${RID:-linux-x64}"
 VERSION="${1:-$(dotnet msbuild "$PROJECT" -getProperty:Version | tr -d '[:space:]')}"
-# deb und rpm sortieren Vorabversionen mit "~" vor der finalen Version (1.0.0~beta < 1.0.0).
+# deb and rpm sort pre-release versions with "~" before the final version (1.0.0~beta < 1.0.0).
 PKG_VERSION="${VERSION//-/\~}"
 PUBLISH="$INSTALLER/obj/publish/$RID"
 OUT="$INSTALLER/out"
@@ -19,7 +19,7 @@ case "$RID" in
   *) echo "Nicht unterstuetzte RID: $RID" >&2; exit 1 ;;
 esac
 
-# dotnet publish nach $PUBLISH und pruefen, dass keine Benutzerdaten mitkommen.
+# dotnet publish to $PUBLISH and check that no user data is included.
 publish_app() {
   if [[ "${SKIP_PUBLISH:-}" == "1" && -x "$PUBLISH/ShotPost" ]]; then
     echo "Publish wiederverwendet: $PUBLISH"
@@ -36,15 +36,15 @@ publish_app() {
   fi
 }
 
-# Legt unter $1 den Dateibaum an, den beide Pakete installieren:
-#   /opt/shotpost/ (App), /usr/bin/shotpost (Startskript), Menueeintrag und Icon.
+# Creates under $1 the file tree that both packages install:
+#   /opt/shotpost/ (app), /usr/bin/shotpost (launcher script), menu entry and icon.
 stage_files() {
   local dest="$1"
   mkdir -p "$dest/opt/shotpost" "$dest/usr/bin" \
     "$dest/usr/share/applications" "$dest/usr/share/icons/hicolor/128x128/apps"
 
   cp -R "$PUBLISH/." "$dest/opt/shotpost/"
-  # Einheitliche Rechte (z.B. bei Build aus einem Windows-Ordner): Dateien 644, Programme 755.
+  # Uniform permissions (e.g. when building from a Windows folder): files 644, executables 755.
   find "$dest/opt/shotpost" -type d -exec chmod 755 {} +
   find "$dest/opt/shotpost" -type f -exec chmod 644 {} +
   chmod 755 "$dest/opt/shotpost/ShotPost" "$dest/opt/shotpost/createdump"

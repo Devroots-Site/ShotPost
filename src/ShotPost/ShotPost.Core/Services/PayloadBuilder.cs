@@ -7,12 +7,12 @@ using ShotPost.Models;
 namespace ShotPost.Services;
 
 /// <summary>
-/// Baut aus einem Modell (Scheibe, Serie, Treffer) das Objekt, das an den Server geht –
-/// nur mit den in den Einstellungen ausgewaehlten Feldern.
+/// Builds the object sent to the server from a model (Scheibe, Serie, Treffer) –
+/// containing only the fields selected in the settings.
 /// </summary>
 public static class PayloadBuilder
 {
-    /// <summary>Schluesselfelder werden immer gesendet, sonst lassen sich die Datensaetze nicht zuordnen.</summary>
+    /// <summary>Key fields are always sent, otherwise the records could not be matched.</summary>
     private static readonly Dictionary<Type, string[]> KeyFields = new()
     {
         [typeof(Scheibe)] = [nameof(Scheibe.ScheibenID)],
@@ -25,15 +25,15 @@ public static class PayloadBuilder
         ],
     };
 
-    /// <summary>Alle sendbaren Felder eines Modells (oeffentliche Properties mit Setter), in Deklarationsreihenfolge.</summary>
+    /// <summary>All sendable fields of a model (public properties with a setter), in declaration order.</summary>
     public static IReadOnlyList<string> GetFieldNames(Type modelType) =>
         GetProperties(modelType).Select(p => p.Name).ToList();
 
     public static bool IsKeyField(Type modelType, string fieldName) =>
         KeyFields.TryGetValue(modelType, out var keys) && keys.Contains(fieldName);
 
-    /// <param name="item">Der zu sendende Datensatz.</param>
-    /// <param name="selectedFields">Ausgewaehlte Feldnamen; <c>null</c> = alle Felder.</param>
+    /// <param name="item">The record to send.</param>
+    /// <param name="selectedFields">Selected field names; <c>null</c> = all fields.</param>
     public static Dictionary<string, object?> Build<T>(
         T item,
         IReadOnlyCollection<string>? selectedFields
@@ -57,9 +57,9 @@ public static class PayloadBuilder
     }
 
     /// <summary>
-    /// Das Objekt, das per POST an den Server geht: { "Scheiben": [...], "Serien": [...], "Treffer": [...] }.
-    /// Enthaelt nur die eingeschalteten Tabellen und ausgewaehlten Felder; Probeschuesse nur, wenn eingeschaltet.
-    /// Gemeinsame Quelle fuer die Vorschau in den Einstellungen und den Sync.
+    /// The object POSTed to the server: { "Scheiben": [...], "Serien": [...], "Treffer": [...] }.
+    /// Contains only the enabled tables and selected fields; Probeschuesse only if enabled.
+    /// Shared source for the preview in the settings and for the sync.
     /// </summary>
     public static Dictionary<string, object?> BuildBatch(
         IEnumerable<Scheibe> scheiben,
@@ -80,7 +80,7 @@ public static class PayloadBuilder
         return payload;
     }
 
-    /// <summary>Treffer, die laut Einstellungen gesendet werden (Probeschuesse nur auf Wunsch).</summary>
+    /// <summary>Treffer to be sent according to the settings (Probeschuesse only on request).</summary>
     public static IEnumerable<Treffer> FilterTreffer(
         IEnumerable<Treffer> treffer,
         AppSettings settings

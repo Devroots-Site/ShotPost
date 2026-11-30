@@ -4,24 +4,24 @@ using System.Globalization;
 
 namespace ShotPost.TestKit;
 
-/// <summary>Kommandozeilen-Optionen des TestKits.</summary>
+/// <summary>Command-line options of the TestKit.</summary>
 public sealed record TestKitOptions(
     string Command,
-    IReadOnlyList<int> Versionen,
+    IReadOnlyList<int> Versions,
     int Count,
-    DateOnly Tag,
-    bool Probe,
+    DateOnly Day,
+    bool Sighters,
     bool Live,
-    int Schuss,
+    int Shots,
     int? Id,
-    bool AlleNeu,
+    bool SendAll,
     bool Reset,
     string ServerUrl
 )
 {
     public const string DefaultServerUrl = "http://localhost:5080/sync";
 
-    public static readonly int[] AlleVersionen = [5, 7, 8, 9];
+    public static readonly int[] AllVersions = [5, 7, 8, 9];
 
     public const string Usage = """
         Aufruf: dotnet run --project tools/ShotPost.TestKit -- <befehl> [optionen]
@@ -47,7 +47,7 @@ public sealed record TestKitOptions(
           --server <url>      sync: Ziel (Standard http://localhost:5080/sync)
         """;
 
-    /// <summary>Liest die Optionen; <c>null</c> bei ungueltiger Eingabe.</summary>
+    /// <summary>Parses the options; <c>null</c> on invalid input.</summary>
     public static TestKitOptions? Parse(string[] args)
     {
         if (args.Length == 0)
@@ -57,14 +57,14 @@ public sealed record TestKitOptions(
         if (command is not ("generate" or "change" or "clear" or "plan" or "sync"))
             return null;
 
-        int[] versionen = [9];
+        int[] versions = [9];
         var count = 5;
-        var tag = DateOnly.FromDateTime(DateTime.Now);
-        var probe = false;
+        var day = DateOnly.FromDateTime(DateTime.Now);
+        var sighters = false;
         var live = false;
-        var schuss = 20;
+        var shots = 20;
         int? id = null;
-        var alleNeu = false;
+        var sendAll = false;
         var reset = false;
         var server = DefaultServerUrl;
 
@@ -75,16 +75,16 @@ public sealed record TestKitOptions(
             switch (args[i])
             {
                 case "--v" when hasValue && int.TryParse(value, out var v):
-                    if (Array.IndexOf(AlleVersionen, v) < 0)
+                    if (Array.IndexOf(AllVersions, v) < 0)
                         return null;
-                    versionen = [v];
+                    versions = [v];
                     i++;
                     break;
                 case "--all":
-                    versionen = AlleVersionen;
+                    versions = AllVersions;
                     break;
-                case "--day" when hasValue && ParseTag(value) is { } t:
-                    tag = t;
+                case "--day" when hasValue && ParseDay(value) is { } t:
+                    day = t;
                     i++;
                     break;
                 case "--count"
@@ -94,7 +94,7 @@ public sealed record TestKitOptions(
                     break;
                 case "--schuss"
                     when hasValue && int.TryParse(value, out var s) && s is >= 1 and <= 120:
-                    schuss = s;
+                    shots = s;
                     i++;
                     break;
                 case "--id" when hasValue && int.TryParse(value, out var n):
@@ -106,13 +106,13 @@ public sealed record TestKitOptions(
                     i++;
                     break;
                 case "--probe":
-                    probe = true;
+                    sighters = true;
                     break;
                 case "--live":
                     live = true;
                     break;
                 case "--alle-neu":
-                    alleNeu = true;
+                    sendAll = true;
                     break;
                 case "--reset":
                     reset = true;
@@ -124,26 +124,26 @@ public sealed record TestKitOptions(
 
         return new TestKitOptions(
             command,
-            versionen,
+            versions,
             count,
-            tag,
-            probe,
+            day,
+            sighters,
             live,
-            schuss,
+            shots,
             id,
-            alleNeu,
+            sendAll,
             reset,
             server
         );
     }
 
-    private static DateOnly? ParseTag(string value)
+    private static DateOnly? ParseDay(string value)
     {
-        var heute = DateOnly.FromDateTime(DateTime.Now);
+        var today = DateOnly.FromDateTime(DateTime.Now);
         return value.ToLowerInvariant() switch
         {
-            "heute" => heute,
-            "gestern" => heute.AddDays(-1),
+            "heute" => today,
+            "gestern" => today.AddDays(-1),
             _ => DateOnly.TryParseExact(
                 value,
                 "yyyy-MM-dd",

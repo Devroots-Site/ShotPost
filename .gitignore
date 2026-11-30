@@ -1,4 +1,4 @@
-# Build-Ausgaben
+# Build output
 bin/
 obj/
 
@@ -8,20 +8,20 @@ obj/
 *.user
 *.suo
 
-# Dokumentation (VitePress)
+# Documentation (VitePress)
 docs/node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
 
-# Claude Code: persoenliche Einstellungen
+# Claude Code: personal settings
 .claude/settings.local.json
 
-# Installer-Ausgaben (src/*/installer/out, Zwischenstaende unter obj/)
+# Installer output (src/*/installer/out, intermediate files under obj/)
 **/installer/out/
 artifacts/
 publish/
 
-# Benutzerdaten nie einchecken
+# Never commit user data
 settings.json
 !.claude/settings.json
 *.db

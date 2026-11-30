@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Baut die Linux-Pakete (.deb und .rpm) unter macOS oder Linux in einem Linux-Container.
-# Voraussetzung: Docker. Ausgabe: src/ShotPost/installer/out/
+# Builds the Linux packages (.deb and .rpm) on macOS or Linux in a Linux container.
+# Requires: Docker. Output: src/ShotPost/installer/out/
 #
-#   ./src/ShotPost/installer/linux/build-docker.sh                  # Version aus ShotPost.Desktop.csproj
+#   ./src/ShotPost/installer/linux/build-docker.sh                  # version from ShotPost.Desktop.csproj
 #   ./src/ShotPost/installer/linux/build-docker.sh 1.2.0
 set -euo pipefail
 
-# Ganzes Repository einbinden: der Build braucht global.json und Directory.Build.props aus dem Root.
+# Mount the whole repository: the build needs global.json and Directory.Build.props from the root.
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 OUT="$ROOT/src/ShotPost/installer/out"
 mkdir -p "$OUT"
 
-# --platform: auch auf Apple Silicon ein x64-Paket bauen.
+# --platform: build an x64 package even on Apple Silicon.
 docker run --rm --platform linux/amd64 \
   -e "VERSION=${1:-}" \
   -v "$ROOT:/src:ro" \

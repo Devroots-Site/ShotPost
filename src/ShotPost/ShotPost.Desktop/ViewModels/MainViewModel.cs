@@ -55,7 +55,7 @@ public partial class MainViewModel : ViewModelBase
     )]
     public partial ViewModelBase CurrentView { get; set; } = new LoadingViewModel();
 
-    /// <summary>Die Navigation bleibt waehrend des Ladebildschirms ausgeblendet.</summary>
+    /// <summary>The navigation stays hidden while the loading screen is shown.</summary>
     public bool IsNavigationVisible => CurrentView is not LoadingViewModel;
 
     public bool IsHomeActive => CurrentView is HomeViewModel;
@@ -68,18 +68,18 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnCurrentViewChanged(ViewModelBase oldValue, ViewModelBase newValue)
     {
-        // Die Farbvorschau gilt nur, solange die Einstellungen offen sind; Eingaben bleiben erhalten.
+        // The color preview only applies while the settings are open; inputs are kept.
         if (ReferenceEquals(oldValue, _settings) && !ReferenceEquals(newValue, _settings))
             _settings.Leave();
         if (ReferenceEquals(newValue, _settings) && !ReferenceEquals(oldValue, _settings))
             _settings.Enter();
 
-        // Die Sync-Seite laedt ihre Vorschau nach fremden Laeufen nur neu, solange sie sichtbar ist.
+        // The sync page only reloads its preview after other runs while it is visible.
         if (ReferenceEquals(oldValue, _sync) && !ReferenceEquals(newValue, _sync))
             _sync.Deactivate();
     }
 
-    /// <summary>Zeigt kurz den Ladebildschirm, startet den automatischen Sync und wechselt zur Startseite.</summary>
+    /// <summary>Briefly shows the loading screen, starts the automatic sync and switches to the home page.</summary>
     public async Task InitializeAsync()
     {
         await Task.WhenAll(Task.Delay(TimeSpan.FromSeconds(1.2)), _syncService.InitializeAsync());
@@ -94,7 +94,7 @@ public partial class MainViewModel : ViewModelBase
         _ = _home.RefreshAsync();
     }
 
-    /// <summary>Oeffnet die Seite „Tag nachsenden“ und laedt die Vorschau.</summary>
+    /// <summary>Opens the "Tag nachsenden" page and loads the preview.</summary>
     [RelayCommand]
     private void ShowSync()
     {
@@ -102,7 +102,7 @@ public partial class MainViewModel : ViewModelBase
         _ = _sync.ActivateAsync();
     }
 
-    /// <summary>Oeffnet die Datenbank-Ansicht und laedt den aktuellen Stand.</summary>
+    /// <summary>Opens the database view and loads the current state.</summary>
     [RelayCommand]
     private void ShowDatabase()
     {
@@ -119,14 +119,14 @@ public partial class MainViewModel : ViewModelBase
         CurrentView = _settings;
     }
 
-    /// <summary>„Zu den Einstellungen“ bei fehlender Einrichtung: direkt den Reiter mit der Luecke oeffnen.</summary>
+    /// <summary>"Zu den Einstellungen" when setup is incomplete: open the tab with the gap directly.</summary>
     private void ShowSetupSettings()
     {
         var tab = SyncService.FindConfigurationProblem(_settingsService.Load()) switch
         {
-            ConfigurationProblem.Datenbank => SettingsViewModel.DatabaseTabIndex,
+            ConfigurationProblem.Database => SettingsViewModel.DatabaseTabIndex,
             ConfigurationProblem.Server => SettingsViewModel.ServerTabIndex,
-            ConfigurationProblem.Daten => SettingsViewModel.DataTabIndex,
+            ConfigurationProblem.Data => SettingsViewModel.DataTabIndex,
             _ => (int?)null,
         };
         if (tab is { } index)

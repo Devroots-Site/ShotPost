@@ -14,7 +14,7 @@ using ShotPost.Services;
 
 namespace ShotPost.ViewModels;
 
-/// <summary>Startseite: Uebersicht ueber den Sync (letzter Lauf, naechster Lauf, Verlauf).</summary>
+/// <summary>Home page: overview of the sync (last run, next run, history).</summary>
 public partial class HomeViewModel : ViewModelBase
 {
     private const int HistoryCount = 10;
@@ -44,7 +44,7 @@ public partial class HomeViewModel : ViewModelBase
             openSettings
         ) { }
 
-    /// <param name="openSettings">Oeffnet die Einstellungen.</param>
+    /// <param name="openSettings">Opens the settings.</param>
     public HomeViewModel(
         SettingsService settingsService,
         SyncService syncService,
@@ -74,14 +74,14 @@ public partial class HomeViewModel : ViewModelBase
         UpdateNextRun();
     }
 
-    // Einrichtung
+    // Setup
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SyncNowCommand), nameof(RetryCommand))]
     public partial string ConfigurationError { get; set; } = "";
 
     public bool IsConfigured => ConfigurationError.Length == 0;
 
-    // Laufender Sync
+    // Running sync
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SyncNowCommand), nameof(RetryCommand))]
     public partial bool IsRunning { get; set; }
@@ -98,7 +98,7 @@ public partial class HomeViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ProgressText { get; set; } = "";
 
-    // Letzter Sync
+    // Last sync
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(HasLastRun),
@@ -112,19 +112,19 @@ public partial class HomeViewModel : ViewModelBase
 
     public bool HasLastRun => LastRun is not null;
 
-    public bool LastRunFailed => LastRun?.IstFehlgeschlagen == true;
+    public bool LastRunFailed => LastRun?.IsFailed == true;
 
-    public bool LastRunSucceeded => LastRun is { IstFehlgeschlagen: false };
+    public bool LastRunSucceeded => LastRun is { IsFailed: false };
 
     public string LastRunTimeText =>
         LastRun is { } r ? FormatRelative(r.FinishedAt) : "Noch kein Sync";
 
     public string LastRunDetails =>
         LastRun is { } r
-            ? $"{r.TriggerText} · Tag {r.TageText} · Dauer {r.Dauer.TotalSeconds.ToString("0.0", German)} s"
+            ? $"{r.TriggerText} · Tag {r.DaysText} · Dauer {r.Duration.TotalSeconds.ToString("0.0", German)} s"
             : "Sobald der erste Sync gelaufen ist, steht hier das Ergebnis.";
 
-    // Naechster Sync
+    // Next sync
     [ObservableProperty]
     public partial string NextRunText { get; set; } = "";
 
@@ -134,20 +134,20 @@ public partial class HomeViewModel : ViewModelBase
     [ObservableProperty]
     public partial string IntervalText { get; set; } = "";
 
-    // Heute
+    // Today
     [ObservableProperty]
     public partial int TodaySyncedCount { get; set; }
 
-    /// <summary>Die letzten Laeufe, neuester zuerst.</summary>
+    /// <summary>The most recent runs, newest first.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasHistory), nameof(LastSuccessText))]
     public partial IReadOnlyList<SyncRun> History { get; set; } = [];
 
     public bool HasHistory => History.Count > 0;
 
-    /// <summary>Bei einem Fehler: seit wann nichts mehr angekommen ist.</summary>
+    /// <summary>On an error: since when nothing has arrived.</summary>
     public string LastSuccessText =>
-        History.FirstOrDefault(r => !r.IstFehlgeschlagen) is { } ok
+        History.FirstOrDefault(r => !r.IsFailed) is { } ok
             ? $"Zuletzt erfolgreich: {FormatRelative(ok.FinishedAt)}"
             : $"In den letzten {HistoryCount} Läufen nicht erfolgreich.";
 
@@ -157,7 +157,7 @@ public partial class HomeViewModel : ViewModelBase
         UpdateNextRun();
     }
 
-    /// <summary>Wird beim Oeffnen der Seite und nach jedem Lauf aufgerufen.</summary>
+    /// <summary>Called when the page is opened and after every run.</summary>
     public async Task RefreshAsync()
     {
         _clock.Start();
@@ -181,23 +181,23 @@ public partial class HomeViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Sendet die heutigen neuen/geaenderten Scheiben sofort.</summary>
+    /// <summary>Sends today's new/changed Scheiben immediately.</summary>
     [RelayCommand(CanExecute = nameof(CanStartSync))]
     private async Task SyncNowAsync() =>
         await _syncService.RunAsync(
             [DateOnly.FromDateTime(DateTime.Now)],
-            SyncTrigger.Manuell,
-            alleNeuSenden: false
+            SyncTrigger.Manual,
+            resendAll: false
         );
 
-    /// <summary>Wiederholt den fehlgeschlagenen Lauf mit denselben Tagen.</summary>
+    /// <summary>Repeats the failed run with the same days.</summary>
     [RelayCommand(CanExecute = nameof(CanRetry))]
     private async Task RetryAsync() => await _syncService.RetryLastAsync();
 
     [RelayCommand]
     private void OpenSettings() => _openSettings();
 
-    // Nicht eingerichtet: ein Klick wuerde nur einen Fehllauf protokollieren.
+    // Not set up: a click would only log a failed run.
     private bool CanStartSync() => !IsRunning && IsConfigured;
 
     private bool CanRetry() => !IsRunning && IsConfigured && LastRunFailed;
@@ -223,7 +223,7 @@ public partial class HomeViewModel : ViewModelBase
 
     private void UpdateNextRun()
     {
-        // Der Scheduler laesst Termine ohne Einrichtung still aus: keinen Countdown zeigen.
+        // The scheduler silently skips runs without setup: show no countdown.
         if (!IsConfigured)
         {
             IntervalText = "Startet, sobald der Sync eingerichtet ist.";

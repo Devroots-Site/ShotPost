@@ -25,7 +25,10 @@ beliebigen Tag. Was gesendet wurde, steht im lokalen SQLite-Store (`sync.db`).
 
 ## Konventionen
 
-- Code-Kommentare deutsch, ohne Umlaute. Doku-Texte unter `docs/` deutsch mit Umlauten.
+- Code-Kommentare und Bezeichner englisch. Ausnahmen: Meyton-Fachbegriffe, die an DB-Spalten,
+  JSON-Payload, `settings.json` oder `sync.db` gebunden sind (`Scheibe`, `Serie`, `Treffer` samt Feldern,
+  `AppSettings`-Properties, SQL-Spalten). Texte fuer Nutzer (UI, Meldungen, Konsolenausgabe) bleiben deutsch.
+- Doku-Texte unter `docs/` deutsch mit Umlauten.
 - `XyzViewModel` gehoert zu `Views/XyzView` (ViewLocator arbeitet ueber den Namen).
 - Brand-Farben in XAML immer als `DynamicResource`.
 

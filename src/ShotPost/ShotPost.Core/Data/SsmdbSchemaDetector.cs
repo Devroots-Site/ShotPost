@@ -10,14 +10,14 @@ public sealed class SsmdbSchemaException(string message) : Exception(message);
 
 public static class SsmdbSchemaDetector
 {
-    private static readonly string[] Tabellen =
+    private static readonly string[] Tables =
     [
-        SsmdbSchema.TabelleScheiben,
-        SsmdbSchema.TabelleSerien,
-        SsmdbSchema.TabelleTreffer,
+        SsmdbSchema.ScheibenTableName,
+        SsmdbSchema.SerienTableName,
+        SsmdbSchema.TrefferTableName,
     ];
 
-    /// <summary>Liest die vorhandenen Spalten aus information_schema. Nur lesender Zugriff.</summary>
+    /// <summary>Reads the existing columns from information_schema. Read-only access.</summary>
     public static async Task<SsmdbSchema> DetectAsync(
         MySqlConnection connection,
         string databaseName,
@@ -45,7 +45,7 @@ public static class SsmdbSchemaDetector
             set.Add(column);
         }
 
-        foreach (var t in Tabellen)
+        foreach (var t in Tables)
         {
             if (!columns.ContainsKey(t))
                 throw new SsmdbSchemaException(

@@ -5,7 +5,7 @@ namespace ShotPost.Views;
 
 public partial class MainWindow : Window
 {
-    /// <summary>Unterhalb dieser Fensterbreite wandert die Navigation nach oben (Klasse "compact").</summary>
+    /// <summary>Below this window width the navigation moves to the top (class "compact").</summary>
     private const double CompactBreakpoint = 760;
 
     public MainWindow()

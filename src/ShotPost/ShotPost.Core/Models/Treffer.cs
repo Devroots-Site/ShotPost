@@ -3,28 +3,28 @@ using System;
 namespace ShotPost.Models;
 
 /// <summary>
-/// Tabelle "Treffer". PK: ScheibenID, Stellung, Treffer.
-/// Ab V8 zusaetzlich die Spalte "Serie"; dort ist Stellung 0 die Probestellung.
+/// Table "Treffer". PK: ScheibenID, Stellung, Treffer.
+/// Since V8 additionally the column "Serie"; there Stellung 0 is the sighting (Probe) position.
 /// </summary>
 public sealed class Treffer
 {
     public int ScheibenID { get; set; }
     public short Stellung { get; set; }
 
-    /// <summary>Fortlaufende Nummer des Treffers innerhalb der Stellung (Spalte "Treffer").</summary>
+    /// <summary>Sequential number of the Treffer within the Stellung (column "Treffer").</summary>
     public short TrefferNr { get; set; }
 
-    /// <summary>Ab V8: Nummer der Serie, zu der der Treffer gehoert.</summary>
+    /// <summary>Since V8: number of the Serie the Treffer belongs to.</summary>
     public short? Serie { get; set; }
 
-    /// <summary>x-Koordinate in 1/100 mm, Ursprung = Scheibenmittelpunkt.</summary>
+    /// <summary>x coordinate in 1/100 mm, origin = target center.</summary>
     public int? X { get; set; }
 
-    /// <summary>y-Koordinate in 1/100 mm, Ursprung = Scheibenmittelpunkt.</summary>
+    /// <summary>y coordinate in 1/100 mm, origin = target center.</summary>
     public int? Y { get; set; }
     public bool? Innenzehner { get; set; }
 
-    /// <summary>Wertungsmodus 0..12, siehe <see cref="Wertungsmodus"/>.</summary>
+    /// <summary>Scoring mode 0..12, see <see cref="Wertungsmodus"/>.</summary>
     public int? Wertung { get; set; }
     public string? Text { get; set; }
     public int? Ring { get; set; }
@@ -34,11 +34,11 @@ public sealed class Treffer
     public DateTime? Zeitstempel { get; set; }
     public short? Millisekunden { get; set; }
 
-    /// <summary>Probestellung (ab V8: Stellung = 0).</summary>
+    /// <summary>Sighting position (since V8: Stellung = 0).</summary>
     public bool IstProbe => Stellung == 0;
 }
 
-/// <summary>Werte der Spalte Treffer.Wertung (in allen Versionen gleich).</summary>
+/// <summary>Values of the column Treffer.Wertung (the same in all versions).</summary>
 public enum Wertungsmodus
 {
     Unbekannt = 0,

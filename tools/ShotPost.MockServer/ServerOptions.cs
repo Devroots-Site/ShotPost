@@ -1,9 +1,9 @@
 namespace ShotPost.MockServer;
 
-/// <summary>Ein Header, den jeder Request mitbringen muss (Option --require-header).</summary>
+/// <summary>A header every request must carry (option --require-header).</summary>
 public sealed record RequiredHeader(string Name, string Value);
 
-/// <summary>Kommandozeilen-Optionen des Test-Servers.</summary>
+/// <summary>Command-line options of the test server.</summary>
 public sealed record ServerOptions(
     int Port,
     bool Fail,
@@ -22,7 +22,7 @@ public sealed record ServerOptions(
           --require-header Name=Wert  ohne passenden Header Antwort 401
         """;
 
-    /// <summary>Liest die Optionen; <c>null</c> bei ungueltiger Eingabe.</summary>
+    /// <summary>Parses the options; <c>null</c> on invalid input.</summary>
     public static ServerOptions? Parse(string[] args)
     {
         var port = DefaultPort;
@@ -60,7 +60,7 @@ public sealed record ServerOptions(
     }
 }
 
-/// <summary>Zustand, den die Tastatur zur Laufzeit aendert (wird aus mehreren Threads gelesen).</summary>
+/// <summary>State changed by the keyboard at runtime (read from multiple threads).</summary>
 public sealed class ServerState
 {
     private int _requestCount;

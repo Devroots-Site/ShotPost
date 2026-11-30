@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Baut den macOS-Installer: src/ShotPost/installer/out/ShotPost-<Version>-<rid>.pkg
-# Laeuft nur unter macOS (pkgbuild, sips, codesign).
+# Builds the macOS installer: src/ShotPost/installer/out/ShotPost-<version>-<rid>.pkg
+# Runs on macOS only (pkgbuild, sips, codesign).
 #
-#   ./src/ShotPost/installer/macos/build-pkg.sh                       # Version aus ShotPost.Desktop.csproj, osx-arm64
-#   RID=osx-x64 ./src/ShotPost/installer/macos/build-pkg.sh 1.2.0     # Intel-Macs
+#   ./src/ShotPost/installer/macos/build-pkg.sh                       # version from ShotPost.Desktop.csproj, osx-arm64
+#   RID=osx-x64 ./src/ShotPost/installer/macos/build-pkg.sh 1.2.0     # Intel Macs
 set -euo pipefail
 
-# installer/ liegt neben den Projekten von ShotPost (src/ShotPost/installer).
+# installer/ sits next to the ShotPost projects (src/ShotPost/installer).
 INSTALLER="$(cd "$(dirname "$0")/.." && pwd)"
 PROJECT="$INSTALLER/../ShotPost.Desktop/ShotPost.Desktop.csproj"
 RID="${RID:-osx-arm64}"
 VERSION="${1:-$(dotnet msbuild "$PROJECT" -getProperty:Version | tr -d '[:space:]')}"
-# CFBundleVersion erlaubt nur Ziffern und Punkte.
+# CFBundleVersion allows only digits and dots.
 BUNDLE_VERSION="${VERSION%%-*}"
 echo "ShotPost $VERSION ($RID)"
 
@@ -20,7 +20,7 @@ rm -rf "$PUBLISH"
 dotnet publish "$PROJECT" -c Release -r "$RID" -o "$PUBLISH" "-p:Version=$VERSION"
 find "$PUBLISH" -name '*.pdb' -delete
 
-# Benutzerdaten duerfen nie im Paket landen.
+# User data must never end up in the package.
 if find "$PUBLISH" \( -name settings.json -o -name '*.db' -o -name install.id \) | grep -q .; then
   echo "Benutzerdaten im Publish-Ordner gefunden" >&2
   exit 1
@@ -53,11 +53,11 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-# Ad-hoc-Signatur: Apple Silicon startet nur signierte Programme. Fuer eine Verteilung ohne
-# Gatekeeper-Warnung braucht es stattdessen eine Developer-ID und Notarisierung.
+# Ad-hoc signature: Apple Silicon only launches signed programs. Distribution without a
+# Gatekeeper warning requires a Developer ID and notarization instead.
 codesign --force --deep --sign - "$APP"
 
-# Bundle nicht "relocatable": sonst installiert macOS ueber eine Kopie an anderem Ort.
+# Bundle not "relocatable": otherwise macOS installs over a copy at another location.
 COMPONENT="$WORK/component.plist"
 pkgbuild --analyze --root "$PAYLOAD" "$COMPONENT"
 plutil -replace 0.BundleIsRelocatable -bool NO "$COMPONENT"

@@ -26,7 +26,7 @@
       <TextBlock Classes="pageTitle" Text="Meyton-Daten" />
     </Panel>
 
-    <!-- Leiste oben. Ohne Einrichtung fehlt "Aktualisieren"; bei einem Fehler ist es nicht der Haupt-Button. -->
+    <!-- Top bar. Without setup "Aktualisieren" is missing; on an error it is not the main button. -->
     <WrapPanel Grid.Row="1" Classes="pageSide">
       <Button
         Classes.primary="{Binding ShowData}"
@@ -62,7 +62,7 @@
       MinHeight="3"
     />
 
-    <!-- Eintraege -->
+    <!-- Entries -->
     <DataGrid
       Grid.Row="3"
       Classes="pageSide"
@@ -77,7 +77,7 @@
       BorderBrush="#33808080"
     />
 
-    <!-- Nicht eingerichtet oder Verbindung fehlgeschlagen -->
+    <!-- Not set up or connection failed -->
     <StackPanel
       Grid.Row="3"
       IsVisible="{Binding ShowSetupPrompt}"
@@ -116,7 +116,7 @@
       />
     </StackPanel>
 
-    <!-- Blaettern -->
+    <!-- Paging -->
     <Border Grid.Row="4" IsVisible="{Binding ShowData}">
       <WrapPanel Classes="footer">
         <TextBlock Text="Zeilen pro Seite" VerticalAlignment="Center" Margin="0,0,8,0" />

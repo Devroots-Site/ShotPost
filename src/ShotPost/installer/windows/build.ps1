@@ -1,12 +1,12 @@
-# Baut den Windows-Installer: src/ShotPost/installer/out/ShotPost-<Version>-win-x64-setup.exe
-# Voraussetzung: Inno Setup 6 (https://jrsoftware.org/isinfo.php), z.B. `winget install JRSoftware.InnoSetup`.
+# Builds the Windows installer: src/ShotPost/installer/out/ShotPost-<version>-win-x64-setup.exe
+# Requires: Inno Setup 6 (https://jrsoftware.org/isinfo.php), e.g. `winget install JRSoftware.InnoSetup`.
 #
-#   ./src/ShotPost/installer/windows/build.ps1                 # Version aus ShotPost.Desktop.csproj
+#   ./src/ShotPost/installer/windows/build.ps1                 # version from ShotPost.Desktop.csproj
 #   ./src/ShotPost/installer/windows/build.ps1 -Version 1.2.0
 param([string]$Version)
 
 $ErrorActionPreference = 'Stop'
-# installer/ liegt neben den Projekten von ShotPost (src/ShotPost/installer).
+# installer/ sits next to the ShotPost projects (src/ShotPost/installer).
 $installer = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $project = (Resolve-Path (Join-Path $installer '..\ShotPost.Desktop\ShotPost.Desktop.csproj')).Path
 
@@ -21,10 +21,10 @@ if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
 dotnet publish $project -c Release -r win-x64 -o $publish "-p:Version=$Version"
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fehlgeschlagen' }
 
-# Native Symbole aus NuGet-Paketen (z.B. libSkiaSharp.pdb) braucht der Benutzer nicht.
+# Native symbols from NuGet packages (e.g. libSkiaSharp.pdb) are not needed by the user.
 Get-ChildItem $publish -Recurse -Filter *.pdb | Remove-Item -Force
 
-# Benutzerdaten duerfen nie im Installer landen.
+# User data must never end up in the installer.
 $forbidden = Get-ChildItem $publish -Recurse -File |
     Where-Object { $_.Name -in 'settings.json', 'install.id' -or $_.Extension -eq '.db' }
 if ($forbidden) { throw "Benutzerdaten im Publish-Ordner: $($forbidden.FullName -join ', ')" }

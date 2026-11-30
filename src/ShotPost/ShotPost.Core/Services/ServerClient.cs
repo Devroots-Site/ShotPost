@@ -9,16 +9,16 @@ using ShotPost.Models;
 
 namespace ShotPost.Services;
 
-/// <summary>Der Server hat nicht mit HTTP 2xx geantwortet.</summary>
+/// <summary>The server did not respond with HTTP 2xx.</summary>
 public sealed class SyncServerException(string message) : Exception(message);
 
-/// <summary>Sendet Payloads per POST an die in den Einstellungen hinterlegte Server-Adresse.</summary>
+/// <summary>Sends payloads via POST to the server address configured in the settings.</summary>
 public static class ServerClient
 {
     public static readonly JsonSerializerOptions JsonOptions = new();
 
-    // Keine automatischen Umleitungen: .NET wuerde aus dem POST ein GET ohne Body machen, und eine
-    // 2xx-Antwort der Zielseite saehe wie ein erfolgreicher Sync aus.
+    // No automatic redirects: .NET would turn the POST into a GET without a body, and a
+    // 2xx response from the target page would look like a successful sync.
     private static readonly HttpClient Http = new(
         new SocketsHttpHandler { AllowAutoRedirect = false }
     )
@@ -27,7 +27,7 @@ public static class ServerClient
     };
 
     /// <exception cref="SyncServerException">
-    /// Antwort ohne Erfolgsstatus, Umleitung oder ungueltiger Zusatz-Header.
+    /// Response without a success status, a redirect, or an invalid extra header.
     /// </exception>
     public static async Task PostAsync(AppSettings settings, object payload, CancellationToken ct)
     {
@@ -45,7 +45,7 @@ public static class ServerClient
                 $"Der Header '{headerName}' ist ungültig oder nicht erlaubt und wurde nicht gesendet."
             );
 
-        // ResponseHeadersRead: der Body einer Fehlerantwort wird nur begrenzt gelesen (ReadShortBodyAsync).
+        // ResponseHeadersRead: the body of an error response is only read partially (ReadShortBodyAsync).
         using var response = await Http.SendAsync(
             request,
             HttpCompletionOption.ResponseHeadersRead,
@@ -79,8 +79,8 @@ public static class ServerClient
     }
 
     /// <summary>
-    /// Liest hoechstens 200 Zeichen der Fehlerantwort. HTML-Fehlerseiten werden weggelassen, sie
-    /// waeren in der Oberflaeche nur unlesbarer Quelltext.
+    /// Reads at most 200 characters of the error response. HTML error pages are omitted; in the
+    /// UI they would just be unreadable source code.
     /// </summary>
     private static async Task<string> ReadShortBodyAsync(HttpContent content, CancellationToken ct)
     {

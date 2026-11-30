@@ -1,14 +1,14 @@
 -- =====================================================================
--- SSMDB2 - Datenbankversion 8
--- Quelle: "Beschreibung der Scheibenablage in der Meyton-DB (SSMDB2)", V8
+-- SSMDB2 - database version 8
+-- Source: "Beschreibung der Scheibenablage in der Meyton-DB (SSMDB2)", V8
 --
--- Zweck: Testdatenbank fuer ShotPost. Das Skript legt eine EIGENE Datenbank
--- `ssmdb2_v8` an und beruehrt die echte Meyton-Datenbank `SSMDB2` nie.
--- ACHTUNG: Tabellen werden vorher gedroppt (nur in dieser Testdatenbank).
+-- Purpose: test database for ShotPost. The script creates a SEPARATE database
+-- `ssmdb2_v8` and never touches the real Meyton database `SSMDB2`.
+-- WARNING: tables are dropped first (only in this test database).
 --
--- Ausfuehren:  mysql -u root -p < ssmdb2_v8.sql
--- Hinweis: NOT-NULL/Default-Angaben sind angenommen (die PDF nennt nur Typen
--- und Schluessel). Alle Nicht-Schluesselspalten sind daher NULL-faehig.
+-- Run:  mysql -u root -p < ssmdb2_v8.sql
+-- Note: NOT NULL/default settings are assumed (the PDF only lists types
+-- and keys). All non-key columns are therefore nullable.
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS `ssmdb2_v8` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
@@ -19,7 +19,7 @@ DROP TABLE IF EXISTS `Serien`;
 DROP TABLE IF EXISTS `Scheiben`;
 
 -- ---------------------------------------------------------------------
--- Scheiben: Grunddaten der Scheibe (PK: ScheibenID)
+-- Scheiben: base data of the Scheibe (PK: ScheibenID)
 -- ---------------------------------------------------------------------
 CREATE TABLE `Scheiben` (
   `ScheibenID`       INT          NOT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE `Scheiben` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
--- Serien: Serienergebnisse (PK: ScheibenID, Stellung, Serie)
+-- Serien: Serie results (PK: ScheibenID, Stellung, Serie)
 -- ---------------------------------------------------------------------
 CREATE TABLE `Serien` (
   `ScheibenID`  INT       NOT NULL,
@@ -68,18 +68,18 @@ CREATE TABLE `Serien` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
--- Treffer: Wertungstreffer (PK: ScheibenID, Stellung, Treffer)
--- x/y in 1/100 mm, Zentrum = Scheibenmittelpunkt
+-- Treffer: scoring shots (PK: ScheibenID, Stellung, Treffer)
+-- x/y in 1/100 mm, origin = center of the Scheibe
 -- ---------------------------------------------------------------------
 CREATE TABLE `Treffer` (
   `ScheibenID`    INT          NOT NULL,
-  `Stellung`      SMALLINT     NOT NULL,                -- ab V8: 1..n, 0 = Probestellung
+  `Stellung`      SMALLINT     NOT NULL,                -- from V8: 1..n, 0 = sighters
   `Treffer`       SMALLINT     NOT NULL,
   `Serie`         SMALLINT     NULL,
   `x`             INT          NULL,
   `y`             INT          NULL,
   `Innenzehner`   TINYINT(1)   NULL,
-  `Wertung`       INT          NULL,                    -- Wertungsmodus 0..12
+  `Wertung`       INT          NULL,                    -- scoring mode 0..12
   `Text`          VARCHAR(36)  NULL,
   `Ring`          INT          NULL,
   `Ring01`        INT          NULL,
@@ -95,7 +95,7 @@ ALTER TABLE `Serien`
   ADD CONSTRAINT `fk_serien_scheibe` FOREIGN KEY (`ScheibenID`) REFERENCES `Scheiben` (`ScheibenID`) ON DELETE CASCADE;
 
 -- ---------------------------------------------------------------------
--- Testdaten: 1 Scheibe (KK 50m liegend, DisziplinID 40180060), 3 Treffer
+-- Test data: 1 Scheibe (KK 50m liegend, DisziplinID 40180060), 3 Treffer
 -- ---------------------------------------------------------------------
 INSERT INTO `Scheiben` (
   `ScheibenID`, `Starterliste`, `StarterlistenID`, `Startzeit`, `StartNr`,

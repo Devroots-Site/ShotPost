@@ -10,12 +10,12 @@ using ShotPost.Services;
 namespace ShotPost.TestKit;
 
 /// <summary>
-/// Fuehrt Vorschau und Sync mit dem <see cref="SyncService"/> der App aus – mit eigener
-/// settings.json und eigenem sync.db unter %AppData%\ShotPost\testkit.
+/// Runs preview and sync with the app's <see cref="SyncService"/> – using its own
+/// settings.json and its own sync.db under %AppData%\ShotPost\testkit.
 /// </summary>
 public static class TestSync
 {
-    /// <summary>Loescht den Test-Sync-Store (alle Versionen).</summary>
+    /// <summary>Deletes the test sync store (all versions).</summary>
     public static void Reset()
     {
         SqliteConnection.ClearAllPools();
@@ -28,34 +28,34 @@ public static class TestSync
         Console.WriteLine($"Test-Sync-Store geleert: {TestDb.SyncStorePath}");
     }
 
-    public static async Task<bool> PlanAsync(AppSettings settings, DateOnly tag)
+    public static async Task<bool> PlanAsync(AppSettings settings, DateOnly day)
     {
         var service = Create(settings);
-        var plan = await service.PlanAsync(tag);
+        var plan = await service.PlanAsync(day);
         Console.WriteLine(
-            $"  {plan.Items.Count} Scheiben am {tag:dd.MM.yyyy} ({plan.VersionLabel})"
+            $"  {plan.Items.Count} Scheiben am {day:dd.MM.yyyy} ({plan.VersionLabel})"
         );
         foreach (var item in plan.Items.OrderBy(i => i.ScheibenID))
             Console.WriteLine(
-                $"  {item.ScheibenID, 6}  {item.State, -15}  {item.Name, -20}  "
+                $"  {item.ScheibenID, 6}  {item.StateText, -16}  {item.Name, -20}  "
                     + $"{item.Serien.Count} Serien, {item.Treffer.Count} Treffer"
             );
         foreach (var state in Enum.GetValues<SyncItemState>())
-            Console.Write($"  {state}: {plan.Count(state)}");
+            Console.Write($"  {SyncItem.TextOf(state)}: {plan.Count(state)}");
         Console.WriteLine();
         return true;
     }
 
-    public static async Task<bool> SyncAsync(AppSettings settings, DateOnly tag, bool alleNeu)
+    public static async Task<bool> SyncAsync(AppSettings settings, DateOnly day, bool sendAll)
     {
         var service = Create(settings);
-        service.Progress += (gesendet, gesamt) =>
+        service.Progress += (sent, total) =>
         {
-            if (gesendet > 0)
-                Console.WriteLine($"  gesendet {gesendet}/{gesamt}");
+            if (sent > 0)
+                Console.WriteLine($"  gesendet {sent}/{total}");
         };
 
-        var run = await service.RunAsync([tag], SyncTrigger.Manuell, alleNeu);
+        var run = await service.RunAsync([day], SyncTrigger.Manual, sendAll);
         if (run is null)
         {
             Console.Error.WriteLine("  Es laeuft bereits ein Sync.");
@@ -63,18 +63,18 @@ public static class TestSync
         }
 
         Console.WriteLine(
-            $"  {run.Status}: Neu {run.Neu}, Geaendert {run.Geaendert}, "
-                + $"Unveraendert {run.Unveraendert}, Zurueckgestellt {run.Zurueckgestellt}, "
-                + $"Offen {run.Offen} | Serien {run.Serien}, Treffer {run.Treffer}"
+            $"  {run.StatusText}: Neu {run.NewCount}, Geaendert {run.ChangedCount}, "
+                + $"Unveraendert {run.UnchangedCount}, Zurueckgestellt {run.DeferredCount}, "
+                + $"Offen {run.PendingCount} | Serien {run.SerienCount}, Treffer {run.TrefferCount}"
         );
-        if (run.Fehler is not null)
-            Console.Error.WriteLine($"  Fehler: {run.Fehler}");
-        return run.Status == SyncRunStatus.Erfolgreich;
+        if (run.Error is not null)
+            Console.Error.WriteLine($"  Fehler: {run.Error}");
+        return run.Status == SyncRunStatus.Succeeded;
     }
 
     private static SyncService Create(AppSettings settings)
     {
-        // SyncService liest die Einstellungen selbst ueber den SettingsService.
+        // SyncService reads the settings itself via the SettingsService.
         var settingsService = new SettingsService(TestDb.SettingsPath);
         settingsService.Save(settings);
         return new SyncService(settingsService, new SyncStore(TestDb.SyncStorePath));

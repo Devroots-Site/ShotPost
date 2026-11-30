@@ -62,12 +62,12 @@ public partial class SettingsViewModel : ViewModelBase
         new(60, "Jede Stunde"),
     ];
 
-    // Positionen der Unterseiten im TabControl der SettingsView (Reihenfolge der Einrichtung).
+    // Positions of the tabs in the SettingsView TabControl (order of setup).
     public const int DatabaseTabIndex = 0;
     public const int ServerTabIndex = 1;
     public const int DataTabIndex = 3;
 
-    /// <summary>Aktuell gezeigte Unterseite.</summary>
+    /// <summary>Currently shown tab.</summary>
     [ObservableProperty]
     public partial int SelectedTabIndex { get; set; }
 
@@ -81,7 +81,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ServerHeaderValue { get; set; } = "";
 
-    // Datenauswahl
+    // Data selection
     public DataTableViewModel ScheibenTable { get; }
     public DataTableViewModel SerienTable { get; }
     public DataTableViewModel TrefferTable { get; }
@@ -90,22 +90,22 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool SendProbeschuesse { get; set; }
 
-    /// <summary>Beispiel, wie die gesendeten Daten mit der aktuellen Auswahl aufgebaut sind.</summary>
+    /// <summary>Example of how the sent data is structured with the current selection.</summary>
     [ObservableProperty]
     public partial string PayloadPreview { get; set; } = "";
 
-    // Darstellung
+    // Appearance
     [ObservableProperty]
     public partial Color PrimaryColor { get; set; }
 
-    // Synchronisation
+    // Synchronization
     [ObservableProperty]
     public partial bool AutoSyncEnabled { get; set; } = true;
 
     [ObservableProperty]
     public partial SyncIntervalOption SelectedSyncInterval { get; set; }
 
-    // Datenbank
+    // Database
     [ObservableProperty]
     public partial string DbHost { get; set; } = "";
 
@@ -121,7 +121,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial string DbName { get; set; } = "";
 
-    // Rueckmeldungen
+    // Feedback
     [ObservableProperty]
     public partial string StatusMessage { get; set; } = "";
 
@@ -134,7 +134,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool DbTestIsError { get; set; }
 
-    /// <summary>Farbaenderung sofort als Vorschau anwenden; dauerhaft erst nach "Speichern".</summary>
+    /// <summary>Apply a color change immediately as a preview; persisted only after "Speichern".</summary>
     partial void OnPrimaryColorChanged(Color value) => ThemeService.ApplyPrimaryColor(value);
 
     [RelayCommand]
@@ -175,7 +175,7 @@ public partial class SettingsViewModel : ViewModelBase
             ServerUrl = url;
             ServerHeaderName = headerName;
 
-            // Speichern bleibt erlaubt, aber ein Token ueber http:// geht unverschluesselt raus.
+            // Saving stays allowed, but a token over http:// is sent unencrypted.
             if (
                 headerName.Length > 0
                 && Uri.TryCreate(url, UriKind.Absolute, out var saved)
@@ -195,7 +195,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Verwirft ungespeicherte Aenderungen.</summary>
+    /// <summary>Discards unsaved changes.</summary>
     [RelayCommand]
     private void Reset()
     {
@@ -206,21 +206,21 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Beim Verlassen der Einstellungen: nur die Farbvorschau auf den gespeicherten Stand
-    /// zuruecksetzen. Ungespeicherte Eingaben bleiben erhalten, damit beim Nachsehen auf einer
-    /// anderen Seite nichts verloren geht.
+    /// When leaving the settings: only reset the color preview to the saved state.
+    /// Unsaved inputs are kept so nothing is lost while looking something up on another
+    /// page.
     /// </summary>
     public void Leave() =>
         ThemeService.ApplyPrimaryColor(
             ThemeService.ParseOrDefault(_settingsService.Load().PrimaryColor)
         );
 
-    /// <summary>Beim Oeffnen der Einstellungen: eine ungespeicherte Farbe wieder als Vorschau zeigen.</summary>
+    /// <summary>When opening the settings: show an unsaved color as a preview again.</summary>
     public void Enter() => ThemeService.ApplyPrimaryColor(PrimaryColor);
 
     /// <summary>
-    /// Fehlermeldung fuer einen ungueltigen Zusatz-Header; <c>null</c>, wenn er passt oder leer ist.
-    /// Erlaubt sind Token-Zeichen nach RFC 9110, Content-Header gehoeren nicht an den Request.
+    /// Error message for an invalid extra header; <c>null</c> if it is valid or empty.
+    /// Token characters per RFC 9110 are allowed; content headers do not belong on the request.
     /// </summary>
     private static string? CheckHeader(string name, string value)
     {
@@ -244,7 +244,7 @@ public partial class SettingsViewModel : ViewModelBase
             SetStatus(error, isError: true);
     }
 
-    /// <summary>Prueft die eingegebenen Zugangsdaten. Nur lesender Zugriff, kein Sync.</summary>
+    /// <summary>Checks the entered credentials. Read-only access, no sync.</summary>
     [RelayCommand]
     private async Task TestDatabaseAsync()
     {
@@ -283,11 +283,11 @@ public partial class SettingsViewModel : ViewModelBase
         catch (Exception ex)
             when (ex is MySqlException or SsmdbSchemaException or InvalidOperationException)
         {
-            SetDbTest($"Verbindung fehlgeschlagen. {FehlerText.Describe(ex)}", isError: true);
+            SetDbTest($"Verbindung fehlgeschlagen. {ErrorText.Describe(ex)}", isError: true);
         }
     }
 
-    /// <summary>Der aktuelle (ungespeicherte) Stand der Eingaben.</summary>
+    /// <summary>The current (unsaved) state of the inputs.</summary>
     private AppSettings ToSettings() =>
         new()
         {
@@ -333,10 +333,10 @@ public partial class SettingsViewModel : ViewModelBase
         UpdatePayloadPreview();
     }
 
-    /// <summary>Zeigt mit leeren Beispieldatensaetzen, welche Felder gesendet wuerden.</summary>
+    /// <summary>Shows with empty sample records which fields would be sent.</summary>
     private void UpdatePayloadPreview()
     {
-        // Stellung 1: ein Wertungsschuss, damit er unabhaengig vom Probeschuss-Schalter erscheint.
+        // Stellung 1: a scoring shot, so it appears regardless of the Probeschuss switch.
         var payload = PayloadBuilder.BuildBatch(
             [new Scheibe()],
             [new Serie()],

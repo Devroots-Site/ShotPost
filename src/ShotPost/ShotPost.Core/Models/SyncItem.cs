@@ -4,34 +4,34 @@ using System.Globalization;
 
 namespace ShotPost.Models;
 
-/// <summary>Sync-Zustand einer Scheibe im Vergleich zum lokalen Sync-Store.</summary>
+/// <summary>Sync state of a Scheibe compared to the local sync store.</summary>
 public enum SyncItemState
 {
-    /// <summary>Noch nie gesendet.</summary>
-    Neu,
+    /// <summary>Never sent.</summary>
+    New,
 
-    /// <summary>Schon gesendet, Inhalt hat sich seitdem geaendert.</summary>
-    Geaendert,
+    /// <summary>Already sent, content has changed since.</summary>
+    Changed,
 
-    /// <summary>Schon gesendet, Inhalt unveraendert.</summary>
-    Unveraendert,
+    /// <summary>Already sent, content unchanged.</summary>
+    Unchanged,
 
-    /// <summary>Wurde vor weniger als der Ruhezeit geaendert (Schuetze schiesst evtl. noch).</summary>
-    Zurueckgestellt,
+    /// <summary>Changed less than the quiet period ago (the shooter may still be shooting).</summary>
+    Deferred,
 }
 
-/// <summary>Eine Scheibe samt Serien und Treffern – die Einheit, in der synchronisiert wird.</summary>
+/// <summary>A Scheibe together with its Serien and Treffer – the unit of synchronization.</summary>
 public sealed class SyncItem
 {
     public required Scheibe Scheibe { get; init; }
     public required IReadOnlyList<Serie> Serien { get; init; }
     public required IReadOnlyList<Treffer> Treffer { get; init; }
 
-    /// <summary>SHA-256 des JSON, das fuer diese Scheibe gesendet wird.</summary>
+    /// <summary>SHA-256 of the JSON sent for this Scheibe.</summary>
     public required string Hash { get; init; }
     public required SyncItemState State { get; init; }
 
-    /// <summary>Zeitpunkt der letzten erfolgreichen Uebertragung; <c>null</c> = nie.</summary>
+    /// <summary>Time of the last successful transfer; <c>null</c> = never.</summary>
     public DateTime? LastSyncedAt { get; init; }
 
     public int ScheibenID => Scheibe.ScheibenID;
@@ -43,12 +43,15 @@ public sealed class SyncItem
     public string ZeitstempelText =>
         Scheibe.Zeitstempel?.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.InvariantCulture) ?? "";
 
-    public string StateText =>
-        State switch
+    public string StateText => TextOf(State);
+
+    /// <summary>German display text of a state (UI and TestKit output).</summary>
+    public static string TextOf(SyncItemState state) =>
+        state switch
         {
-            SyncItemState.Neu => "Neu",
-            SyncItemState.Geaendert => "Geändert",
-            SyncItemState.Unveraendert => "Bereits gesendet",
+            SyncItemState.New => "Neu",
+            SyncItemState.Changed => "Geändert",
+            SyncItemState.Unchanged => "Bereits gesendet",
             _ => "Zurückgestellt",
         };
 
