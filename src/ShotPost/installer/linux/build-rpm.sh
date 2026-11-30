@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Baut das Paket fuer openSUSE (und Fedora): src/ShotPost/installer/out/shotpost-<Version>-1.<arch>.rpm
-# Laeuft unter Linux (braucht rpmbuild und das .NET-SDK). Unter Windows: build-docker.ps1.
+# Builds the package for openSUSE (and Fedora): src/ShotPost/installer/out/shotpost-<version>-1.<arch>.rpm
+# Runs on Linux (needs rpmbuild and the .NET SDK). On Windows: build-docker.ps1.
 #   openSUSE: sudo zypper install rpm-build   Debian/Ubuntu: sudo apt install rpm
 #
-#   ./src/ShotPost/installer/linux/build-rpm.sh                      # Version aus ShotPost.Desktop.csproj, linux-x64
+#   ./src/ShotPost/installer/linux/build-rpm.sh                      # version from ShotPost.Desktop.csproj, linux-x64
 #   RID=linux-arm64 ./src/ShotPost/installer/linux/build-rpm.sh 1.2.0
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
@@ -16,9 +16,9 @@ rm -rf "$TOP"
 mkdir -p "$TOP/SPECS" "$TOP/RPMS"
 stage_files "$STAGE"
 
-# Abhaengigkeiten ueber Bibliotheksnamen (sonames) statt Paketnamen: die heissen unter openSUSE
-# (libX11-6, libicu-suse65_1, ...) und Fedora (libX11, libicu) unterschiedlich.
-# AutoReqProv ist aus, weil rpm sonst jede mitgelieferte .so als Abhaengigkeit auswertet.
+# Dependencies by library name (sonames) instead of package name: package names differ between
+# openSUSE (libX11-6, libicu-suse65_1, ...) and Fedora (libX11, libicu).
+# AutoReqProv is off, because rpm would otherwise treat every bundled .so as a dependency.
 cat > "$TOP/SPECS/shotpost.spec" <<EOF
 Name:           shotpost
 Version:        $PKG_VERSION
@@ -35,7 +35,7 @@ Requires:       libSM.so.6()(64bit)
 Requires:       (libssl.so.3()(64bit) or libssl.so.1.1()(64bit))
 Requires:       (libicuuc.so.78()(64bit) or libicuuc.so.77()(64bit) or libicuuc.so.76()(64bit) or libicuuc.so.75()(64bit) or libicuuc.so.74()(64bit) or libicuuc.so.73()(64bit) or libicuuc.so.72()(64bit) or libicuuc.so.71()(64bit) or libicuuc.so.70()(64bit) or libicuuc.so.69()(64bit) or libicuuc.so.68()(64bit) or libicuuc.so.67()(64bit) or libicuuc.so.66()(64bit) or libicuuc.so.65()(64bit))
 
-# Fertige .NET-Binaries: nicht strippen, keine Debug-Pakete.
+# Prebuilt .NET binaries: do not strip, no debug packages.
 %global debug_package %{nil}
 %global __os_install_post %{nil}
 %global _build_id_links none
@@ -46,7 +46,7 @@ Liest Ergebnisse aus der Meyton-Datenbank (SSMDB2) und sendet sie an einen Serve
 %install
 cp -a "$STAGE/." %{buildroot}/
 
-# \$1: 1 = Erstinstallation, 2 = Update. install.id nur anlegen, wenn sie fehlt.
+# \$1: 1 = first install, 2 = update. Create install.id only if it is missing.
 %post
 if [ ! -s /opt/shotpost/install.id ]; then
   cat /proc/sys/kernel/random/uuid > /opt/shotpost/install.id
@@ -55,7 +55,7 @@ fi
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q || true
 exit 0
 
-# \$1: 0 = entfernt (nicht beim Update): Marker loeschen, naechste Installation ist frisch.
+# \$1: 0 = removed (not on update): delete the marker, the next install is a fresh one.
 %postun
 if [ "\$1" -eq 0 ]; then
   rm -f /opt/shotpost/install.id

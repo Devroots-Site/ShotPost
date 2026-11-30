@@ -1,5 +1,5 @@
-; Inno-Setup-Skript fuer den Windows-Installer. Aufruf ueber src/ShotPost/installer/windows/build.ps1.
-; Installiert pro Benutzer (ohne Admin-Rechte) nach %LocalAppData%\Programs\ShotPost.
+; Inno Setup script for the Windows installer. Invoked via src/ShotPost/installer/windows/build.ps1.
+; Installs per user (without admin rights) to %LocalAppData%\Programs\ShotPost.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -12,7 +12,7 @@
 #endif
 
 [Setup]
-; Die AppId nie aendern: daran erkennt Windows ein Update derselben App.
+; Never change the AppId: Windows uses it to recognize an update of the same app.
 AppId={{6F3C2B8E-4D1A-4E7B-9C55-2A9F0D7E1B43}
 AppName=ShotPost
 AppVersion={#AppVersion}
@@ -43,7 +43,7 @@ Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; Benutzerdaten und Debug-Symbole nie ausliefern (build.ps1 prueft das zusaetzlich).
+; Never ship user data or debug symbols (build.ps1 checks this as well).
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "settings.json,*.db,*.pdb,install.id"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
@@ -54,12 +54,12 @@ Name: "{autodesktop}\ShotPost"; Filename: "{app}\ShotPost.exe"; Tasks: desktopic
 Filename: "{app}\ShotPost.exe"; Description: "{cm:LaunchProgram,ShotPost}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-; Ohne Marker gilt die naechste Installation als frisch (Einstellungen werden zurueckgesetzt).
+; Without the marker the next install counts as fresh (settings are reset).
 Type: files; Name: "{app}\install.id"
 
 [Code]
-// install.id nur bei der ersten Installation anlegen; ein Update laesst sie stehen,
-// dadurch behaelt die App bei Updates die Einstellungen (siehe InstallationService).
+// Create install.id only on the first install; an update leaves it in place,
+// so the app keeps its settings across updates (see InstallationService).
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Marker: String;
@@ -74,7 +74,7 @@ begin
   end;
 end;
 
-// Beim Deinstallieren anbieten, auch Einstellungen und Sync-Verlauf zu loeschen.
+// On uninstall, offer to delete the settings and sync history as well.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir: String;

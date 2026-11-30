@@ -6,12 +6,12 @@ using ShotPost.Models;
 
 namespace ShotPost.Services;
 
-/// <summary>Laedt und speichert die Einstellungen unter %AppData%\ShotPost\settings.json.</summary>
+/// <summary>Loads and saves the settings at %AppData%\ShotPost\settings.json.</summary>
 public sealed class SettingsService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    // Scheduler und Sync lesen von anderen Threads, waehrend die Oberflaeche speichert.
+    // Scheduler and sync read from other threads while the UI saves.
     private readonly Lock _gate = new();
 
     public SettingsService()
@@ -23,21 +23,21 @@ public sealed class SettingsService
             )
         ) { }
 
-    /// <param name="filePath">Abweichender Speicherort, z.B. fuer Tests.</param>
+    /// <param name="filePath">Alternative storage location, e.g. for tests.</param>
     public SettingsService(string filePath) => FilePath = filePath;
 
     public string FilePath { get; }
 
-    /// <summary>Pfad der Sicherungskopie, die bei einer defekten Datei angelegt wird.</summary>
+    /// <summary>Path of the backup copy created when the file is corrupt.</summary>
     public string BackupPath => FilePath + ".defekt";
 
     /// <summary>
-    /// Hinweis, falls die Datei beim letzten <see cref="Load"/> defekt war und durch die
-    /// Standardwerte ersetzt wurde; sonst <c>null</c>.
+    /// Notice if the file was corrupt during the last <see cref="Load"/> and was replaced by the
+    /// defaults; otherwise <c>null</c>.
     /// </summary>
     public string? LoadError { get; private set; }
 
-    /// <summary>Liefert die gespeicherten Einstellungen; bei fehlender oder defekter Datei die Standardwerte.</summary>
+    /// <summary>Returns the saved settings; the defaults if the file is missing or corrupt.</summary>
     public AppSettings Load()
     {
         lock (_gate)
@@ -56,7 +56,7 @@ public sealed class SettingsService
             }
             catch (JsonException)
             {
-                // Sicherung anlegen, bevor das naechste Speichern die alte Konfiguration ueberschreibt.
+                // Create a backup before the next save overwrites the old configuration.
                 try
                 {
                     File.Copy(FilePath, BackupPath, overwrite: true);
@@ -76,12 +76,12 @@ public sealed class SettingsService
         }
     }
 
-    /// <summary>Nach jedem erfolgreichen Speichern (z.B. damit der SyncScheduler das Intervall neu liest).</summary>
+    /// <summary>Raised after every successful save (e.g. so the SyncScheduler re-reads the interval).</summary>
     public event Action? Saved;
 
     /// <summary>
-    /// Schreibt erst eine Temp-Datei und ersetzt dann die alte, damit nie eine halbe Datei
-    /// gelesen wird. Unter Linux/macOS nur fuer den eigenen Benutzer lesbar (Passwort, Token).
+    /// Writes a temp file first and then replaces the old one, so a half-written file is never
+    /// read. On Linux/macOS readable only by the current user (password, token).
     /// </summary>
     public void Save(AppSettings settings)
     {

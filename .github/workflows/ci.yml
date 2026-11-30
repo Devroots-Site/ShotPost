@@ -47,8 +47,8 @@ jobs:
       - name: Abhaengigkeiten wiederherstellen
         run: dotnet restore ShotPost.slnx
 
-      # Baut alle Projekte der Solution: App (src/ShotPost) und Tools (Test-Server, TestKit).
-      # CI=true ist auf GitHub-Runnern gesetzt: Compiler-, Nullable-, Analyzer- und
-      # .editorconfig-Stilwarnungen brechen dadurch den Build (siehe Directory.Build.props).
+      # Builds all projects of the solution: app (src/ShotPost) and tools (test server, TestKit).
+      # CI=true is set on GitHub runners: compiler, nullable, analyzer and .editorconfig
+      # style warnings therefore break the build (see Directory.Build.props).
       - name: Build und Typpruefung
         run: dotnet build ShotPost.slnx --configuration Release --no-restore

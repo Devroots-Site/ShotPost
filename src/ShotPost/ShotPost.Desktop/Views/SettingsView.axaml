@@ -15,7 +15,7 @@
   </Design.DataContext>
 
   <UserControl.Styles>
-    <!-- Unterseiten als Reiter; die Reiter brechen bei schmalem Fenster um -->
+    <!-- Sub-pages as tabs; the tabs wrap in a narrow window -->
     <Style Selector="TabControl.settingsTabs">
       <Setter Property="Padding" Value="0" />
       <Setter Property="ItemsPanel">
@@ -29,7 +29,7 @@
       <Setter Property="MinHeight" Value="40" />
     </Style>
 
-    <!-- card, cardTitle, hint, label, error: siehe App.axaml -->
+    <!-- card, cardTitle, hint, label, error: see App.axaml -->
     <Style Selector="Button.swatch">
       <Setter Property="Width" Value="28" />
       <Setter Property="Height" Value="28" />
@@ -45,7 +45,7 @@
     </Panel>
 
     <TabControl Grid.Row="1" Classes="settingsTabs" SelectedIndex="{Binding SelectedTabIndex}">
-      <!-- Unterseite: Datenbank -->
+      <!-- Tab: Datenbank -->
       <TabItem Header="Datenbank">
         <ScrollViewer>
           <Grid Classes="tabPage">
@@ -126,7 +126,7 @@
         </ScrollViewer>
       </TabItem>
 
-      <!-- Unterseite: Server -->
+      <!-- Tab: Server -->
       <TabItem Header="Server">
         <ScrollViewer>
           <Grid Classes="tabPage">
@@ -188,7 +188,7 @@
         </ScrollViewer>
       </TabItem>
 
-      <!-- Unterseite: Synchronisation -->
+      <!-- Tab: Synchronisation -->
       <TabItem Header="Synchronisation">
         <ScrollViewer>
           <Grid Classes="tabPage">
@@ -222,7 +222,7 @@
         </ScrollViewer>
       </TabItem>
 
-      <!-- Unterseite: Daten (Feldauswahl) -->
+      <!-- Tab: Daten (field selection) -->
       <TabItem Header="Daten">
         <ScrollViewer>
           <StackPanel Classes="tabPage" Spacing="16">
@@ -314,7 +314,7 @@
         </ScrollViewer>
       </TabItem>
 
-      <!-- Unterseite: Darstellung -->
+      <!-- Tab: Darstellung -->
       <TabItem Header="Darstellung">
         <ScrollViewer>
           <Grid Classes="tabPage">
@@ -392,7 +392,7 @@
       </TabItem>
     </TabControl>
 
-    <!-- Fusszeile: gilt fuer alle Unterseiten -->
+    <!-- Footer: applies to all tabs -->
     <Border Grid.Row="2" BorderBrush="#33808080" BorderThickness="0,1,0,0">
       <WrapPanel Classes="footer">
         <Button

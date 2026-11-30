@@ -20,7 +20,7 @@
       <TextBlock Classes="pageTitle" Text="Tag nachsenden" TextWrapping="Wrap" />
     </Panel>
 
-    <!-- Tag waehlen und senden -->
+    <!-- Choose a day and send -->
     <Border Grid.Row="1" Classes="card pageSide" HorizontalAlignment="Left" MaxWidth="900">
       <StackPanel Spacing="10">
         <TextBlock
@@ -105,7 +105,7 @@
       <TextBlock Classes="hint pageSide" Text="{Binding PlanSummary}" />
     </Panel>
 
-    <!-- Scheiben des Tages -->
+    <!-- Scheiben of the day -->
     <DataGrid
       Grid.Row="4"
       Classes="pageSide"

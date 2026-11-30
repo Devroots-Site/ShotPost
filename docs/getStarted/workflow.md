@@ -34,4 +34,6 @@ Linux (`.deb`, `.rpm`) und macOS und veröffentlicht sie als GitHub-Release – 
 - Formatierung macht **CSharpier** – nicht von Hand diskutieren.
 - Regeln stehen in `.editorconfig` (u.a. file-scoped Namespaces, max. 100 Zeichen je Zeile).
 - `Nullable` ist aktiviert: `null` muss im Typ sichtbar sein (`string?`).
-- Kommentare im Code sind in deutsch und werden bald aufenglisch umgestellt
+- Kommentare und Bezeichner im Code sind **englisch**. Deutsch bleiben Meyton-Fachbegriffe, die an
+  Datenbank-Spalten, den JSON-Payload, die `settings.json` oder den `sync.db` gebunden sind (`Scheibe`,
+  `Serie`, `Treffer` mit ihren Feldern, `AppSettings`), sowie alle Texte für Nutzer (Oberfläche, Meldungen).

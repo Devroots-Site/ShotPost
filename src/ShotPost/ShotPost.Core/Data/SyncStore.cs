@@ -11,13 +11,13 @@ using ShotPost.Models;
 
 namespace ShotPost.Data;
 
-/// <summary>Eine erfolgreich gesendete Scheibe: welcher Inhalt (Hash) wann beim Server angekommen ist.</summary>
+/// <summary>A successfully sent Scheibe: which content (hash) reached the server and when.</summary>
 public sealed record SyncedEntry(int ScheibenID, DateOnly Tag, string Hash, DateTime SyncedAt);
 
 /// <summary>
-/// Lokaler Sync-Store (SQLite, Datei sync.db neben settings.json). Merkt sich je Quelle und
-/// ScheibenID den zuletzt gesendeten Hash und protokolliert jeden Sync-Lauf.
-/// Die Meyton-Datenbank selbst bleibt unangetastet.
+/// Local sync store (SQLite, file sync.db next to settings.json). Remembers the last sent hash per
+/// source and ScheibenID and logs every sync run.
+/// The Meyton database itself is left untouched.
 /// </summary>
 public sealed class SyncStore
 {
@@ -75,7 +75,7 @@ public sealed class SyncStore
 
     public string FilePath { get; }
 
-    /// <summary>Zuletzt gesendeter Stand je ScheibenID (nur fuer bereits gesendete Scheiben).</summary>
+    /// <summary>Last sent state per ScheibenID (only for Scheiben that were already sent).</summary>
     public async Task<Dictionary<int, SyncedEntry>> GetSyncedAsync(
         string quelle,
         IEnumerable<int> scheibenIds,
@@ -106,7 +106,7 @@ public sealed class SyncStore
         return result;
     }
 
-    /// <summary>Markiert Scheiben als gesendet (eine Transaktion je Aufruf).</summary>
+    /// <summary>Marks Scheiben as sent (one transaction per call).</summary>
     public async Task MarkSyncedAsync(
         string quelle,
         IEnumerable<SyncedEntry> entries,
@@ -138,7 +138,7 @@ public sealed class SyncStore
         await transaction.CommitAsync(ct);
     }
 
-    /// <summary>Anzahl der Scheiben eines Tages, die schon beim Server sind.</summary>
+    /// <summary>Number of Scheiben of a day that are already on the server.</summary>
     public async Task<int> CountSyncedAsync(
         string quelle,
         DateOnly tag,
@@ -173,7 +173,7 @@ public sealed class SyncStore
         );
     }
 
-    /// <summary>Die letzten Laeufe, neuester zuerst.</summary>
+    /// <summary>The most recent runs, newest first.</summary>
     public async Task<List<SyncRun>> GetRecentRunsAsync(int count, CancellationToken ct = default)
     {
         await using var connection = await OpenAsync(ct);
@@ -187,7 +187,7 @@ public sealed class SyncStore
         return rows.Select(r => r.ToRun()).ToList();
     }
 
-    /// <summary>Letzter erfolgreicher Lauf eines Ausloesers; <c>null</c> = keiner.</summary>
+    /// <summary>Last successful run for a trigger; <c>null</c> = none.</summary>
     public async Task<SyncRun?> GetLastSuccessfulRunAsync(
         SyncTrigger trigger,
         CancellationToken ct = default
@@ -258,7 +258,7 @@ public sealed class SyncStore
     private static DateOnly ParseDate(string value) =>
         DateOnly.ParseExact(value, DateFormat, CultureInfo.InvariantCulture);
 
-    // SQLite kennt nur INTEGER/TEXT: Zeilen werden ueber diese Hilfsklassen umgewandelt.
+    // SQLite only knows INTEGER/TEXT: rows are converted via these helper classes.
     private sealed class SyncedRow
     {
         public long ScheibenID { get; set; }

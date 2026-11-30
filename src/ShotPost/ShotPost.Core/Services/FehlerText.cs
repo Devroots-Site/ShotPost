@@ -5,8 +5,8 @@ using MySqlConnector;
 namespace ShotPost.Services;
 
 /// <summary>
-/// Uebersetzt haeufige technische Fehler (MySQL, Netzwerk) in verstaendliche Meldungen mit
-/// Handlungsanweisung. Die Originalmeldung bleibt kurz dahinter als Detail erhalten.
+/// Translates common technical errors (MySQL, network) into understandable messages with
+/// instructions on what to do. The original message is kept briefly after it as a detail.
 /// </summary>
 public static class FehlerText
 {

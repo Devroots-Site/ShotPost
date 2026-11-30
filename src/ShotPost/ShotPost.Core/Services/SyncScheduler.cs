@@ -7,17 +7,17 @@ using ShotPost.Models;
 namespace ShotPost.Services;
 
 /// <summary>
-/// Startet den automatischen Sync des heutigen Tages im eingestellten Intervall. Liegt der letzte
-/// erfolgreiche automatische Lauf vor heute, werden die Tage ab diesem Lauf mitgenommen
-/// (Nachzuegler vom Abend bzw. Tage, an denen ShotPost aus war; hoechstens 7 Tage zurueck).
+/// Starts the automatic sync of today at the configured interval. If the last successful
+/// automatic run was before today, the days since that run are included as well
+/// (late results from the evening or days on which ShotPost was off; at most 7 days back).
 /// </summary>
 public sealed class SyncScheduler : IDisposable
 {
-    /// <summary>Verzoegerung des ersten Laufs nach dem Start.</summary>
+    /// <summary>Delay of the first run after startup.</summary>
     private static readonly TimeSpan StartDelay = TimeSpan.FromSeconds(10);
 
-    /// <summary>So viele Tage vor heute holt die Automatik hoechstens nach.</summary>
-    private const int MaxNachholTage = 7;
+    /// <summary>The automatic sync catches up at most this many days before today.</summary>
+    private const int MaxCatchUpDays = 7;
 
     private readonly SettingsService _settingsService;
     private readonly SyncService _syncService;
@@ -34,14 +34,14 @@ public sealed class SyncScheduler : IDisposable
         _settingsService.Saved += Reschedule;
     }
 
-    /// <summary>Zeitpunkt des naechsten automatischen Laufs; <c>null</c> = Automatik aus.</summary>
+    /// <summary>Time of the next automatic run; <c>null</c> = automatic sync off.</summary>
     public DateTime? NextRunAt { get; private set; }
 
     public bool IsEnabled { get; private set; }
 
     public int IntervalMinutes { get; private set; }
 
-    /// <summary>NextRunAt, IsEnabled oder IntervalMinutes haben sich geaendert.</summary>
+    /// <summary>NextRunAt, IsEnabled or IntervalMinutes have changed.</summary>
     public event Action? Changed;
 
     public void Start()
@@ -52,7 +52,7 @@ public sealed class SyncScheduler : IDisposable
         _ = LoopAsync();
     }
 
-    /// <summary>Einstellungen neu lesen und den naechsten Termin neu berechnen.</summary>
+    /// <summary>Re-reads the settings and recalculates the next run time.</summary>
     public void Reschedule()
     {
         var old = _wake;
@@ -81,15 +81,15 @@ public sealed class SyncScheduler : IDisposable
             }
             catch (Exception)
             {
-                // Ein einzelner Fehler darf die Automatik nicht beenden. _lastTick bleibt gesetzt,
-                // der naechste Lauf folgt also erst nach dem Intervall. Die kurze Pause verhindert
-                // einen Sofort-Loop, falls der Fehler schon vor dem Warten auftritt.
+                // A single error must not stop the automatic sync. _lastTick stays set, so the
+                // next run only follows after the interval. The short pause prevents an
+                // immediate loop in case the error occurs before the wait.
                 await WaitAsync(StartDelay);
             }
         }
     }
 
-    /// <summary>Wartet auf den naechsten Termin und fuehrt dann einen Lauf aus.</summary>
+    /// <summary>Waits for the next scheduled time and then executes a run.</summary>
     private async Task TickAsync()
     {
         var settings = _settingsService.Load();
@@ -110,7 +110,7 @@ public sealed class SyncScheduler : IDisposable
 
         var delay = next is { } n ? n - now : Timeout.InfiniteTimeSpan;
         if (!await WaitAsync(delay))
-            return; // Geweckt (Einstellungen geaendert) oder gestoppt.
+            return; // Woken up (settings changed) or stopped.
 
         _lastTick = DateTime.Now;
         await RunOnceAsync();
@@ -118,7 +118,7 @@ public sealed class SyncScheduler : IDisposable
 
     private async Task RunOnceAsync()
     {
-        // Nicht eingerichtet: still auslassen statt alle paar Minuten einen Fehllauf zu protokollieren.
+        // Not configured: skip silently instead of logging a failed run every few minutes.
         if (SyncService.CheckConfiguration(_settingsService.Load()) is not null)
             return;
 
@@ -126,35 +126,35 @@ public sealed class SyncScheduler : IDisposable
         Changed?.Invoke();
 
         var startedAt = DateTime.Now;
-        var heute = DateOnly.FromDateTime(startedAt);
-        var tage = new List<DateOnly>();
-        if (_lastSuccessfulDay is { } d && d < heute)
+        var today = DateOnly.FromDateTime(startedAt);
+        var days = new List<DateOnly>();
+        if (_lastSuccessfulDay is { } d && d < today)
         {
-            // Luecke seit dem letzten erfolgreichen Lauf nachholen (hoechstens MaxNachholTage).
-            // Der Tag d selbst zaehlt mit, wegen der Nachzuegler nach dem letzten Lauf.
-            var grenze = heute.AddDays(-MaxNachholTage);
-            for (var t = d < grenze ? grenze : d; t < heute; t = t.AddDays(1))
-                tage.Add(t);
+            // Catch up on the gap since the last successful run (at most MaxCatchUpDays).
+            // Day d itself is included because of late results after the last run.
+            var cutoff = today.AddDays(-MaxCatchUpDays);
+            for (var t = d < cutoff ? cutoff : d; t < today; t = t.AddDays(1))
+                days.Add(t);
         }
-        tage.Add(heute);
+        days.Add(today);
 
         var run = await _syncService.RunAsync(
-            tage,
+            days,
             SyncTrigger.Automatisch,
             alleNeuSenden: false,
             _stop.Token
         );
 
-        // Erst wenn der Lauf nach Ablauf der Ruhezeit seit Mitternacht gestartet ist, ist jede
-        // Scheibe der Vortage aelter als die Ruhezeit und wurde nicht mehr nur zurueckgestellt.
+        // Only if the run started after the Ruhezeit (quiet period) has passed since midnight is
+        // every Scheibe of the previous days older than the Ruhezeit and no longer just deferred.
         if (
             run?.Status == SyncRunStatus.Erfolgreich
-            && startedAt >= heute.ToDateTime(TimeOnly.MinValue) + SyncService.Ruhezeit
+            && startedAt >= today.ToDateTime(TimeOnly.MinValue) + SyncService.Ruhezeit
         )
-            _lastSuccessfulDay = heute;
+            _lastSuccessfulDay = today;
     }
 
-    /// <summary>Wartet; <c>false</c>, wenn vorher geweckt oder gestoppt wurde.</summary>
+    /// <summary>Waits; <c>false</c> if woken up or stopped before.</summary>
     private async Task<bool> WaitAsync(TimeSpan delay)
     {
         if (_stop.IsCancellationRequested)
@@ -180,13 +180,13 @@ public sealed class SyncScheduler : IDisposable
         try
         {
             var run = await _syncService.Store.GetLastSuccessfulRunAsync(SyncTrigger.Automatisch);
-            // Wie in RunOnceAsync: ein Lauf innerhalb der Ruhezeit nach Mitternacht zaehlt noch
-            // fuer den Vortag, sonst gingen dessen zurueckgestellte Nachzuegler nach einem Neustart verloren.
+            // As in RunOnceAsync: a run within the Ruhezeit after midnight still counts for the
+            // previous day, otherwise its deferred late results would be lost after a restart.
             return run is null ? null : DateOnly.FromDateTime(run.StartedAt - SyncService.Ruhezeit);
         }
         catch (Exception)
         {
-            // Z.B. kein Zugriff auf sync.db oder eine defekte Zeile darin.
+            // E.g. no access to sync.db or a corrupt row in it.
             return null;
         }
     }

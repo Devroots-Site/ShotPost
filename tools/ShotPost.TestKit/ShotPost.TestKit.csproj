@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- TestKit: erzeugt Testdaten in den Docker-Testdatenbanken und sendet sie mit dem echten
-       Sync-Code der App (ShotPost.Core) an den Test-Server. Aufruf siehe docs/getStarted/testkit.md -->
+  <!-- TestKit: creates test data in the Docker test databases and sends it to the test server
+       using the app's real sync code (ShotPost.Core). Usage: see docs/getStarted/testkit.md -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>disable</ImplicitUsings>

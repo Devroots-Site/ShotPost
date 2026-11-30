@@ -1,18 +1,18 @@
 <Project>
-  <!-- Gilt fuer alle Projekte im Repository (src/ und tools/). -->
+  <!-- Applies to all projects in the repository (src/ and tools/). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <!-- Code-Qualitaet: Analyzer und .editorconfig-Stilregeln laufen im Build mit. -->
+  <!-- Code quality: analyzers and .editorconfig style rules run during the build. -->
   <PropertyGroup>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- Noetig, damit IDE0005 (ueberfluessige usings) im Build geprueft wird; CS1591/CS1573 = fehlende XML-Kommentare bzw. param-Tags. -->
+    <!-- Required so IDE0005 (unnecessary usings) is checked in the build; CS1591/CS1573 = missing XML comments or param tags. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
-    <!-- In der CI-Pipeline (CI=true) brechen Warnungen den Build. -->
+    <!-- In the CI pipeline (CI=true) warnings break the build. -->
     <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>

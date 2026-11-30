@@ -1,5 +1,5 @@
 #!/bin/sh
-# install.id nur anlegen, wenn sie fehlt (Erstinstallation). Bei Updates bleibt sie stehen.
+# Create install.id only if it is missing (first install). It stays on updates.
 MARKER_DIR="/Library/Application Support/ShotPost"
 mkdir -p "$MARKER_DIR"
 if [ ! -s "$MARKER_DIR/install.id" ]; then

@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace ShotPost.Models;
 
-/// <summary>Wodurch ein Sync-Lauf ausgeloest wurde.</summary>
+/// <summary>What triggered a sync run.</summary>
 public enum SyncTrigger
 {
     Automatisch = 0,
@@ -20,7 +20,7 @@ public enum SyncRunStatus
     Abgebrochen = 2,
 }
 
-/// <summary>Ein abgeschlossener Sync-Lauf. Wird im lokalen Sync-Store protokolliert.</summary>
+/// <summary>A completed sync run. Logged in the local sync store.</summary>
 public sealed class SyncRun
 {
     public long Id { get; set; }
@@ -28,24 +28,24 @@ public sealed class SyncRun
     public DateTime FinishedAt { get; set; }
     public SyncTrigger Trigger { get; set; }
 
-    /// <summary>Synchronisierte Tage (nach Scheiben.Zeitstempel).</summary>
+    /// <summary>Synchronized days (by Scheiben.Zeitstempel).</summary>
     public IReadOnlyList<DateOnly> Tage { get; set; } = [];
 
-    /// <summary>Manuell: auch unveraenderte Scheiben erneut senden.</summary>
+    /// <summary>Manual: resend unchanged Scheiben as well.</summary>
     public bool AlleNeuSenden { get; set; }
 
-    // Scheiben je Ergebnis
+    // Scheiben per result
     public int Neu { get; set; }
     public int Geaendert { get; set; }
     public int Unveraendert { get; set; }
 
-    /// <summary>Juenger als die Ruhezeit, kommt beim naechsten Lauf dran.</summary>
+    /// <summary>Younger than the quiet period, handled in the next run.</summary>
     public int Zurueckgestellt { get; set; }
 
-    /// <summary>Waren zum Senden vorgesehen, sind wegen eines Fehlers aber nicht angekommen.</summary>
+    /// <summary>Were scheduled to be sent but did not arrive because of an error.</summary>
     public int Offen { get; set; }
 
-    // Mitgesendete Zeilen
+    // Rows sent along
     public int Serien { get; set; }
     public int Treffer { get; set; }
 
@@ -59,7 +59,7 @@ public sealed class SyncRun
     public bool IstFehlgeschlagen => Status != SyncRunStatus.Erfolgreich;
 
     public string TageText =>
-        string.Join(", ", Tage.Select(t => t.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)));
+        string.Join(", ", Tage.Select(d => d.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)));
 
     public string TriggerText =>
         Trigger switch

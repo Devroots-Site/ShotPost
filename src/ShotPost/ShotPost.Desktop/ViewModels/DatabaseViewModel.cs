@@ -11,13 +11,13 @@ using ShotPost.Services;
 
 namespace ShotPost.ViewModels;
 
-/// <param name="Size">Zeilen pro Seite; <c>null</c> = alle.</param>
-/// <param name="Label">Anzeigetext.</param>
+/// <param name="Size">Rows per page; <c>null</c> = all.</param>
+/// <param name="Label">Display text.</param>
 public sealed record PageSizeOption(int? Size, string Label);
 
 /// <summary>
-/// Zeigt die Eintraege der in den Einstellungen hinterlegten Meyton-Datenbank.
-/// Nur lesend – zum Nachsehen, kein Abfragewerkzeug.
+/// Shows the entries of the Meyton database configured in the settings.
+/// Read-only – for looking things up, not a query tool.
 /// </summary>
 public partial class DatabaseViewModel : ViewModelBase
 {
@@ -29,8 +29,8 @@ public partial class DatabaseViewModel : ViewModelBase
     public DatabaseViewModel()
         : this(new SettingsService(), () => { }) { }
 
-    /// <param name="settingsService">Quelle der gespeicherten Zugangsdaten.</param>
-    /// <param name="openSettings">Oeffnet die Einstellungen auf der Unterseite "Datenbank".</param>
+    /// <param name="settingsService">Source of the stored credentials.</param>
+    /// <param name="openSettings">Opens the settings on the "Datenbank" tab.</param>
     public DatabaseViewModel(SettingsService settingsService, Action openSettings)
     {
         _settingsService = settingsService;
@@ -51,7 +51,7 @@ public partial class DatabaseViewModel : ViewModelBase
     [ObservableProperty]
     public partial PageSizeOption SelectedPageSize { get; set; }
 
-    /// <summary>Zeilen der aktuellen Seite (List&lt;Scheibe|Serie|Treffer&gt;).</summary>
+    /// <summary>Rows of the current page (List&lt;Scheibe|Serie|Treffer&gt;).</summary>
     [ObservableProperty]
     public partial IEnumerable? Rows { get; set; }
 
@@ -82,7 +82,7 @@ public partial class DatabaseViewModel : ViewModelBase
 
     public bool HasError => ErrorMessage.Length > 0;
 
-    /// <summary>Keine Zugangsdaten oder Verbindung fehlgeschlagen: Hinweis mit Button zu den Einstellungen.</summary>
+    /// <summary>No credentials or connection failed: hint with a button to the settings.</summary>
     public bool ShowSetupPrompt => !IsConfigured || HasError;
 
     public bool ShowData => !ShowSetupPrompt;
@@ -90,7 +90,7 @@ public partial class DatabaseViewModel : ViewModelBase
     private int TotalPages =>
         SelectedPageSize.Size is { } size ? (int)Math.Max(1, (TotalCount + size - 1) / size) : 1;
 
-    /// <summary>Laedt die aktuelle Seite neu aus der Datenbank.</summary>
+    /// <summary>Reloads the current page from the database.</summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task RefreshAsync() => LoadAsync();
 
@@ -128,7 +128,7 @@ public partial class DatabaseViewModel : ViewModelBase
         _ = LoadAsync();
     }
 
-    /// <summary>Liest die gespeicherten Zugangsdaten und laedt die aktuelle Seite. Bricht einen laufenden Ladevorgang ab.</summary>
+    /// <summary>Reads the stored credentials and loads the current page. Cancels a running load.</summary>
     public async Task LoadAsync()
     {
         _activated = true;
@@ -142,7 +142,7 @@ public partial class DatabaseViewModel : ViewModelBase
             && !string.IsNullOrWhiteSpace(settings.DbName);
         if (!IsConfigured)
         {
-            // Ein noch laufender alter Ladevorgang setzt IsLoading nicht mehr zurueck (_loadCts ist neu).
+            // An old load that is still running no longer resets IsLoading (_loadCts is new).
             IsLoading = false;
             ErrorMessage = "";
             Rows = null;
@@ -165,7 +165,7 @@ public partial class DatabaseViewModel : ViewModelBase
                 timeout.Token
             );
 
-            // Die Tabelle ist seit dem letzten Laden geschrumpft: auf die letzte vorhandene Seite springen.
+            // The table has shrunk since the last load: jump to the last existing page.
             if (size is { } s && page.Rows.Count == 0 && page.TotalCount > 0 && PageIndex > 0)
             {
                 PageIndex = (int)((page.TotalCount - 1) / s);
@@ -192,7 +192,7 @@ public partial class DatabaseViewModel : ViewModelBase
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
-            // Von einem neueren Ladevorgang abgeloest.
+            // Superseded by a newer load.
         }
         catch (OperationCanceledException)
         {

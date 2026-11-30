@@ -4,34 +4,34 @@ using System.Globalization;
 
 namespace ShotPost.Models;
 
-/// <summary>Sync-Zustand einer Scheibe im Vergleich zum lokalen Sync-Store.</summary>
+/// <summary>Sync state of a Scheibe compared to the local sync store.</summary>
 public enum SyncItemState
 {
-    /// <summary>Noch nie gesendet.</summary>
+    /// <summary>Never sent.</summary>
     Neu,
 
-    /// <summary>Schon gesendet, Inhalt hat sich seitdem geaendert.</summary>
+    /// <summary>Already sent, content has changed since.</summary>
     Geaendert,
 
-    /// <summary>Schon gesendet, Inhalt unveraendert.</summary>
+    /// <summary>Already sent, content unchanged.</summary>
     Unveraendert,
 
-    /// <summary>Wurde vor weniger als der Ruhezeit geaendert (Schuetze schiesst evtl. noch).</summary>
+    /// <summary>Changed less than the quiet period ago (the shooter may still be shooting).</summary>
     Zurueckgestellt,
 }
 
-/// <summary>Eine Scheibe samt Serien und Treffern – die Einheit, in der synchronisiert wird.</summary>
+/// <summary>A Scheibe together with its Serien and Treffer – the unit of synchronization.</summary>
 public sealed class SyncItem
 {
     public required Scheibe Scheibe { get; init; }
     public required IReadOnlyList<Serie> Serien { get; init; }
     public required IReadOnlyList<Treffer> Treffer { get; init; }
 
-    /// <summary>SHA-256 des JSON, das fuer diese Scheibe gesendet wird.</summary>
+    /// <summary>SHA-256 of the JSON sent for this Scheibe.</summary>
     public required string Hash { get; init; }
     public required SyncItemState State { get; init; }
 
-    /// <summary>Zeitpunkt der letzten erfolgreichen Uebertragung; <c>null</c> = nie.</summary>
+    /// <summary>Time of the last successful transfer; <c>null</c> = never.</summary>
     public DateTime? LastSyncedAt { get; init; }
 
     public int ScheibenID => Scheibe.ScheibenID;

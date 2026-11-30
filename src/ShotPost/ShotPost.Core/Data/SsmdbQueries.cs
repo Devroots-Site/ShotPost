@@ -4,21 +4,21 @@ using System.Linq;
 namespace ShotPost.Data;
 
 /// <summary>
-/// Eine Spalte im SELECT. <see cref="Alias"/> nur setzen, wenn die Property im Modell anders heisst
-/// als die Spalte in der Datenbank (Dapper mappt ueber den Namen).
+/// A column in the SELECT. Only set <see cref="Alias"/> if the model property is named differently
+/// than the database column (Dapper maps by name).
 /// </summary>
 public sealed record SsmdbColumn(string Name, string? Alias = null)
 {
     public static implicit operator SsmdbColumn(string name) => new(name);
 
-    /// <summary>Name, unter dem die Spalte im Ergebnis erscheint.</summary>
+    /// <summary>Name under which the column appears in the result.</summary>
     public string ResultName => Alias ?? Name;
 }
 
 /// <summary>
-/// Baut SELECT-Statements, die in JEDER Schemaversion dieselben Spaltennamen liefern: fehlende
-/// Spalten kommen als "NULL AS Spalte" zurueck. So mappt Dapper alle Versionen auf dieselben Modelle.
-/// Alle Namen stammen aus festen Listen (kein Nutzer-Input im SQL).
+/// Builds SELECT statements that return the same column names in EVERY schema version: missing
+/// columns come back as "NULL AS column". This way Dapper maps all versions to the same models.
+/// All names come from fixed lists (no user input in the SQL).
 /// </summary>
 public static class SsmdbQueries
 {
@@ -85,7 +85,7 @@ public static class SsmdbQueries
         "Millisekunden",
     ];
 
-    /// <param name="whereClause">Optional, z.B. "Zeitstempel &gt; @seit". Parameter setzt der Aufrufer.</param>
+    /// <param name="whereClause">Optional, e.g. "Zeitstempel &gt; @seit". The caller supplies the parameters.</param>
     public static string Scheiben(SsmdbSchema schema, string? whereClause = null) =>
         Build(schema, SsmdbSchema.TabelleScheiben, ScheibenColumns, whereClause, "ScheibenID");
 

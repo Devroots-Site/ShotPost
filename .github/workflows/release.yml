@@ -1,8 +1,8 @@
 name: Release
 
-# Baut die Installer fuer Windows (.exe), Linux (.deb, .rpm) und macOS (.pkg).
-#  - Tag v1.2.3 pushen: Installer bauen und als GitHub-Release veroeffentlichen
-#  - manuell starten: Installer nur als Artefakte des Laufs (Version aus ShotPost.Desktop.csproj)
+# Builds the installers for Windows (.exe), Linux (.deb, .rpm) and macOS (.pkg).
+#  - push tag v1.2.3: build installers and publish them as a GitHub release
+#  - start manually: installers only as artifacts of the run (version from ShotPost.Desktop.csproj)
 on:
   push:
     tags: ["v*"]

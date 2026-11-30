@@ -6,24 +6,24 @@ using ShotPost.Services;
 namespace ShotPost.TestKit;
 
 /// <summary>
-/// Zugang zu den Docker-Testdatenbanken (siehe docker-compose.yml) und Ablage der
-/// TestKit-eigenen Dateien. Die Einstellungen und der Sync-Store der App bleiben unberuehrt.
+/// Access to the Docker test databases (see docker-compose.yml) and storage for the TestKit's own
+/// files. The app's settings and sync store stay untouched.
 /// </summary>
 public static class TestDb
 {
-    /// <summary>TestKit-Scheiben beginnen hier; darunter liegen Grunddump und SQL-Testdaten.</summary>
-    public const int ErsteId = 1000;
+    /// <summary>TestKit Scheiben start here; below lie the base dump and SQL test data.</summary>
+    public const int FirstId = 1000;
 
-    public static string Ordner =>
+    public static string Folder =>
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "ShotPost",
             "testkit"
         );
 
-    public static string SettingsPath => Path.Combine(Ordner, "settings.json");
+    public static string SettingsPath => Path.Combine(Folder, "settings.json");
 
-    public static string SyncStorePath => Path.Combine(Ordner, "sync.db");
+    public static string SyncStorePath => Path.Combine(Folder, "sync.db");
 
     public static string Name(int version) => $"ssmdb2_v{version}";
 
@@ -38,8 +38,8 @@ public static class TestDb
         };
 
     /// <summary>
-    /// Feldauswahl, Tabellen und Header aus den App-Einstellungen; DB-Zugang der Testversion und
-    /// Server-Adresse aus dem TestKit.
+    /// Field selection, tables and headers from the app settings; DB access of the test version
+    /// and server address from the TestKit.
     /// </summary>
     public static AppSettings Settings(int version, string serverUrl)
     {

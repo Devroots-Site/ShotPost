@@ -1,17 +1,17 @@
-# Baut die Linux-Pakete (.deb und .rpm) unter Windows in einem Linux-Container.
-# Voraussetzung: Docker. Ausgabe: src/ShotPost/installer/out/
+# Builds the Linux packages (.deb and .rpm) on Windows in a Linux container.
+# Requires: Docker. Output: src/ShotPost/installer/out/
 #
-#   ./src/ShotPost/installer/linux/build-docker.ps1                 # Version aus ShotPost.Desktop.csproj
+#   ./src/ShotPost/installer/linux/build-docker.ps1                 # version from ShotPost.Desktop.csproj
 #   ./src/ShotPost/installer/linux/build-docker.ps1 -Version 1.2.0
 param([string]$Version)
 
 $ErrorActionPreference = 'Stop'
-# Ganzes Repository einbinden: der Build braucht global.json und Directory.Build.props aus dem Root.
+# Mount the whole repository: the build needs global.json and Directory.Build.props from the root.
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
 $out = Join-Path $root 'src\ShotPost\installer\out'
 New-Item -ItemType Directory -Force $out | Out-Null
 
-# Docker schreibt Fortschritt auf stderr; Windows PowerShell wuerde das sonst als Fehler werten.
+# Docker writes progress to stderr; Windows PowerShell would otherwise treat that as an error.
 $ErrorActionPreference = 'Continue'
 docker run --rm `
     -e "VERSION=$Version" `
