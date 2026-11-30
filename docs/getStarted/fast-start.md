@@ -49,11 +49,11 @@ lässt sich beliebig oft einspielen; vorhandene Testscheiben (ID ≥ 100) werden
 ```bash
 # in alle vier Testdatenbanken (PowerShell: Get-Content … | docker exec -i …)
 for v in 5 7 8 9; do
-  docker exec -i shotpost-ssmdb-v$v mariadb -ushotpost -pshotpost ssmdb2_v$v < database/testdaten-sync.sql
+  docker exec -i shotpost-ssmdb-v$v mariadb -ushotpost -pshotpost ssmdb2_v$v < database/test-data-sync.sql
 done
 ```
 
 ::: tip Wo liegen die Einstellungen?
 In `%AppData%\ShotPost\settings.json`. Datei löschen = Standardwerte.
-Mehr dazu unter [Einstellungen & Theme](/development/architektur/einstellungen).
+Mehr dazu unter [Einstellungen](/development/architecture/core/settings).
 :::

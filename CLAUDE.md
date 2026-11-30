@@ -40,13 +40,20 @@ daran, falls Code ohne Doku-Aenderung bearbeitet wurde.
 
 | Geaenderter Code | Doku-Seite |
 | --- | --- |
-| `Core/Data/` | `docs/development/architektur/datenzugriff.md` |
-| `Core/Models/Scheibe.cs`, `Serie.cs`, `Treffer.cs` | `docs/development/architektur/modelle.md` |
-| `Core/Models/AppSettings.cs`, `Core/Services/SettingsService.cs`, `Desktop/Services/ThemeService.cs`, `Desktop/ViewModels/SettingsViewModel.cs` | `docs/development/architektur/einstellungen.md` |
-| `Core/Services/PayloadBuilder.cs`, `Desktop/ViewModels/DataTableViewModel.cs` | `docs/development/architektur/payload.md` |
-| `Core/Services/SyncService.cs`, `SyncScheduler.cs`, `ServerClient.cs`, `Core/Data/SyncStore.cs`, `Core/Models/SyncRun.cs`, `SyncItem.cs` | `docs/development/architektur/sync.md` |
-| `Desktop/Views/`, uebrige `Desktop/ViewModels/`, `App.axaml`, `ViewLocator.cs` | `docs/development/architektur/oberflaeche.md` |
-| `Desktop/Program.cs`, `App.axaml.cs`, neue Projekte/Schichten/Ordner, `ShotPost.slnx` | `docs/development/architektur/index.md`, `docs/getStarted/projektstruktur.md` |
+| `Core/Data/Ssmdb*` | `docs/development/architecture/core/data-access.md`, `docs/development/architecture/core/schema-versions.md` |
+| `Core/Models/Scheibe.cs`, `Serie.cs`, `Treffer.cs` | `docs/development/architecture/core/models.md` |
+| `Core/Models/AppSettings.cs`, `Core/Services/SettingsService.cs` | `docs/development/architecture/core/settings.md` |
+| `Desktop/Services/ThemeService.cs`, `Desktop/ViewModels/SettingsViewModel.cs`, `Views/SettingsView.axaml` | `docs/development/architecture/desktop/settings-theme.md` |
+| `Core/Services/PayloadBuilder.cs`, `Desktop/ViewModels/DataTableViewModel.cs` | `docs/development/architecture/core/payload.md` |
+| `Core/Services/SyncService.cs`, `Core/Models/SyncItem.cs` | `docs/development/architecture/sync/index.md` |
+| `Core/Services/SyncScheduler.cs` | `docs/development/architecture/sync/scheduler.md` |
+| `Core/Services/ServerClient.cs`, `ErrorText.cs` | `docs/development/architecture/sync/server-requests.md` |
+| `Core/Data/SyncStore.cs`, `Core/Models/SyncRun.cs` | `docs/development/architecture/sync/store.md` |
+| `Desktop/ViewModels/MainViewModel.cs` | `docs/development/architecture/desktop/navigation.md` |
+| uebrige `Desktop/Views/` + `Desktop/ViewModels/` | `docs/development/architecture/desktop/pages.md` (Seitenliste: `docs/development/architecture/desktop/index.md`) |
+| `App.axaml`, `Desktop/Views/MainWindow.axaml(.cs)` | `docs/development/architecture/desktop/layout-styles.md` |
+| `Desktop/Program.cs`, `App.axaml.cs`, `ViewLocator.cs` | `docs/development/architecture/desktop/index.md` |
+| neue Projekte/Schichten/Ordner, `ShotPost.slnx` | `docs/development/architecture/index.md` (+ `core/index.md` bzw. `desktop/index.md`), `docs/getStarted/project-structure.md` |
 | `docker-compose.yml`, `database/`, `global.json` | `docs/getStarted/fast-start.md` |
 | `tools/ShotPost.MockServer/` | `docs/getStarted/testserver.md` |
 | `tools/ShotPost.TestKit/` | `docs/getStarted/testkit.md` |

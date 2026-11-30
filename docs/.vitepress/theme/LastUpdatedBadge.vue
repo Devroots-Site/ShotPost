@@ -4,7 +4,7 @@ import { useData } from 'vitepress'
 
 const { page } = useData()
 
-// Feste Zeitzone, damit Build und Browser dasselbe Datum rendern.
+// Fixed time zone so the build and the browser render the same date.
 const format = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeZone: 'Europe/Berlin' })
 const date = computed(() =>
   page.value.lastUpdated ? format.format(new Date(page.value.lastUpdated)) : null,

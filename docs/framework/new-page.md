@@ -77,4 +77,4 @@ dotnet run
 ```
 
 Und die Seite in der Tabelle unter
-[Oberfläche & Navigation](/development/architektur/oberflaeche#seiten) nachtragen.
+[ShotPost.Desktop](/development/architecture/desktop/#seiten) nachtragen.

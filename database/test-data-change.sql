@@ -1,12 +1,12 @@
 -- =====================================================================
--- Simulate a change (after Database/testdaten-sync.sql and a first sync)
+-- Simulate a change (after database/test-data-sync.sql and a first sync)
 --
 -- The range officer corrects Anna Mueller's 2nd Treffer (ScheibenID 101) by
 -- +1.0 rings. The Scheibe then has a new hash and must be sent again as
 -- "Geaendert" on the next sync. Running it again = another change.
 --
 -- Import (example V9):
---   docker exec -i shotpost-ssmdb-v9 mariadb -ushotpost -pshotpost ssmdb2_v9 < Database/testdaten-aenderung.sql
+--   docker exec -i shotpost-ssmdb-v9 mariadb -ushotpost -pshotpost ssmdb2_v9 < database/test-data-change.sql
 -- =====================================================================
 
 UPDATE `Treffer`

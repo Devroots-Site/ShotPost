@@ -6,7 +6,7 @@
 -- are deleted first. Scheibe ID 1 from the base dump stays.
 --
 -- Import (example V9):
---   docker exec -i shotpost-ssmdb-v9 mariadb -ushotpost -pshotpost ssmdb2_v9 < Database/testdaten-sync.sql
+--   docker exec -i shotpost-ssmdb-v9 mariadb -ushotpost -pshotpost ssmdb2_v9 < database/test-data-sync.sql
 --
 --   ID      Day             Purpose
 --   101-106 today           normal Scheiben (new -> get sent)
@@ -16,7 +16,7 @@
 --   201-203 yesterday       for the manual sync / late arrivals after midnight
 --   301-302 3 days ago      for the manual sync of a specific day
 --
--- Simulate a change: Database/testdaten-aenderung.sql
+-- Simulate a change: database/test-data-change.sql
 -- =====================================================================
 
 DELETE FROM `Treffer`  WHERE `ScheibenID` >= 100;

@@ -1,42 +1,8 @@
 # Einstellungen & Theme
 
-## Speicherung
-
-`SettingsService` liest und schreibt `AppSettings` als JSON:
-
-```text
-%AppData%\ShotPost\settings.json
-```
-
-- `Load()` liefert bei fehlender oder defekter Datei die **Standardwerte** – es wirft nicht.
-  `null`-Werte und ungültige Zahlen ersetzt `AppSettings.Normalize()` durch die Standardwerte.
-- Ist die Datei kein gültiges JSON, legt `Load()` eine Sicherung `settings.json.defekt` an und
-  setzt `LoadError`. Die Einstellungsseite zeigt diesen Hinweis als Fehler an, damit das nächste
-  Speichern die alte Konfiguration nicht unbemerkt ersetzt.
-- `Save()` legt den Ordner bei Bedarf an, schreibt erst `settings.json.tmp` und ersetzt dann die
-  Datei (nie halb geschrieben). Lesen und Schreiben laufen unter einem Lock, weil Scheduler und
-  Sync die Datei von anderen Threads lesen. Danach löst `Save()` das Event `Saved` aus (der
-  [`SyncScheduler`](./sync#automatik) liest dann Intervall und Schalter neu).
-- Ein zweiter Konstruktor nimmt einen anderen Dateipfad, z. B. für Tests.
-- Nach einer frischen Installation löscht `InstallationService` die Datei vor dem ersten
-  `Load()`, bei einem Update bleibt sie (siehe [Installer](/getStarted/installer#einstellungen-bei-neuinstallation-und-update)).
-
-::: warning Passwort im Klartext
-Das Datenbank-Passwort und der Wert des Server-Headers stehen unverschlüsselt in der Datei. Unter
-Windows schützt `%AppData%` die Datei per ACL; unter Linux/macOS legt `Save()` Ordner und Datei
-nur für den eigenen Benutzer an (`0700`/`0600`).
-:::
-
-## Inhalt von AppSettings
-
-| Gruppe | Properties |
-| --- | --- |
-| Zielserver | `ServerUrl`, `ServerHeaderName`, `ServerHeaderValue` (optionaler Header) |
-| Welche Tabellen | `SendScheiben`, `SendSerien`, `SendTreffer`, `SendProbeschuesse` |
-| Welche Felder | `ScheibenFelder`, `SerienFelder`, `TrefferFelder` (`null` = alle) |
-| Darstellung | `PrimaryColor` (Standard `#2563EB`) |
-| Synchronisation | `AutoSyncEnabled` (Standard an), `SyncIntervalMinutes` (Standard 5) |
-| Datenbank | `DbHost`, `DbPort`, `DbUser`, `DbPassword`, `DbName` |
+Oberfläche der Einstellungen (`ViewModels/SettingsViewModel.cs`, `Views/SettingsView.axaml`) und die
+Hauptfarbe (`Services/ThemeService.cs`). Speicherung und Inhalt von `AppSettings` stehen unter
+[Einstellungen](../core/settings) in ShotPost.Core.
 
 ## SettingsViewModel
 
@@ -67,16 +33,9 @@ Prüfungen beim Speichern des Server-Headers:
   dem Hinweis, dass er unverschlüsselt übertragen wird.
 
 Sind Scheiben, Serien und Treffer alle ausgeschaltet, gilt der Sync als nicht eingerichtet (siehe
-[Synchronisation](./sync#ablauf-eines-laufs)).
+[Synchronisation](../sync/#ablauf-eines-laufs)).
 
-### Eine neue Einstellung hinzufügen
-
-1. Property mit Standardwert in `AppSettings`
-2. `[ObservableProperty]` im `SettingsViewModel`
-3. In `Apply` (laden) **und** `ToSettings` (speichern) ergänzen
-4. Eingabefeld im passenden Reiter von `SettingsView.axaml`
-
-Alte `settings.json`-Dateien bleiben lesbar: fehlende Werte erhalten den Standardwert.
+Eine neue Einstellung hinzufügen: siehe [Einstellungen](../core/settings#eine-neue-einstellung-hinzufugen).
 
 ## Theme
 
@@ -92,3 +51,5 @@ Alte `settings.json`-Dateien bleiben lesbar: fehlende Werte erhalten den Standar
 
 Neue Ressourcen, die der Hauptfarbe folgen sollen, müssen an beiden Stellen ergänzt werden:
 Standardwert in `App.axaml`, Berechnung im `ThemeService`.
+
+Wie die Farben in XAML eingebunden werden: [Layout & Styles](./layout-styles#gemeinsame-styles).

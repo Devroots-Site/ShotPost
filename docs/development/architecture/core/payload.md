@@ -1,8 +1,8 @@
 # Payload
 
-`Services/PayloadBuilder.cs` baut aus den Modellen das Objekt, das an den Server geht – nur mit
+`Core/Services/PayloadBuilder.cs` baut aus den Modellen das Objekt, das an den Server geht – nur mit
 den in den Einstellungen ausgewählten Tabellen und Feldern. Dieselbe Methode (`BuildBatch`) liefert
-die Vorschau in den Einstellungen und den Body beim [Sync](./sync), beides sieht also gleich aus.
+die Vorschau in den Einstellungen und den Body beim [Sync](../sync/), beides sieht also gleich aus.
 
 ## Funktionen
 
@@ -30,7 +30,7 @@ In der Oberfläche sind sie nicht abwählbar.
 
 ## Zusammenspiel mit den Einstellungen
 
-- `DataTableViewModel` stellt je Tabelle die Feldliste mit Häkchen dar
+- `DataTableViewModel` (Desktop) stellt je Tabelle die Feldliste mit Häkchen dar
   (`FieldOptionViewModel` je Feld).
 - Jede Änderung löst `SettingsViewModel.UpdatePayloadPreview` aus.
 - Die Vorschau nutzt leere Beispieldatensätze (der Treffer mit `Stellung = 1`, damit er nicht als
@@ -44,4 +44,4 @@ In der Oberfläche sind sie nicht abwählbar.
 ```
 
 Ein neues Modell-Feld erscheint ohne weiteres Zutun in Auswahl und Vorschau –
-siehe [Modelle](./modelle).
+siehe [Modelle](./models).
