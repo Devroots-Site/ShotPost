@@ -46,7 +46,7 @@
             Margin="0,0,12,8"
           />
           <ToggleSwitch
-            IsChecked="{Binding AlleNeuSenden}"
+            IsChecked="{Binding ResendAll}"
             Content="Alles neu senden"
             OnContent="An"
             OffContent="Aus"

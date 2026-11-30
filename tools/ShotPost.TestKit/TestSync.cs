@@ -37,11 +37,11 @@ public static class TestSync
         );
         foreach (var item in plan.Items.OrderBy(i => i.ScheibenID))
             Console.WriteLine(
-                $"  {item.ScheibenID, 6}  {item.State, -15}  {item.Name, -20}  "
+                $"  {item.ScheibenID, 6}  {item.StateText, -16}  {item.Name, -20}  "
                     + $"{item.Serien.Count} Serien, {item.Treffer.Count} Treffer"
             );
         foreach (var state in Enum.GetValues<SyncItemState>())
-            Console.Write($"  {state}: {plan.Count(state)}");
+            Console.Write($"  {SyncItem.TextOf(state)}: {plan.Count(state)}");
         Console.WriteLine();
         return true;
     }
@@ -55,7 +55,7 @@ public static class TestSync
                 Console.WriteLine($"  gesendet {sent}/{total}");
         };
 
-        var run = await service.RunAsync([day], SyncTrigger.Manuell, sendAll);
+        var run = await service.RunAsync([day], SyncTrigger.Manual, sendAll);
         if (run is null)
         {
             Console.Error.WriteLine("  Es laeuft bereits ein Sync.");
@@ -63,13 +63,13 @@ public static class TestSync
         }
 
         Console.WriteLine(
-            $"  {run.Status}: Neu {run.Neu}, Geaendert {run.Geaendert}, "
-                + $"Unveraendert {run.Unveraendert}, Zurueckgestellt {run.Zurueckgestellt}, "
-                + $"Offen {run.Offen} | Serien {run.Serien}, Treffer {run.Treffer}"
+            $"  {run.StatusText}: Neu {run.NewCount}, Geaendert {run.ChangedCount}, "
+                + $"Unveraendert {run.UnchangedCount}, Zurueckgestellt {run.DeferredCount}, "
+                + $"Offen {run.PendingCount} | Serien {run.SerienCount}, Treffer {run.TrefferCount}"
         );
-        if (run.Fehler is not null)
-            Console.Error.WriteLine($"  Fehler: {run.Fehler}");
-        return run.Status == SyncRunStatus.Erfolgreich;
+        if (run.Error is not null)
+            Console.Error.WriteLine($"  Fehler: {run.Error}");
+        return run.Status == SyncRunStatus.Succeeded;
     }
 
     private static SyncService Create(AppSettings settings)

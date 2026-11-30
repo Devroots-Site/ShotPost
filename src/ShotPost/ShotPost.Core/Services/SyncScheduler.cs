@@ -140,16 +140,16 @@ public sealed class SyncScheduler : IDisposable
 
         var run = await _syncService.RunAsync(
             days,
-            SyncTrigger.Automatisch,
-            alleNeuSenden: false,
+            SyncTrigger.Automatic,
+            resendAll: false,
             _stop.Token
         );
 
-        // Only if the run started after the Ruhezeit (quiet period) has passed since midnight is
-        // every Scheibe of the previous days older than the Ruhezeit and no longer just deferred.
+        // Only if the run started after the QuietPeriod (quiet period) has passed since midnight is
+        // every Scheibe of the previous days older than the QuietPeriod and no longer just deferred.
         if (
-            run?.Status == SyncRunStatus.Erfolgreich
-            && startedAt >= today.ToDateTime(TimeOnly.MinValue) + SyncService.Ruhezeit
+            run?.Status == SyncRunStatus.Succeeded
+            && startedAt >= today.ToDateTime(TimeOnly.MinValue) + SyncService.QuietPeriod
         )
             _lastSuccessfulDay = today;
     }
@@ -179,10 +179,12 @@ public sealed class SyncScheduler : IDisposable
     {
         try
         {
-            var run = await _syncService.Store.GetLastSuccessfulRunAsync(SyncTrigger.Automatisch);
-            // As in RunOnceAsync: a run within the Ruhezeit after midnight still counts for the
+            var run = await _syncService.Store.GetLastSuccessfulRunAsync(SyncTrigger.Automatic);
+            // As in RunOnceAsync: a run within the QuietPeriod after midnight still counts for the
             // previous day, otherwise its deferred late results would be lost after a restart.
-            return run is null ? null : DateOnly.FromDateTime(run.StartedAt - SyncService.Ruhezeit);
+            return run is null
+                ? null
+                : DateOnly.FromDateTime(run.StartedAt - SyncService.QuietPeriod);
         }
         catch (Exception)
         {

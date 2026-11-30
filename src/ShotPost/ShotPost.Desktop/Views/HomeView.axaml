@@ -107,7 +107,7 @@
               <TextBlock Classes="hint" Text="{Binding LastRunDetails}" />
               <TextBlock
                 Classes="error"
-                Text="{Binding LastRun.Fehler, FallbackValue=''}"
+                Text="{Binding LastRun.Error, FallbackValue=''}"
                 IsVisible="{Binding LastRunFailed}"
                 TextWrapping="Wrap"
               />
@@ -149,21 +149,21 @@
                   Grid.Row="0"
                   Grid.Column="1"
                   FontWeight="SemiBold"
-                  Text="{Binding LastRun.Neu, FallbackValue=0}"
+                  Text="{Binding LastRun.NewCount, FallbackValue=0}"
                 />
                 <TextBlock Grid.Row="1" Text="Aktualisierte Scheiben" />
                 <TextBlock
                   Grid.Row="1"
                   Grid.Column="1"
                   FontWeight="SemiBold"
-                  Text="{Binding LastRun.Geaendert, FallbackValue=0}"
+                  Text="{Binding LastRun.ChangedCount, FallbackValue=0}"
                 />
                 <TextBlock Grid.Row="2" Text="Unverändert" Opacity="0.7" />
                 <TextBlock
                   Grid.Row="2"
                   Grid.Column="1"
                   Opacity="0.7"
-                  Text="{Binding LastRun.Unveraendert, FallbackValue=0}"
+                  Text="{Binding LastRun.UnchangedCount, FallbackValue=0}"
                 />
                 <TextBlock
                   Grid.Row="3"
@@ -175,7 +175,7 @@
                   Grid.Row="3"
                   Grid.Column="1"
                   Opacity="0.7"
-                  Text="{Binding LastRun.Zurueckgestellt, FallbackValue=0}"
+                  Text="{Binding LastRun.DeferredCount, FallbackValue=0}"
                 />
                 <TextBlock
                   Grid.Row="4"
@@ -187,21 +187,21 @@
                   Grid.Row="4"
                   Grid.Column="1"
                   Opacity="0.7"
-                  Text="{Binding LastRun.Offen, FallbackValue=0}"
+                  Text="{Binding LastRun.PendingCount, FallbackValue=0}"
                 />
                 <TextBlock Grid.Row="5" Text="Serien" Opacity="0.7" />
                 <TextBlock
                   Grid.Row="5"
                   Grid.Column="1"
                   Opacity="0.7"
-                  Text="{Binding LastRun.Serien, FallbackValue=0}"
+                  Text="{Binding LastRun.SerienCount, FallbackValue=0}"
                 />
                 <TextBlock Grid.Row="6" Text="Treffer" Opacity="0.7" />
                 <TextBlock
                   Grid.Row="6"
                   Grid.Column="1"
                   Opacity="0.7"
-                  Text="{Binding LastRun.Treffer, FallbackValue=0}"
+                  Text="{Binding LastRun.TrefferCount, FallbackValue=0}"
                 />
               </Grid>
             </StackPanel>
@@ -233,7 +233,7 @@
                   <Grid RowDefinitions="Auto,Auto" Margin="0,4">
                     <WrapPanel>
                       <TextBlock
-                        Text="{Binding ZeitText}"
+                        Text="{Binding TimeText}"
                         MinWidth="130"
                         VerticalAlignment="Center"
                       />
@@ -245,16 +245,16 @@
                       />
                       <Border
                         Classes="badge"
-                        Classes.ok="{Binding !IstFehlgeschlagen}"
-                        Classes.fail="{Binding IstFehlgeschlagen}"
+                        Classes.ok="{Binding !IsFailed}"
+                        Classes.fail="{Binding IsFailed}"
                       >
                         <TextBlock Text="{Binding StatusText}" />
                       </Border>
                     </WrapPanel>
                     <TextBlock Grid.Row="1" Margin="0,4,0,0" TextWrapping="Wrap">
-                      <Run Text="{Binding TageText}" FontWeight="SemiBold" />
+                      <Run Text="{Binding DaysText}" FontWeight="SemiBold" />
                       <Run Text=" · " />
-                      <Run Text="{Binding ErgebnisText}" />
+                      <Run Text="{Binding ResultText}" />
                     </TextBlock>
                   </Grid>
                 </DataTemplate>

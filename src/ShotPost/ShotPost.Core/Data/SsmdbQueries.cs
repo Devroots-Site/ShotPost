@@ -87,12 +87,12 @@ public static class SsmdbQueries
 
     /// <param name="whereClause">Optional, e.g. "Zeitstempel &gt; @seit". The caller supplies the parameters.</param>
     public static string Scheiben(SsmdbSchema schema, string? whereClause = null) =>
-        Build(schema, SsmdbSchema.TabelleScheiben, ScheibenColumns, whereClause, "ScheibenID");
+        Build(schema, SsmdbSchema.ScheibenTableName, ScheibenColumns, whereClause, "ScheibenID");
 
     public static string Serien(SsmdbSchema schema, string? whereClause = null) =>
         Build(
             schema,
-            SsmdbSchema.TabelleSerien,
+            SsmdbSchema.SerienTableName,
             SerienColumns,
             whereClause,
             "ScheibenID, Stellung, Serie"
@@ -101,7 +101,7 @@ public static class SsmdbQueries
     public static string Treffer(SsmdbSchema schema, string? whereClause = null) =>
         Build(
             schema,
-            SsmdbSchema.TabelleTreffer,
+            SsmdbSchema.TrefferTableName,
             TrefferColumns,
             whereClause,
             "ScheibenID, Stellung, Treffer"

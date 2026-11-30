@@ -15,7 +15,7 @@ using ShotPost.Models;
 namespace ShotPost.Services;
 
 /// <summary>Result of comparing a day: every Scheibe with its sync state.</summary>
-public sealed record SyncPlan(DateOnly Tag, IReadOnlyList<SyncItem> Items, string VersionLabel)
+public sealed record SyncPlan(DateOnly Day, IReadOnlyList<SyncItem> Items, string VersionLabel)
 {
     public int Count(SyncItemState state) => Items.Count(i => i.State == state);
 }
@@ -24,9 +24,9 @@ public sealed record SyncPlan(DateOnly Tag, IReadOnlyList<SyncItem> Items, strin
 public enum ConfigurationProblem
 {
     None,
-    Datenbank,
+    Database,
     Server,
-    Daten,
+    Data,
 }
 
 /// <summary>
@@ -40,7 +40,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
     public const int BatchSize = 25;
 
     /// <summary>How long a Scheibe must stay unchanged before it is sent.</summary>
-    public static readonly TimeSpan Ruhezeit = TimeSpan.FromSeconds(60);
+    public static readonly TimeSpan QuietPeriod = TimeSpan.FromSeconds(60);
 
     private readonly SemaphoreSlim _runLock = new(1, 1);
 
@@ -83,9 +83,9 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
     public static string? CheckConfiguration(AppSettings s) =>
         FindConfigurationProblem(s) switch
         {
-            ConfigurationProblem.Datenbank => "Die Meyton-Datenbank ist nicht eingerichtet.",
+            ConfigurationProblem.Database => "Die Meyton-Datenbank ist nicht eingerichtet.",
             ConfigurationProblem.Server => "Es ist keine gültige Server-Adresse eingerichtet.",
-            ConfigurationProblem.Daten => "Es ist keine Tabelle zum Senden ausgewählt.",
+            ConfigurationProblem.Data => "Es ist keine Tabelle zum Senden ausgewählt.",
             _ => null,
         };
 
@@ -97,7 +97,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
             || string.IsNullOrWhiteSpace(s.DbUser)
             || string.IsNullOrWhiteSpace(s.DbName)
         )
-            return ConfigurationProblem.Datenbank;
+            return ConfigurationProblem.Database;
 
         if (
             !Uri.TryCreate(s.ServerUrl.Trim(), UriKind.Absolute, out var uri)
@@ -106,29 +106,29 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
             return ConfigurationProblem.Server;
 
         if (!s.SendScheiben && !s.SendSerien && !s.SendTreffer)
-            return ConfigurationProblem.Daten;
+            return ConfigurationProblem.Data;
 
         return ConfigurationProblem.None;
     }
 
     /// <summary>Compares a day without sending anything (preview in the „Tag nachsenden“ tab).</summary>
-    public Task<SyncPlan> PlanAsync(DateOnly tag, CancellationToken ct = default) =>
-        Task.Run(() => PlanAsync(settingsService.Load(), tag, ct), ct);
+    public Task<SyncPlan> PlanAsync(DateOnly day, CancellationToken ct = default) =>
+        Task.Run(() => PlanAsync(settingsService.Load(), day, ct), ct);
 
     /// <summary>Repeats the last run with the same days.</summary>
     public Task<SyncRun?> RetryLastAsync(CancellationToken ct = default) =>
         LastRun is { } last
-            ? RunAsync(last.Tage, SyncTrigger.Wiederholung, last.AlleNeuSenden, ct)
-            : RunAsync([DateOnly.FromDateTime(DateTime.Now)], SyncTrigger.Wiederholung, false, ct);
+            ? RunAsync(last.Days, SyncTrigger.Retry, last.ResendAll, ct)
+            : RunAsync([DateOnly.FromDateTime(DateTime.Now)], SyncTrigger.Retry, false, ct);
 
     /// <summary>
     /// Executes a run. Returns <c>null</c> if a run is already active.
     /// Does not throw: errors are recorded in the returned <see cref="SyncRun"/>.
     /// </summary>
     public async Task<SyncRun?> RunAsync(
-        IReadOnlyList<DateOnly> tage,
+        IReadOnlyList<DateOnly> days,
         SyncTrigger trigger,
-        bool alleNeuSenden,
+        bool resendAll,
         CancellationToken ct = default
     )
     {
@@ -139,8 +139,8 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         {
             StartedAt = DateTime.Now,
             Trigger = trigger,
-            Tage = tage,
-            AlleNeuSenden = alleNeuSenden,
+            Days = days,
+            ResendAll = resendAll,
         };
         try
         {
@@ -156,8 +156,8 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            run.Status = SyncRunStatus.Abgebrochen;
-            run.Fehler = "Der Sync wurde abgebrochen.";
+            run.Status = SyncRunStatus.Cancelled;
+            run.Error = "Der Sync wurde abgebrochen.";
         }
         catch (OperationCanceledException)
         {
@@ -174,7 +174,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
                         or IOException
             )
         {
-            Fail(run, FehlerText.Describe(ex));
+            Fail(run, ErrorText.Describe(ex));
         }
         catch (Exception ex)
         {
@@ -204,24 +204,24 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
     {
         // Compare all days first so the progress knows the total count.
         var toSend = new List<SyncItem>();
-        foreach (var day in run.Tage)
+        foreach (var day in run.Days)
         {
             // Read, hash and compare off the UI thread.
             var plan = await Task.Run(() => PlanAsync(settings, day, ct), ct);
-            run.Zurueckgestellt += plan.Count(SyncItemState.Zurueckgestellt);
+            run.DeferredCount += plan.Count(SyncItemState.Deferred);
             foreach (var item in plan.Items)
             {
-                if (item.State is SyncItemState.Neu or SyncItemState.Geaendert)
+                if (item.State is SyncItemState.New or SyncItemState.Changed)
                     toSend.Add(item);
-                else if (item.State == SyncItemState.Unveraendert && run.AlleNeuSenden)
+                else if (item.State == SyncItemState.Unchanged && run.ResendAll)
                     toSend.Add(item);
-                else if (item.State == SyncItemState.Unveraendert)
-                    run.Unveraendert++;
+                else if (item.State == SyncItemState.Unchanged)
+                    run.UnchangedCount++;
             }
         }
 
         var source = SourceKey(settings);
-        run.Offen = toSend.Count;
+        run.PendingCount = toSend.Count;
         var sent = 0;
         Progress?.Invoke(0, toSend.Count);
 
@@ -245,22 +245,24 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
 
             foreach (var item in batch)
             {
-                if (item.State == SyncItemState.Neu)
-                    run.Neu++;
+                if (item.State == SyncItemState.New)
+                    run.NewCount++;
                 else
-                    run.Geaendert++;
+                    run.ChangedCount++;
                 if (settings.SendSerien)
-                    run.Serien += item.Serien.Count;
+                    run.SerienCount += item.Serien.Count;
                 if (settings.SendTreffer)
-                    run.Treffer += PayloadBuilder.FilterTreffer(item.Treffer, settings).Count();
+                    run.TrefferCount += PayloadBuilder
+                        .FilterTreffer(item.Treffer, settings)
+                        .Count();
             }
 
             sent += batch.Length;
-            run.Offen = toSend.Count - sent;
+            run.PendingCount = toSend.Count - sent;
             Progress?.Invoke(sent, toSend.Count);
         }
 
-        run.Status = SyncRunStatus.Erfolgreich;
+        run.Status = SyncRunStatus.Succeeded;
     }
 
     private async Task<SyncPlan> PlanAsync(AppSettings settings, DateOnly day, CancellationToken ct)
@@ -273,7 +275,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
             data.Scheiben.Select(s => s.ScheibenID),
             ct
         );
-        var cutoff = DateTime.Now - Ruhezeit;
+        var cutoff = DateTime.Now - QuietPeriod;
 
         var items = data
             .Scheiben.Select(scheibe =>
@@ -288,10 +290,10 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
                     .Append(scheibe.Zeitstempel)
                     .Max();
                 var state =
-                    lastChange > cutoff ? SyncItemState.Zurueckgestellt
-                    : entry is null ? SyncItemState.Neu
-                    : entry.Hash != hash ? SyncItemState.Geaendert
-                    : SyncItemState.Unveraendert;
+                    lastChange > cutoff ? SyncItemState.Deferred
+                    : entry is null ? SyncItemState.New
+                    : entry.Hash != hash ? SyncItemState.Changed
+                    : SyncItemState.Unchanged;
 
                 return new SyncItem
                 {
@@ -329,8 +331,8 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
 
     private static void Fail(SyncRun run, string message)
     {
-        run.Status = SyncRunStatus.Fehlgeschlagen;
-        run.Fehler = message;
+        run.Status = SyncRunStatus.Failed;
+        run.Error = message;
     }
 
     private async Task SaveRunAsync(SyncRun run)

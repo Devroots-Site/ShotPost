@@ -112,16 +112,16 @@ public partial class HomeViewModel : ViewModelBase
 
     public bool HasLastRun => LastRun is not null;
 
-    public bool LastRunFailed => LastRun?.IstFehlgeschlagen == true;
+    public bool LastRunFailed => LastRun?.IsFailed == true;
 
-    public bool LastRunSucceeded => LastRun is { IstFehlgeschlagen: false };
+    public bool LastRunSucceeded => LastRun is { IsFailed: false };
 
     public string LastRunTimeText =>
         LastRun is { } r ? FormatRelative(r.FinishedAt) : "Noch kein Sync";
 
     public string LastRunDetails =>
         LastRun is { } r
-            ? $"{r.TriggerText} · Tag {r.TageText} · Dauer {r.Dauer.TotalSeconds.ToString("0.0", German)} s"
+            ? $"{r.TriggerText} · Tag {r.DaysText} · Dauer {r.Duration.TotalSeconds.ToString("0.0", German)} s"
             : "Sobald der erste Sync gelaufen ist, steht hier das Ergebnis.";
 
     // Next sync
@@ -147,7 +147,7 @@ public partial class HomeViewModel : ViewModelBase
 
     /// <summary>On an error: since when nothing has arrived.</summary>
     public string LastSuccessText =>
-        History.FirstOrDefault(r => !r.IstFehlgeschlagen) is { } ok
+        History.FirstOrDefault(r => !r.IsFailed) is { } ok
             ? $"Zuletzt erfolgreich: {FormatRelative(ok.FinishedAt)}"
             : $"In den letzten {HistoryCount} Läufen nicht erfolgreich.";
 
@@ -186,8 +186,8 @@ public partial class HomeViewModel : ViewModelBase
     private async Task SyncNowAsync() =>
         await _syncService.RunAsync(
             [DateOnly.FromDateTime(DateTime.Now)],
-            SyncTrigger.Manuell,
-            alleNeuSenden: false
+            SyncTrigger.Manual,
+            resendAll: false
         );
 
     /// <summary>Repeats the failed run with the same days.</summary>

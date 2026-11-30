@@ -10,9 +10,9 @@ namespace ShotPost.Data;
 /// </summary>
 public sealed class SsmdbSchema
 {
-    public const string TabelleScheiben = "Scheiben";
-    public const string TabelleSerien = "Serien";
-    public const string TabelleTreffer = "Treffer";
+    public const string ScheibenTableName = "Scheiben";
+    public const string SerienTableName = "Serien";
+    public const string TrefferTableName = "Treffer";
 
     private readonly Dictionary<string, HashSet<string>> _columns;
 
@@ -31,9 +31,9 @@ public sealed class SsmdbSchema
         _columns.TryGetValue(table, out var cols) && cols.Contains(column);
 
     // Changes compared to V5
-    public bool HasStandNrText => Has(TabelleScheiben, "StandNrText"); // since V8
-    public bool HasTrefferSerie => Has(TabelleTreffer, "Serie"); // since V8
-    public bool HasBesterTeiler001 => Has(TabelleScheiben, "BesterTeiler001"); // since V9
+    public bool HasStandNrText => Has(ScheibenTableName, "StandNrText"); // since V8
+    public bool HasTrefferSerie => Has(TrefferTableName, "Serie"); // since V8
+    public bool HasBesterTeiler001 => Has(ScheibenTableName, "BesterTeiler001"); // since V9
 
     /// <summary>Rough classification for logs/display. V5 and V7 cannot be told apart by their column names.</summary>
     public string VersionLabel =>

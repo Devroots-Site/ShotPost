@@ -45,7 +45,7 @@ public static class SsmdbReader
         };
 
     /// <param name="settings">Connection credentials.</param>
-    /// <param name="table">SsmdbSchema.TabelleScheiben, TabelleSerien or TabelleTreffer.</param>
+    /// <param name="table">SsmdbSchema.ScheibenTableName, SerienTableName or TrefferTableName.</param>
     /// <param name="limit">Rows per page; <c>null</c> = all.</param>
     /// <param name="offset">Number of rows to skip.</param>
     /// <param name="ct">Cancellation.</param>
@@ -67,9 +67,9 @@ public static class SsmdbReader
         // The table name comes from the fixed list below, never from user input.
         var sql = table switch
         {
-            SsmdbSchema.TabelleScheiben => SsmdbQueries.Scheiben(schema),
-            SsmdbSchema.TabelleSerien => SsmdbQueries.Serien(schema),
-            SsmdbSchema.TabelleTreffer => SsmdbQueries.Treffer(schema),
+            SsmdbSchema.ScheibenTableName => SsmdbQueries.Scheiben(schema),
+            SsmdbSchema.SerienTableName => SsmdbQueries.Serien(schema),
+            SsmdbSchema.TrefferTableName => SsmdbQueries.Treffer(schema),
             _ => throw new ArgumentException($"Unbekannte Tabelle '{table}'.", nameof(table)),
         };
 
@@ -87,8 +87,8 @@ public static class SsmdbReader
         var query = new CommandDefinition(sql, param, cancellationToken: ct);
         IList rows = table switch
         {
-            SsmdbSchema.TabelleScheiben => await QueryAsync<Scheibe>(connection, query),
-            SsmdbSchema.TabelleSerien => await QueryAsync<Serie>(connection, query),
+            SsmdbSchema.ScheibenTableName => await QueryAsync<Scheibe>(connection, query),
+            SsmdbSchema.SerienTableName => await QueryAsync<Serie>(connection, query),
             _ => await QueryAsync<Treffer>(connection, query),
         };
 
@@ -104,7 +104,7 @@ public static class SsmdbReader
     /// </summary>
     public static async Task<SsmdbDayData> ReadDayAsync(
         AppSettings settings,
-        DateOnly tag,
+        DateOnly day,
         CancellationToken ct = default
     )
     {
@@ -115,7 +115,7 @@ public static class SsmdbReader
         await connection.OpenAsync(ct);
         var schema = await SsmdbSchemaDetector.DetectAsync(connection, databaseName, ct);
 
-        var start = tag.ToDateTime(TimeOnly.MinValue);
+        var start = day.ToDateTime(TimeOnly.MinValue);
         var end = start.AddDays(1);
         const string dayFilter =
             "(`Zeitstempel` >= @von AND `Zeitstempel` < @bis)"

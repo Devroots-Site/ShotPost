@@ -12,9 +12,9 @@ public static class SsmdbSchemaDetector
 {
     private static readonly string[] Tables =
     [
-        SsmdbSchema.TabelleScheiben,
-        SsmdbSchema.TabelleSerien,
-        SsmdbSchema.TabelleTreffer,
+        SsmdbSchema.ScheibenTableName,
+        SsmdbSchema.SerienTableName,
+        SsmdbSchema.TrefferTableName,
     ];
 
     /// <summary>Reads the existing columns from information_schema. Read-only access.</summary>

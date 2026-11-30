@@ -283,7 +283,7 @@ public partial class SettingsViewModel : ViewModelBase
         catch (Exception ex)
             when (ex is MySqlException or SsmdbSchemaException or InvalidOperationException)
         {
-            SetDbTest($"Verbindung fehlgeschlagen. {FehlerText.Describe(ex)}", isError: true);
+            SetDbTest($"Verbindung fehlgeschlagen. {ErrorText.Describe(ex)}", isError: true);
         }
     }
 

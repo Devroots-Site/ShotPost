@@ -40,7 +40,7 @@ public partial class DatabaseViewModel : ViewModelBase
     }
 
     public IReadOnlyList<string> Tables { get; } =
-    [SsmdbSchema.TabelleScheiben, SsmdbSchema.TabelleSerien, SsmdbSchema.TabelleTreffer];
+    [SsmdbSchema.ScheibenTableName, SsmdbSchema.SerienTableName, SsmdbSchema.TrefferTableName];
 
     public IReadOnlyList<PageSizeOption> PageSizeOptions { get; } =
     [new(100, "100"), new(1000, "1000"), new(null, "Alle")];
@@ -201,7 +201,7 @@ public partial class DatabaseViewModel : ViewModelBase
         catch (Exception ex)
             when (ex is MySqlException or SsmdbSchemaException or InvalidOperationException)
         {
-            ShowError($"Verbindung fehlgeschlagen. {FehlerText.Describe(ex)}");
+            ShowError($"Verbindung fehlgeschlagen. {ErrorText.Describe(ex)}");
         }
         finally
         {

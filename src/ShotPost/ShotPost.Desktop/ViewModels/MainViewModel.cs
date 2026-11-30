@@ -124,9 +124,9 @@ public partial class MainViewModel : ViewModelBase
     {
         var tab = SyncService.FindConfigurationProblem(_settingsService.Load()) switch
         {
-            ConfigurationProblem.Datenbank => SettingsViewModel.DatabaseTabIndex,
+            ConfigurationProblem.Database => SettingsViewModel.DatabaseTabIndex,
             ConfigurationProblem.Server => SettingsViewModel.ServerTabIndex,
-            ConfigurationProblem.Daten => SettingsViewModel.DataTabIndex,
+            ConfigurationProblem.Data => SettingsViewModel.DataTabIndex,
             _ => (int?)null,
         };
         if (tab is { } index)

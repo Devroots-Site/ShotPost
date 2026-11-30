@@ -8,7 +8,7 @@ namespace ShotPost.Services;
 /// Translates common technical errors (MySQL, network) into understandable messages with
 /// instructions on what to do. The original message is kept briefly after it as a detail.
 /// </summary>
-public static class FehlerText
+public static class ErrorText
 {
     public static string Describe(Exception ex)
     {

@@ -8,16 +8,16 @@ namespace ShotPost.Models;
 /// <summary>What triggered a sync run.</summary>
 public enum SyncTrigger
 {
-    Automatisch = 0,
-    Manuell = 1,
-    Wiederholung = 2,
+    Automatic = 0,
+    Manual = 1,
+    Retry = 2,
 }
 
 public enum SyncRunStatus
 {
-    Erfolgreich = 0,
-    Fehlgeschlagen = 1,
-    Abgebrochen = 2,
+    Succeeded = 0,
+    Failed = 1,
+    Cancelled = 2,
 }
 
 /// <summary>A completed sync run. Logged in the local sync store.</summary>
@@ -29,58 +29,58 @@ public sealed class SyncRun
     public SyncTrigger Trigger { get; set; }
 
     /// <summary>Synchronized days (by Scheiben.Zeitstempel).</summary>
-    public IReadOnlyList<DateOnly> Tage { get; set; } = [];
+    public IReadOnlyList<DateOnly> Days { get; set; } = [];
 
     /// <summary>Manual: resend unchanged Scheiben as well.</summary>
-    public bool AlleNeuSenden { get; set; }
+    public bool ResendAll { get; set; }
 
     // Scheiben per result
-    public int Neu { get; set; }
-    public int Geaendert { get; set; }
-    public int Unveraendert { get; set; }
+    public int NewCount { get; set; }
+    public int ChangedCount { get; set; }
+    public int UnchangedCount { get; set; }
 
     /// <summary>Younger than the quiet period, handled in the next run.</summary>
-    public int Zurueckgestellt { get; set; }
+    public int DeferredCount { get; set; }
 
     /// <summary>Were scheduled to be sent but did not arrive because of an error.</summary>
-    public int Offen { get; set; }
+    public int PendingCount { get; set; }
 
     // Rows sent along
-    public int Serien { get; set; }
-    public int Treffer { get; set; }
+    public int SerienCount { get; set; }
+    public int TrefferCount { get; set; }
 
     public SyncRunStatus Status { get; set; }
-    public string? Fehler { get; set; }
+    public string? Error { get; set; }
 
-    public int Gesendet => Neu + Geaendert;
+    public int SentCount => NewCount + ChangedCount;
 
-    public TimeSpan Dauer => FinishedAt - StartedAt;
+    public TimeSpan Duration => FinishedAt - StartedAt;
 
-    public bool IstFehlgeschlagen => Status != SyncRunStatus.Erfolgreich;
+    public bool IsFailed => Status != SyncRunStatus.Succeeded;
 
-    public string TageText =>
-        string.Join(", ", Tage.Select(d => d.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)));
+    public string DaysText =>
+        string.Join(", ", Days.Select(d => d.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)));
 
     public string TriggerText =>
         Trigger switch
         {
-            SyncTrigger.Manuell => "Manuell",
-            SyncTrigger.Wiederholung => "Wiederholung",
+            SyncTrigger.Manual => "Manuell",
+            SyncTrigger.Retry => "Wiederholung",
             _ => "Automatisch",
         };
 
     public string StatusText =>
         Status switch
         {
-            SyncRunStatus.Erfolgreich => "Erfolgreich",
-            SyncRunStatus.Abgebrochen => "Abgebrochen",
+            SyncRunStatus.Succeeded => "Erfolgreich",
+            SyncRunStatus.Cancelled => "Abgebrochen",
             _ => "Fehlgeschlagen",
         };
 
-    public string ZeitText => StartedAt.ToString("dd.MM. HH:mm:ss", CultureInfo.InvariantCulture);
+    public string TimeText => StartedAt.ToString("dd.MM. HH:mm:ss", CultureInfo.InvariantCulture);
 
-    public string ErgebnisText =>
-        $"{Gesendet} gesendet · {Unveraendert} unverändert"
-        + (Zurueckgestellt > 0 ? $" · {Zurueckgestellt} zurückgestellt" : "")
-        + (Offen > 0 ? $" · {Offen} offen" : "");
+    public string ResultText =>
+        $"{SentCount} gesendet · {UnchangedCount} unverändert"
+        + (DeferredCount > 0 ? $" · {DeferredCount} zurückgestellt" : "")
+        + (PendingCount > 0 ? $" · {PendingCount} offen" : "");
 }

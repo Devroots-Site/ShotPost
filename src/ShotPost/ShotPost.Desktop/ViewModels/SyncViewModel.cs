@@ -68,7 +68,7 @@ public partial class SyncViewModel : ViewModelBase
 
     /// <summary>Also resend Scheiben that were already sent and are unchanged.</summary>
     [ObservableProperty]
-    public partial bool AlleNeuSenden { get; set; }
+    public partial bool ResendAll { get; set; }
 
     /// <summary>Scheiben of the selected day with their sync state.</summary>
     [ObservableProperty]
@@ -169,10 +169,10 @@ public partial class SyncViewModel : ViewModelBase
 
             Items = plan.Items;
             PlanSummary =
-                $"{plan.Items.Count} Scheiben · {plan.Count(SyncItemState.Neu)} neu · "
-                + $"{plan.Count(SyncItemState.Geaendert)} geändert · "
-                + $"{plan.Count(SyncItemState.Unveraendert)} bereits gesendet · "
-                + $"{plan.Count(SyncItemState.Zurueckgestellt)} zurückgestellt";
+                $"{plan.Items.Count} Scheiben · {plan.Count(SyncItemState.New)} neu · "
+                + $"{plan.Count(SyncItemState.Changed)} geändert · "
+                + $"{plan.Count(SyncItemState.Unchanged)} bereits gesendet · "
+                + $"{plan.Count(SyncItemState.Deferred)} zurückgestellt";
             if (MessageIsError)
                 SetMessage("", isError: false);
         }
@@ -187,10 +187,7 @@ public partial class SyncViewModel : ViewModelBase
         catch (Exception ex) when (ex is MySqlException or SsmdbSchemaException)
         {
             // Usually wrong DB credentials: the settings help.
-            ShowPreviewError(
-                $"Laden fehlgeschlagen. {FehlerText.Describe(ex)}",
-                settingsHint: true
-            );
+            ShowPreviewError($"Laden fehlgeschlagen. {ErrorText.Describe(ex)}", settingsHint: true);
         }
         catch (Exception ex)
             when (ex is InvalidOperationException or SqliteException or IOException)
@@ -213,7 +210,7 @@ public partial class SyncViewModel : ViewModelBase
         _ownRun = true;
         try
         {
-            run = await _syncService.RunAsync([SelectedDay], SyncTrigger.Manuell, AlleNeuSenden);
+            run = await _syncService.RunAsync([SelectedDay], SyncTrigger.Manual, ResendAll);
         }
         finally
         {
@@ -228,14 +225,14 @@ public partial class SyncViewModel : ViewModelBase
         }
 
         // Don't accidentally send everything again next time.
-        AlleNeuSenden = false;
+        ResendAll = false;
 
         SetMessage(
-            run.IstFehlgeschlagen
-                ? $"Sync fehlgeschlagen: {run.Fehler} ({run.ErgebnisText})"
-                : $"Sync erfolgreich: {run.ErgebnisText}.",
-            run.IstFehlgeschlagen,
-            settingsHint: run.IstFehlgeschlagen
+            run.IsFailed
+                ? $"Sync fehlgeschlagen: {run.Error} ({run.ResultText})"
+                : $"Sync erfolgreich: {run.ResultText}.",
+            run.IsFailed,
+            settingsHint: run.IsFailed
                 && SyncService.CheckConfiguration(_settingsService.Load()) is not null
         );
         await LoadPreviewAsync();

@@ -8,16 +8,16 @@ namespace ShotPost.Models;
 public enum SyncItemState
 {
     /// <summary>Never sent.</summary>
-    Neu,
+    New,
 
     /// <summary>Already sent, content has changed since.</summary>
-    Geaendert,
+    Changed,
 
     /// <summary>Already sent, content unchanged.</summary>
-    Unveraendert,
+    Unchanged,
 
     /// <summary>Changed less than the quiet period ago (the shooter may still be shooting).</summary>
-    Zurueckgestellt,
+    Deferred,
 }
 
 /// <summary>A Scheibe together with its Serien and Treffer – the unit of synchronization.</summary>
@@ -43,12 +43,15 @@ public sealed class SyncItem
     public string ZeitstempelText =>
         Scheibe.Zeitstempel?.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.InvariantCulture) ?? "";
 
-    public string StateText =>
-        State switch
+    public string StateText => TextOf(State);
+
+    /// <summary>German display text of a state (UI and TestKit output).</summary>
+    public static string TextOf(SyncItemState state) =>
+        state switch
         {
-            SyncItemState.Neu => "Neu",
-            SyncItemState.Geaendert => "Geändert",
-            SyncItemState.Unveraendert => "Bereits gesendet",
+            SyncItemState.New => "Neu",
+            SyncItemState.Changed => "Geändert",
+            SyncItemState.Unchanged => "Bereits gesendet",
             _ => "Zurückgestellt",
         };
 
