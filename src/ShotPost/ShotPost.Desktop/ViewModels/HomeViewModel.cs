@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -17,6 +18,7 @@ namespace ShotPost.ViewModels;
 public partial class HomeViewModel : ViewModelBase
 {
     private const int HistoryCount = 10;
+    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
     private readonly SettingsService _settingsService;
     private readonly SyncService _syncService;
@@ -119,7 +121,7 @@ public partial class HomeViewModel : ViewModelBase
 
     public string LastRunDetails =>
         LastRun is { } r
-            ? $"{r.TriggerText} · Tag {r.TageText} · Dauer {r.Dauer.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s"
+            ? $"{r.TriggerText} · Tag {r.TageText} · Dauer {r.Dauer.TotalSeconds.ToString("0.0", German)} s"
             : "Sobald der erste Sync gelaufen ist, steht hier das Ergebnis.";
 
     // Naechster Sync
@@ -138,10 +140,16 @@ public partial class HomeViewModel : ViewModelBase
 
     /// <summary>Die letzten Laeufe, neuester zuerst.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasHistory))]
+    [NotifyPropertyChangedFor(nameof(HasHistory), nameof(LastSuccessText))]
     public partial IReadOnlyList<SyncRun> History { get; set; } = [];
 
     public bool HasHistory => History.Count > 0;
+
+    /// <summary>Bei einem Fehler: seit wann nichts mehr angekommen ist.</summary>
+    public string LastSuccessText =>
+        History.FirstOrDefault(r => !r.IstFehlgeschlagen) is { } ok
+            ? $"Zuletzt erfolgreich: {FormatRelative(ok.FinishedAt)}"
+            : $"In den letzten {HistoryCount} Läufen nicht erfolgreich.";
 
     partial void OnConfigurationErrorChanged(string value)
     {
@@ -225,7 +233,7 @@ public partial class HomeViewModel : ViewModelBase
         }
 
         IntervalText = _scheduler.IsEnabled
-            ? $"Automatisch alle {_scheduler.IntervalMinutes} Min."
+            ? $"Automatisch alle {_scheduler.IntervalMinutes} Min. – solange ShotPost geöffnet ist."
             : "Automatischer Sync ist ausgeschaltet.";
 
         if (_syncService.IsRunning)

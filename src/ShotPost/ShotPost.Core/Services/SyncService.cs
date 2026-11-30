@@ -20,6 +20,15 @@ public sealed record SyncPlan(DateOnly Tag, IReadOnlyList<SyncItem> Items, strin
     public int Count(SyncItemState state) => Items.Count(i => i.State == state);
 }
 
+/// <summary>Fehlender Teil der Einrichtung, siehe <see cref="SyncService.FindConfigurationProblem"/>.</summary>
+public enum ConfigurationProblem
+{
+    None,
+    Datenbank,
+    Server,
+    Daten,
+}
+
 /// <summary>
 /// Synchronisiert Scheiben (mit Serien und Treffern) an den Server. Ablauf je Tag:
 /// lesen -> Hash je Scheibe -> Abgleich mit dem lokalen SyncStore -> neue/geaenderte in Batches
@@ -71,28 +80,38 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
     /// Fehlermeldung, wenn Datenbank oder Server nicht eingerichtet sind oder keine Tabelle zum
     /// Senden ausgewaehlt ist; sonst <c>null</c>.
     /// </summary>
-    public static string? CheckConfiguration(AppSettings s)
+    public static string? CheckConfiguration(AppSettings s) =>
+        FindConfigurationProblem(s) switch
+        {
+            ConfigurationProblem.Datenbank => "Die Meyton-Datenbank ist nicht eingerichtet.",
+            ConfigurationProblem.Server => "Es ist keine gültige Server-Adresse eingerichtet.",
+            ConfigurationProblem.Daten => "Es ist keine Tabelle zum Senden ausgewählt.",
+            _ => null,
+        };
+
+    /// <summary>Welcher Teil der Einrichtung zuerst fehlt (die Oberflaeche oeffnet den passenden Reiter).</summary>
+    public static ConfigurationProblem FindConfigurationProblem(AppSettings s)
     {
         if (
             string.IsNullOrWhiteSpace(s.DbHost)
             || string.IsNullOrWhiteSpace(s.DbUser)
             || string.IsNullOrWhiteSpace(s.DbName)
         )
-            return "Die Meyton-Datenbank ist nicht eingerichtet.";
+            return ConfigurationProblem.Datenbank;
 
         if (
             !Uri.TryCreate(s.ServerUrl.Trim(), UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
         )
-            return "Es ist keine gültige Server-Adresse eingerichtet.";
+            return ConfigurationProblem.Server;
 
         if (!s.SendScheiben && !s.SendSerien && !s.SendTreffer)
-            return "Es ist keine Tabelle zum Senden ausgewählt.";
+            return ConfigurationProblem.Daten;
 
-        return null;
+        return ConfigurationProblem.None;
     }
 
-    /// <summary>Gleicht einen Tag ab, ohne etwas zu senden (Vorschau im Reiter „Sync manuell“).</summary>
+    /// <summary>Gleicht einen Tag ab, ohne etwas zu senden (Vorschau im Reiter „Tag nachsenden“).</summary>
     public Task<SyncPlan> PlanAsync(DateOnly tag, CancellationToken ct = default) =>
         Task.Run(() => PlanAsync(settingsService.Load(), tag, ct), ct);
 
@@ -155,7 +174,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
                         or IOException
             )
         {
-            Fail(run, ex.Message);
+            Fail(run, FehlerText.Describe(ex));
         }
         catch (Exception ex)
         {

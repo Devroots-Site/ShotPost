@@ -45,6 +45,87 @@
     </Panel>
 
     <TabControl Grid.Row="1" Classes="settingsTabs" SelectedIndex="{Binding SelectedTabIndex}">
+      <!-- Unterseite: Datenbank -->
+      <TabItem Header="Datenbank">
+        <ScrollViewer>
+          <Grid Classes="tabPage">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="760" />
+              <ColumnDefinition Width="0.001*" />
+            </Grid.ColumnDefinitions>
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="cardTitle" Text="Datenbank" />
+                <TextBlock
+                  Classes="hint"
+                  Text="Zugang zur Meyton-Datenbank (SSMDB2). Das Passwort wird unverschlüsselt in der Einstellungsdatei gespeichert."
+                />
+                <Grid
+                  ColumnDefinitions="Auto,*"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="8"
+                >
+                  <TextBlock Grid.Row="0" Classes="label" Text="Adresse" />
+                  <TextBox
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="{Binding DbHost}"
+                    PlaceholderText="localhost oder 192.168.0.10"
+                    AutomationProperties.Name="Adresse der Datenbank"
+                  />
+
+                  <TextBlock Grid.Row="1" Classes="label" Text="Port" />
+                  <NumericUpDown
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Value="{Binding DbPort}"
+                    Minimum="1"
+                    Maximum="65535"
+                    Increment="1"
+                    FormatString="0"
+                    AutomationProperties.Name="Port der Datenbank"
+                    MaxWidth="160"
+                    HorizontalAlignment="Left"
+                  />
+
+                  <TextBlock Grid.Row="2" Classes="label" Text="Benutzer" />
+                  <TextBox
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Text="{Binding DbUser}"
+                    AutomationProperties.Name="Benutzer der Datenbank"
+                  />
+
+                  <TextBlock Grid.Row="3" Classes="label" Text="Passwort" />
+                  <TextBox
+                    Grid.Row="3"
+                    Grid.Column="1"
+                    Text="{Binding DbPassword}"
+                    PasswordChar="•"
+                    AutomationProperties.Name="Passwort der Datenbank"
+                  />
+
+                  <TextBlock Grid.Row="4" Classes="label" Text="Datenbankname" />
+                  <TextBox
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    Text="{Binding DbName}"
+                    PlaceholderText="SSMDB2"
+                    AutomationProperties.Name="Name der Datenbank"
+                  />
+                </Grid>
+                <Button Content="Verbindung testen" Command="{Binding TestDatabaseCommand}" />
+                <TextBlock
+                  Text="{Binding DbTestMessage}"
+                  Classes.error="{Binding DbTestIsError}"
+                  TextWrapping="Wrap"
+                />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
       <!-- Unterseite: Server -->
       <TabItem Header="Server">
         <ScrollViewer>
@@ -56,35 +137,85 @@
             <Border Classes="card">
               <StackPanel Spacing="10">
                 <TextBlock Classes="cardTitle" Text="Server" />
-                <TextBlock Classes="hint" Text="Wohin die Daten geschickt werden." />
-                <TextBox Text="{Binding ServerUrl}" PlaceholderText="https://mein-server.de/api" />
                 <TextBlock
                   Classes="hint"
-                  Text="Die Daten gehen per POST als JSON an diese Adresse – aufgebaut wie die Vorschau unter „Daten“. Jede Antwort mit Status 2xx gilt als angekommen."
+                  Text="Wohin die Ergebnisse geschickt werden. Diese Adresse bekommst du vom Betreiber des Servers."
                 />
+                <TextBlock Classes="label" Text="Server-Adresse" />
+                <TextBox
+                  Text="{Binding ServerUrl}"
+                  PlaceholderText="https://mein-server.de/api"
+                  AutomationProperties.Name="Server-Adresse"
+                />
+                <Expander Header="Technische Details" HorizontalAlignment="Stretch">
+                  <TextBlock
+                    Classes="hint"
+                    Text="Die Daten gehen per HTTP-POST als JSON an diese Adresse – aufgebaut wie die Vorschau unter „Daten“. Jede Antwort mit Status 2xx gilt als angekommen. Der Zugangsschlüssel wird als zusätzlicher HTTP-Header gesendet."
+                  />
+                </Expander>
 
-                <TextBlock Classes="cardTitle" Text="Zusätzlicher Header" Margin="0,8,0,0" />
+                <TextBlock
+                  Classes="cardTitle"
+                  Text="Zugangsschlüssel (optional)"
+                  Margin="0,8,0,0"
+                />
                 <TextBlock
                   Classes="hint"
-                  Text="Optional, z. B. für einen API-Schlüssel. Leer lassen, wenn der Server keinen braucht."
+                  Text="Nur ausfüllen, wenn der Server-Betreiber dir einen Schlüssel gegeben hat. Feldname und Schlüssel bekommst du von ihm."
                 />
                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="8">
-                  <TextBlock Grid.Row="0" Classes="label" Text="Name" />
+                  <TextBlock Grid.Row="0" Classes="label" Text="Feldname" />
                   <TextBox
                     Grid.Row="0"
                     Grid.Column="1"
                     Text="{Binding ServerHeaderName}"
-                    PlaceholderText="Authorization"
+                    PlaceholderText="z. B. Authorization"
+                    AutomationProperties.Name="Feldname des Zugangsschlüssels"
                   />
-                  <TextBlock Grid.Row="1" Classes="label" Text="Wert" />
+                  <TextBlock Grid.Row="1" Classes="label" Text="Schlüssel" />
                   <TextBox
                     Grid.Row="1"
                     Grid.Column="1"
                     Text="{Binding ServerHeaderValue}"
-                    PlaceholderText="Bearer …"
+                    PlaceholderText="z. B. Bearer …"
                     PasswordChar="•"
+                    AutomationProperties.Name="Zugangsschlüssel"
                   />
                 </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Unterseite: Synchronisation -->
+      <TabItem Header="Synchronisation">
+        <ScrollViewer>
+          <Grid Classes="tabPage">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="760" />
+              <ColumnDefinition Width="0.001*" />
+            </Grid.ColumnDefinitions>
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="cardTitle" Text="Automatischer Sync" />
+                <ToggleSwitch
+                  IsChecked="{Binding AutoSyncEnabled}"
+                  Content="Heutige Ergebnisse automatisch senden"
+                  OnContent="An"
+                  OffContent="Aus"
+                />
+                <ComboBox
+                  ItemsSource="{Binding SyncIntervalOptions}"
+                  SelectedItem="{Binding SelectedSyncInterval}"
+                  DisplayMemberBinding="{Binding Label}"
+                  IsEnabled="{Binding AutoSyncEnabled}"
+                  MinWidth="200"
+                />
+                <TextBlock
+                  Classes="hint"
+                  Text="Gesendet werden neue und geänderte Scheiben des heutigen Tages – solange ShotPost geöffnet ist. Andere Tage lassen sich unter „Tag nachsenden“ senden."
+                />
               </StackPanel>
             </Border>
           </Grid>
@@ -209,6 +340,7 @@
                     Classes="swatch"
                     Background="#2563EB"
                     ToolTip.Tip="Blau"
+                    AutomationProperties.Name="Farbe Blau"
                     Command="{Binding SelectPresetColorCommand}"
                     CommandParameter="#2563EB"
                   />
@@ -216,6 +348,7 @@
                     Classes="swatch"
                     Background="#059669"
                     ToolTip.Tip="Grün"
+                    AutomationProperties.Name="Farbe Grün"
                     Command="{Binding SelectPresetColorCommand}"
                     CommandParameter="#059669"
                   />
@@ -223,6 +356,7 @@
                     Classes="swatch"
                     Background="#DC2626"
                     ToolTip.Tip="Rot"
+                    AutomationProperties.Name="Farbe Rot"
                     Command="{Binding SelectPresetColorCommand}"
                     CommandParameter="#DC2626"
                   />
@@ -230,6 +364,7 @@
                     Classes="swatch"
                     Background="#D97706"
                     ToolTip.Tip="Orange"
+                    AutomationProperties.Name="Farbe Orange"
                     Command="{Binding SelectPresetColorCommand}"
                     CommandParameter="#D97706"
                   />
@@ -237,6 +372,7 @@
                     Classes="swatch"
                     Background="#7C3AED"
                     ToolTip.Tip="Violett"
+                    AutomationProperties.Name="Farbe Violett"
                     Command="{Binding SelectPresetColorCommand}"
                     CommandParameter="#7C3AED"
                   />
@@ -244,116 +380,11 @@
                     Classes="swatch"
                     Background="#475569"
                     ToolTip.Tip="Grau"
+                    AutomationProperties.Name="Farbe Grau"
                     Command="{Binding SelectPresetColorCommand}"
                     CommandParameter="#475569"
                   />
                 </WrapPanel>
-              </StackPanel>
-            </Border>
-          </Grid>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- Unterseite: Synchronisation -->
-      <TabItem Header="Synchronisation">
-        <ScrollViewer>
-          <Grid Classes="tabPage">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" MaxWidth="760" />
-              <ColumnDefinition Width="0.001*" />
-            </Grid.ColumnDefinitions>
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Classes="cardTitle" Text="Automatischer Sync" />
-                <ToggleSwitch
-                  IsChecked="{Binding AutoSyncEnabled}"
-                  Content="Heutige Ergebnisse automatisch senden"
-                  OnContent="An"
-                  OffContent="Aus"
-                />
-                <ComboBox
-                  ItemsSource="{Binding SyncIntervalOptions}"
-                  SelectedItem="{Binding SelectedSyncInterval}"
-                  DisplayMemberBinding="{Binding Label}"
-                  IsEnabled="{Binding AutoSyncEnabled}"
-                  MinWidth="200"
-                />
-                <TextBlock
-                  Classes="hint"
-                  Text="Gesendet werden neue und geänderte Scheiben des heutigen Tages. Andere Tage lassen sich unter „Sync manuell triggern“ senden."
-                />
-              </StackPanel>
-            </Border>
-          </Grid>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- Unterseite: Datenbank -->
-      <TabItem Header="Datenbank">
-        <ScrollViewer>
-          <Grid Classes="tabPage">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" MaxWidth="760" />
-              <ColumnDefinition Width="0.001*" />
-            </Grid.ColumnDefinitions>
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Classes="cardTitle" Text="Datenbank" />
-                <TextBlock
-                  Classes="hint"
-                  Text="Zugang zur Meyton-Datenbank (SSMDB2). Das Passwort wird unverschlüsselt in der Einstellungsdatei gespeichert."
-                />
-                <Grid
-                  ColumnDefinitions="Auto,*"
-                  RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                  RowSpacing="8"
-                >
-                  <TextBlock Grid.Row="0" Classes="label" Text="Adresse" />
-                  <TextBox
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    Text="{Binding DbHost}"
-                    PlaceholderText="localhost oder 192.168.0.10"
-                  />
-
-                  <TextBlock Grid.Row="1" Classes="label" Text="Port" />
-                  <NumericUpDown
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    Value="{Binding DbPort}"
-                    Minimum="1"
-                    Maximum="65535"
-                    Increment="1"
-                    FormatString="0"
-                    MaxWidth="160"
-                    HorizontalAlignment="Left"
-                  />
-
-                  <TextBlock Grid.Row="2" Classes="label" Text="Benutzer" />
-                  <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding DbUser}" />
-
-                  <TextBlock Grid.Row="3" Classes="label" Text="Passwort" />
-                  <TextBox
-                    Grid.Row="3"
-                    Grid.Column="1"
-                    Text="{Binding DbPassword}"
-                    PasswordChar="•"
-                  />
-
-                  <TextBlock Grid.Row="4" Classes="label" Text="Datenbankname" />
-                  <TextBox
-                    Grid.Row="4"
-                    Grid.Column="1"
-                    Text="{Binding DbName}"
-                    PlaceholderText="SSMDB2"
-                  />
-                </Grid>
-                <Button Content="Verbindung testen" Command="{Binding TestDatabaseCommand}" />
-                <TextBlock
-                  Text="{Binding DbTestMessage}"
-                  Classes.error="{Binding DbTestIsError}"
-                  TextWrapping="Wrap"
-                />
               </StackPanel>
             </Border>
           </Grid>
@@ -370,7 +401,12 @@
           Command="{Binding SaveCommand}"
           Margin="0,0,12,0"
         />
-        <Button Content="Zurücksetzen" Command="{Binding ResetCommand}" Margin="0,0,12,0" />
+        <Button
+          Content="Änderungen verwerfen"
+          ToolTip.Tip="Zurück zum zuletzt gespeicherten Stand"
+          Command="{Binding ResetCommand}"
+          Margin="0,0,12,0"
+        />
         <TextBlock
           Text="{Binding StatusMessage}"
           Classes.error="{Binding StatusIsError}"

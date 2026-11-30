@@ -14,7 +14,7 @@ using ShotPost.Services;
 
 namespace ShotPost.ViewModels;
 
-/// <summary>Reiter „Sync manuell triggern“: einen beliebigen Tag ansehen und senden.</summary>
+/// <summary>Seite „Tag nachsenden“: einen beliebigen Tag ansehen und senden.</summary>
 public partial class SyncViewModel : ViewModelBase
 {
     private readonly SettingsService _settingsService;
@@ -171,7 +171,7 @@ public partial class SyncViewModel : ViewModelBase
             PlanSummary =
                 $"{plan.Items.Count} Scheiben · {plan.Count(SyncItemState.Neu)} neu · "
                 + $"{plan.Count(SyncItemState.Geaendert)} geändert · "
-                + $"{plan.Count(SyncItemState.Unveraendert)} gesendet · "
+                + $"{plan.Count(SyncItemState.Unveraendert)} bereits gesendet · "
                 + $"{plan.Count(SyncItemState.Zurueckgestellt)} zurückgestellt";
             if (MessageIsError)
                 SetMessage("", isError: false);
@@ -187,7 +187,10 @@ public partial class SyncViewModel : ViewModelBase
         catch (Exception ex) when (ex is MySqlException or SsmdbSchemaException)
         {
             // Meist falscher DB-Zugang: die Einstellungen helfen.
-            ShowPreviewError($"Laden fehlgeschlagen: {ex.Message}", settingsHint: true);
+            ShowPreviewError(
+                $"Laden fehlgeschlagen. {FehlerText.Describe(ex)}",
+                settingsHint: true
+            );
         }
         catch (Exception ex)
             when (ex is InvalidOperationException or SqliteException or IOException)
@@ -223,6 +226,9 @@ public partial class SyncViewModel : ViewModelBase
             SetMessage("Es läuft bereits ein Sync. Bitte kurz warten.", isError: true);
             return;
         }
+
+        // Nicht versehentlich beim naechsten Mal wieder alles senden.
+        AlleNeuSenden = false;
 
         SetMessage(
             run.IstFehlgeschlagen

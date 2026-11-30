@@ -142,6 +142,8 @@ public partial class DatabaseViewModel : ViewModelBase
             && !string.IsNullOrWhiteSpace(settings.DbName);
         if (!IsConfigured)
         {
+            // Ein noch laufender alter Ladevorgang setzt IsLoading nicht mehr zurueck (_loadCts ist neu).
+            IsLoading = false;
             ErrorMessage = "";
             Rows = null;
             ConnectionText = "";
@@ -199,7 +201,7 @@ public partial class DatabaseViewModel : ViewModelBase
         catch (Exception ex)
             when (ex is MySqlException or SsmdbSchemaException or InvalidOperationException)
         {
-            ShowError($"Verbindung fehlgeschlagen: {ex.Message}");
+            ShowError($"Verbindung fehlgeschlagen. {FehlerText.Describe(ex)}");
         }
         finally
         {

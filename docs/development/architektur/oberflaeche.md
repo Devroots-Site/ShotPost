@@ -7,8 +7,8 @@
 | `MainViewModel` | `MainWindow` | Fenster mit Navigation, hält die aktuelle Seite |
 | `LoadingViewModel` | `LoadingView` | Ladebildschirm beim Start |
 | `HomeViewModel` | `HomeView` | Startseite: Sync-Dashboard |
-| `SyncViewModel` | `SyncView` | Reiter „Sync manuell triggern": einen Tag ansehen und senden |
-| `DatabaseViewModel` | `DatabaseView` | Tabellen der SSMDB2 ansehen |
+| `SyncViewModel` | `SyncView` | Seite „Tag nachsenden": einen Tag ansehen und senden |
+| `DatabaseViewModel` | `DatabaseView` | Seite „Meyton-Daten": Tabellen der SSMDB2 ansehen |
 | `SettingsViewModel` | `SettingsView` | Einstellungen in fünf Reitern |
 
 ## Navigation
@@ -27,19 +27,21 @@ private void ShowSettings() => CurrentView = _settings;
 - Solange der Ladebildschirm läuft, ist die Navigation ausgeblendet (`IsNavigationVisible`).
 - Beim Öffnen laden die Seiten ihren Stand: `HomeViewModel.RefreshAsync`,
   `SyncViewModel.ActivateAsync`, `DatabaseViewModel.LoadAsync`.
-- Beim Verlassen (`OnCurrentViewChanged`): Die Einstellungen verwerfen ungespeicherte Eingaben
-  samt Farbvorschau (`SettingsViewModel.DiscardUnsaved`), die Sync-Seite merkt sich, dass sie
-  nicht mehr sichtbar ist (`SyncViewModel.Deactivate`).
+- Beim Wechsel (`OnCurrentViewChanged`): Die Einstellungen setzen nur die Farbvorschau zurück
+  (`SettingsViewModel.Leave`/`Enter`), ungespeicherte Eingaben bleiben erhalten. Die Sync-Seite
+  merkt sich, dass sie nicht mehr sichtbar ist (`SyncViewModel.Deactivate`).
 
-### Sprung in die Datenbank-Einstellungen
+### Sprung in die Einstellungen
 
-Fehlen Zugangsdaten oder schlägt die Verbindung fehl, zeigt die Datenbank-Ansicht einen Button zu
+Fehlen Zugangsdaten oder schlägt die Verbindung fehl, zeigt die Seite „Meyton-Daten" einen Button zu
 den Einstellungen. Dafür bekommt `DatabaseViewModel` eine `Action` übergeben, die den Reiter
-„Datenbank" auswählt.
+„Datenbank" auswählt. Start- und Sync-Seite öffnen über `MainViewModel.ShowSetupSettings` den
+Reiter, in dem die Einrichtung fehlt (`SyncService.FindConfigurationProblem`: Datenbank, Server, Daten).
 
 ::: warning Reiter-Reihenfolge
-`SettingsViewModel.DatabaseTabIndex` (aktuell `4`) muss zur Position des Reiters im `TabControl`
-von `SettingsView.axaml` passen. Wer Reiter umsortiert, passt die Konstante an.
+`SettingsViewModel.DatabaseTabIndex` (`0`), `ServerTabIndex` (`1`) und `DataTabIndex` (`3`) müssen
+zur Position der Reiter im `TabControl` von `SettingsView.axaml` passen. Wer Reiter umsortiert,
+passt die Konstanten an.
 :::
 
 ## Startseite (Dashboard)
@@ -48,9 +50,9 @@ Karten in einem `WrapPanel` (brechen bei schmalem Fenster um):
 
 | Karte | Inhalt |
 | --- | --- |
-| Letzter Sync | Zeitpunkt, Status-Badge, Auslöser/Tag/Dauer, Fehlertext |
-| Nächster Sync | Uhrzeit + Countdown (`DispatcherTimer`, 1 s) aus `SyncScheduler.NextRunAt` |
-| Was wurde gesynct | Zahlen des letzten Laufs (neu, aktualisiert, unverändert, zurückgestellt, offen, Serien, Treffer) |
+| Letzter Sync | Zeitpunkt, Status-Badge, Auslöser/Tag/Dauer, Fehlertext; bei Fehler zusätzlich „Zuletzt erfolgreich" aus dem Verlauf |
+| Nächster Sync | Uhrzeit + Countdown (`DispatcherTimer`, 1 s) aus `SyncScheduler.NextRunAt`, Hinweis „solange ShotPost geöffnet ist" |
+| Ergebnis des letzten Syncs | Zahlen des letzten Laufs (neu, aktualisiert, unverändert, zurückgestellt, nicht angekommen, Serien, Treffer) |
 | Heute | Anzahl der heutigen Scheiben im Sync-Store |
 
 Darunter in voller Breite: **Verlauf** (die letzten 10 Läufe). Jeder Eintrag besteht aus zwei Zeilen – oben
@@ -66,12 +68,13 @@ sobald der Sync eingerichtet ist."
 Die ViewModels hören auf die Events von `SyncService` (`RunStarted`, `Progress`, `RunCompleted`)
 und `SyncScheduler.Changed` und aktualisieren sich über `Dispatcher.UIThread.Post`.
 
-## Sync manuell triggern
+## Tag nachsenden
 
 `CalendarDatePicker` (Standard: heute) → `SyncService.PlanAsync` füllt ein DataGrid mit allen
 Scheiben des Tages und ihrem [Zustand](./sync#zustande-einer-scheibe). „Tag synchronisieren" sendet
 neue und geänderte, mit „Alles neu senden" auch unveränderte Scheiben. Danach wird die Vorschau
-neu geladen.
+neu geladen und „Alles neu senden" wieder ausgeschaltet. Während ein Sync läuft, steht ein Hinweis
+neben den gesperrten Buttons.
 
 - Endet ein anderer Lauf (Automatik, „Jetzt synchronisieren"), während die Seite offen ist, lädt
   sie die Vorschau ebenfalls neu.
@@ -79,7 +82,7 @@ neu geladen.
 - „Zu den Einstellungen" erscheint nur, wenn die Einstellungen helfen (`ShowSettingsHint`): Sync
   nicht eingerichtet oder Datenbankzugriff gescheitert – nicht etwa bei HTTP-Fehlern.
 
-## Datenbank-Ansicht
+## Meyton-Daten
 
 `DatabaseViewModel.LoadAsync` ist der zentrale Ablauf:
 
@@ -93,7 +96,8 @@ Seitengrößen: 100, 1000 oder alle. Ein Wechsel von Tabelle oder Seitengröße 
 ## Responsives Layout
 
 `MainWindow.axaml.cs` setzt unter **760 px** Fensterbreite die Klasse `compact` am Fenster.
-Styles mit `Window.compact …` verschieben dann die Navigation nach oben und verkleinern Abstände.
+Styles mit `Window.compact …` verschieben dann die Navigation nach oben, blenden den Titel aus
+(damit alle Einträge ab der Mindestbreite von 480 px passen) und verkleinern Abstände.
 
 ## Gemeinsame Styles
 

@@ -1,7 +1,7 @@
 # Synchronisation
 
 Der Sync sendet Scheiben samt Serien und Treffern an den Server aus den Einstellungen. Automatisch
-läuft er für **heute** (plus verpasste Vortage, siehe [Automatik](#automatik)), manuell (Reiter „Sync manuell triggern") für **einen beliebigen Tag**.
+läuft er für **heute** (plus verpasste Vortage, siehe [Automatik](#automatik)), manuell (Seite „Tag nachsenden") für **einen beliebigen Tag**.
 
 | Klasse | Aufgabe |
 | --- | --- |
@@ -82,6 +82,11 @@ Umleitungen (`3xx`) werden **nicht** verfolgt, sondern sind ein Fehler: .NET wü
 ein GET ohne Body machen, und eine `2xx`-Antwort der Zielseite sähe wie ein erfolgreicher Sync aus.
 Die Server-Adresse muss also direkt stimmen (z. B. `https://` statt `http://`). Der Server sollte Datensätze über die
 [Schlüsselfelder](./payload#schlusselfelder) **upserten**, denn geänderte Scheiben kommen erneut.
+
+Fehlerantworten werden in verständliche Meldungen übersetzt (401/403 Zugang abgelehnt, 404 Adresse
+falsch, 5xx Serverfehler), dahinter stehen Status und höchstens 200 Zeichen der Antwort; HTML-Fehlerseiten
+werden weggelassen. Netzwerk- und MySQL-Fehler übersetzt `Services/FehlerText` (z. B. falsches
+Passwort, Datenbank unbekannt, Host nicht erreichbar) und hängt die Originalmeldung als Detail an.
 
 Zum lokalen Ausprobieren gibt es den [Test-Server](/getStarted/testserver).
 

@@ -23,13 +23,14 @@
 
   <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
     <Panel Classes="pageHeader">
-      <TextBlock Classes="pageTitle" Text="Datenbank" />
+      <TextBlock Classes="pageTitle" Text="Meyton-Daten" />
     </Panel>
 
-    <!-- Leiste oben: immer sichtbar -->
+    <!-- Leiste oben. Ohne Einrichtung fehlt "Aktualisieren"; bei einem Fehler ist es nicht der Haupt-Button. -->
     <WrapPanel Grid.Row="1" Classes="pageSide">
       <Button
-        Classes="primary"
+        Classes.primary="{Binding ShowData}"
+        IsVisible="{Binding IsConfigured}"
         Content="Aktualisieren"
         ToolTip.Tip="Aktuellen Stand aus der Datenbank laden"
         Command="{Binding RefreshCommand}"
@@ -103,7 +104,7 @@
       <TextBlock
         Text="{Binding ErrorMessage}"
         IsVisible="{Binding HasError}"
-        Foreground="#DC2626"
+        Classes="error"
         TextAlignment="Center"
         TextWrapping="Wrap"
       />

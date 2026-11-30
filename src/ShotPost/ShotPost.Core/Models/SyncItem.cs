@@ -48,7 +48,7 @@ public sealed class SyncItem
         {
             SyncItemState.Neu => "Neu",
             SyncItemState.Geaendert => "Geändert",
-            SyncItemState.Unveraendert => "Gesendet",
+            SyncItemState.Unveraendert => "Bereits gesendet",
             _ => "Zurückgestellt",
         };
 

@@ -15,6 +15,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly SettingsViewModel _settings;
     private readonly SyncService _syncService;
     private readonly SyncScheduler _scheduler;
+    private readonly SettingsService _settingsService;
 
     public MainViewModel()
         : this(new SettingsService()) { }
@@ -35,8 +36,9 @@ public partial class MainViewModel : ViewModelBase
         _scheduler = scheduler;
         _settings = new SettingsViewModel(settingsService);
         _database = new DatabaseViewModel(settingsService, ShowDatabaseSettings);
-        _home = new HomeViewModel(settingsService, syncService, scheduler, ShowSettings);
-        _sync = new SyncViewModel(settingsService, syncService, ShowSettings);
+        _settingsService = settingsService;
+        _home = new HomeViewModel(settingsService, syncService, scheduler, ShowSetupSettings);
+        _sync = new SyncViewModel(settingsService, syncService, ShowSetupSettings);
     }
 
     /// <summary>
@@ -66,9 +68,11 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnCurrentViewChanged(ViewModelBase oldValue, ViewModelBase newValue)
     {
-        // Ungespeicherte Einstellungen (samt Farbvorschau) gelten nur, solange die Seite offen ist.
+        // Die Farbvorschau gilt nur, solange die Einstellungen offen sind; Eingaben bleiben erhalten.
         if (ReferenceEquals(oldValue, _settings) && !ReferenceEquals(newValue, _settings))
-            _settings.DiscardUnsaved();
+            _settings.Leave();
+        if (ReferenceEquals(newValue, _settings) && !ReferenceEquals(oldValue, _settings))
+            _settings.Enter();
 
         // Die Sync-Seite laedt ihre Vorschau nach fremden Laeufen nur neu, solange sie sichtbar ist.
         if (ReferenceEquals(oldValue, _sync) && !ReferenceEquals(newValue, _sync))
@@ -90,7 +94,7 @@ public partial class MainViewModel : ViewModelBase
         _ = _home.RefreshAsync();
     }
 
-    /// <summary>Oeffnet den Reiter „Sync manuell triggern“ und laedt die Vorschau.</summary>
+    /// <summary>Oeffnet die Seite „Tag nachsenden“ und laedt die Vorschau.</summary>
     [RelayCommand]
     private void ShowSync()
     {
@@ -112,6 +116,21 @@ public partial class MainViewModel : ViewModelBase
     private void ShowDatabaseSettings()
     {
         _settings.SelectedTabIndex = SettingsViewModel.DatabaseTabIndex;
+        CurrentView = _settings;
+    }
+
+    /// <summary>„Zu den Einstellungen“ bei fehlender Einrichtung: direkt den Reiter mit der Luecke oeffnen.</summary>
+    private void ShowSetupSettings()
+    {
+        var tab = SyncService.FindConfigurationProblem(_settingsService.Load()) switch
+        {
+            ConfigurationProblem.Datenbank => SettingsViewModel.DatabaseTabIndex,
+            ConfigurationProblem.Server => SettingsViewModel.ServerTabIndex,
+            ConfigurationProblem.Daten => SettingsViewModel.DataTabIndex,
+            _ => (int?)null,
+        };
+        if (tab is { } index)
+            _settings.SelectedTabIndex = index;
         CurrentView = _settings;
     }
 }

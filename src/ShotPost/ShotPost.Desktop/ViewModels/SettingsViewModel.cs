@@ -62,8 +62,10 @@ public partial class SettingsViewModel : ViewModelBase
         new(60, "Jede Stunde"),
     ];
 
-    /// <summary>Position der Unterseite "Datenbank" im TabControl der SettingsView.</summary>
-    public const int DatabaseTabIndex = 4;
+    // Positionen der Unterseiten im TabControl der SettingsView (Reihenfolge der Einrichtung).
+    public const int DatabaseTabIndex = 0;
+    public const int ServerTabIndex = 1;
+    public const int DataTabIndex = 3;
 
     /// <summary>Aktuell gezeigte Unterseite.</summary>
     [ObservableProperty]
@@ -181,7 +183,7 @@ public partial class SettingsViewModel : ViewModelBase
                 && !saved.IsLoopback
             )
                 SetStatus(
-                    "Gespeichert. Achtung: Der Header wird über http:// unverschlüsselt gesendet – https:// empfohlen.",
+                    "Gespeichert. Achtung: Der Zugangsschlüssel wird über http:// unverschlüsselt gesendet – https:// empfohlen.",
                     isError: false
                 );
             else
@@ -204,16 +206,17 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Beim Verlassen der Einstellungen: ungespeicherte Eingaben und die Farbvorschau verwerfen,
-    /// damit Anzeige und gespeicherter Stand uebereinstimmen.
+    /// Beim Verlassen der Einstellungen: nur die Farbvorschau auf den gespeicherten Stand
+    /// zuruecksetzen. Ungespeicherte Eingaben bleiben erhalten, damit beim Nachsehen auf einer
+    /// anderen Seite nichts verloren geht.
     /// </summary>
-    public void DiscardUnsaved()
-    {
-        Apply(_settingsService.Load());
-        SetStatus("", isError: false);
-        DbTestMessage = "";
-        ShowLoadError();
-    }
+    public void Leave() =>
+        ThemeService.ApplyPrimaryColor(
+            ThemeService.ParseOrDefault(_settingsService.Load().PrimaryColor)
+        );
+
+    /// <summary>Beim Oeffnen der Einstellungen: eine ungespeicherte Farbe wieder als Vorschau zeigen.</summary>
+    public void Enter() => ThemeService.ApplyPrimaryColor(PrimaryColor);
 
     /// <summary>
     /// Fehlermeldung fuer einen ungueltigen Zusatz-Header; <c>null</c>, wenn er passt oder leer ist.
@@ -268,7 +271,8 @@ public partial class SettingsViewModel : ViewModelBase
             await connection.OpenAsync(cts.Token);
             var schema = await SsmdbSchemaDetector.DetectAsync(connection, dbName, cts.Token);
             SetDbTest(
-                $"Verbindung erfolgreich. Erkannte SSMDB2-Version: {schema.VersionLabel}.",
+                $"Verbindung erfolgreich. Erkannte SSMDB2-Version: {schema.VersionLabel}. "
+                    + "Klicke auf „Speichern“, um die Zugangsdaten zu übernehmen.",
                 isError: false
             );
         }
@@ -279,7 +283,7 @@ public partial class SettingsViewModel : ViewModelBase
         catch (Exception ex)
             when (ex is MySqlException or SsmdbSchemaException or InvalidOperationException)
         {
-            SetDbTest($"Verbindung fehlgeschlagen: {ex.Message}", isError: true);
+            SetDbTest($"Verbindung fehlgeschlagen. {FehlerText.Describe(ex)}", isError: true);
         }
     }
 

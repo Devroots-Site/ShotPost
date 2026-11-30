@@ -56,7 +56,7 @@
             <TextBlock Text="{Binding ConfigurationError}" TextWrapping="Wrap" />
             <TextBlock
               Classes="hint"
-              Text="Hinterlege in den Einstellungen die Meyton-Datenbank und die Server-Adresse und wähle unter „Daten“ mindestens eine Tabelle zum Senden aus."
+              Text="Hinterlege in den Einstellungen die Meyton-Datenbank und die Server-Adresse und wähle unter „Daten“ mindestens eine Tabelle zum Senden aus. „Zu den Einstellungen“ öffnet direkt den Reiter, in dem noch etwas fehlt."
             />
             <Button
               Classes="primary"
@@ -111,6 +111,11 @@
                 IsVisible="{Binding LastRunFailed}"
                 TextWrapping="Wrap"
               />
+              <TextBlock
+                Classes="hint"
+                Text="{Binding LastSuccessText}"
+                IsVisible="{Binding LastRunFailed}"
+              />
             </StackPanel>
           </Border>
 
@@ -124,10 +129,10 @@
             </StackPanel>
           </Border>
 
-          <!-- Was wurde gesynct -->
+          <!-- Ergebnis des letzten Syncs -->
           <Border Classes="card">
             <StackPanel Spacing="8">
-              <TextBlock Classes="cardTitle" Text="Was wurde gesynct" />
+              <TextBlock Classes="cardTitle" Text="Ergebnis des letzten Syncs" />
               <TextBlock
                 Classes="hint"
                 Text="Noch keine Daten."
@@ -160,14 +165,24 @@
                   Opacity="0.7"
                   Text="{Binding LastRun.Unveraendert, FallbackValue=0}"
                 />
-                <TextBlock Grid.Row="3" Text="Zurückgestellt (noch aktiv)" Opacity="0.7" />
+                <TextBlock
+                  Grid.Row="3"
+                  Text="Zurückgestellt"
+                  ToolTip.Tip="Auf der Scheibe wurde gerade noch geschossen – sie kommt beim nächsten Sync."
+                  Opacity="0.7"
+                />
                 <TextBlock
                   Grid.Row="3"
                   Grid.Column="1"
                   Opacity="0.7"
                   Text="{Binding LastRun.Zurueckgestellt, FallbackValue=0}"
                 />
-                <TextBlock Grid.Row="4" Text="Offen (nicht angekommen)" Opacity="0.7" />
+                <TextBlock
+                  Grid.Row="4"
+                  Text="Nicht angekommen"
+                  ToolTip.Tip="Wird beim nächsten Sync erneut gesendet."
+                  Opacity="0.7"
+                />
                 <TextBlock
                   Grid.Row="4"
                   Grid.Column="1"

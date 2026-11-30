@@ -9,13 +9,13 @@
   d:DesignHeight="640"
   x:Class="ShotPost.Views.MainWindow"
   x:DataType="vm:MainViewModel"
-  Icon="/Assets/avalonia-logo.ico"
+  Icon="/Assets/shotpost.png"
   Width="1280"
   Height="800"
-  MinWidth="400"
+  MinWidth="480"
   MinHeight="360"
   WindowStartupLocation="CenterScreen"
-  Title="ShootPost"
+  Title="ShotPost"
 >
   <Design.DataContext>
     <!-- This only sets the DataContext for the previewer in an IDE,
@@ -46,9 +46,9 @@
       <Setter Property="Orientation" Value="Horizontal" />
       <Setter Property="Margin" Value="8,6" />
     </Style>
+    <!-- Schmal: Titel ausblenden, damit alle Eintraege in die Leiste passen (MinWidth 480) -->
     <Style Selector="Window.compact TextBlock#NavTitle">
-      <Setter Property="Margin" Value="8,0,12,0" />
-      <Setter Property="FontSize" Value="18" />
+      <Setter Property="IsVisible" Value="False" />
     </Style>
 
     <!-- Kleinere Seitenabstaende bei schmalem Fenster -->
@@ -104,7 +104,7 @@
       <StackPanel Name="NavPanel" Spacing="4">
         <TextBlock
           Name="NavTitle"
-          Text="ShootPost"
+          Text="ShotPost"
           FontSize="22"
           FontWeight="Bold"
           VerticalAlignment="Center"
@@ -119,13 +119,13 @@
         <Button
           Classes="nav"
           Classes.active="{Binding IsSyncActive}"
-          Content="Sync manuell triggern"
+          Content="Tag nachsenden"
           Command="{Binding ShowSyncCommand}"
         />
         <Button
           Classes="nav"
           Classes.active="{Binding IsDatabaseActive}"
-          Content="Datenbank"
+          Content="Meyton-Daten"
           Command="{Binding ShowDatabaseCommand}"
         />
         <Button

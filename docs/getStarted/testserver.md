@@ -50,7 +50,7 @@ Mit dem [TestKit](./testkit) lassen sich Testdaten anlegen und direkt an den Tes
 
 1. Test-Server starten, eine [Testdatenbank](./fast-start#testdatenbanken) in ShotPost eintragen.
 2. Im Server **F** drücken (Fehlermodus).
-3. In ShotPost unter „Sync manuell triggern" den **18.11.2026** wählen und senden. Wurde der Tag
+3. In ShotPost unter „Tag nachsenden" den **18.11.2026** wählen und senden. Wurde der Tag
    schon gesendet, „Alles neu senden" einschalten
    → die Startseite zeigt „Fehlgeschlagen" und den Button **Sync neu starten**.
 4. Im Server wieder **F** drücken, in ShotPost **Sync neu starten** → die offenen Scheiben kommen an.
@@ -59,7 +59,7 @@ Gibt es nichts zu senden, geht kein Request raus und der Lauf bleibt erfolgreich
 Fehlermodus.
 
 ::: tip Testdaten
-Die Testdatenbanken enthalten Scheiben vom **18.11.2026** – im Reiter „Sync manuell triggern"
+Die Testdatenbanken enthalten Scheiben vom **18.11.2026** – auf der Seite „Tag nachsenden"
 diesen Tag wählen. Der automatische Sync und „Jetzt synchronisieren" senden nur den heutigen Tag
 (der automatische zusätzlich verpasste Vortage, höchstens 7 Tage zurück).
 :::

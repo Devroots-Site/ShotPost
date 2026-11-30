@@ -48,11 +48,14 @@ Datei.
 | `Apply(AppSettings)` | Werte aus der Datei in die Oberfläche übernehmen |
 | `ToSettings()` | aktuellen Stand der Eingaben als `AppSettings` (für Speichern und Payload-Vorschau) |
 | `Save` | prüfen (URL-Schema, Port 1–65535, Header) und speichern |
-| `Reset` | ungespeicherte Änderungen verwerfen |
-| `DiscardUnsaved()` | wie `Reset`, ohne Meldung; ruft `MainViewModel` beim Verlassen der Seite auf |
+| `Reset` | Button „Änderungen verwerfen“: zurück zum gespeicherten Stand |
+| `Leave()` / `Enter()` | beim Verlassen/Öffnen der Seite (`MainViewModel`): Farbvorschau zurücksetzen bzw. wieder anwenden; Eingaben bleiben erhalten |
 | `TestDatabaseAsync` | Verbindung mit den **eingegebenen** Werten testen (10 s Zeitlimit) |
 
-Die Reiter der Seite: Server · Daten · Darstellung · Synchronisation · Datenbank.
+Die Reiter der Seite in Einrichtungsreihenfolge: Datenbank · Server · Synchronisation · Daten · Darstellung.
+In der Oberfläche heißt der Header „Zugangsschlüssel (optional)“ mit den Feldern „Feldname“ und „Schlüssel“.
+
+Ein erfolgreicher Verbindungstest erinnert daran, dass erst „Speichern“ die Zugangsdaten übernimmt.
 
 Prüfungen beim Speichern des Server-Headers:
 
@@ -84,7 +87,7 @@ Alte `settings.json`-Dateien bleiben lesbar: fehlende Werte erhalten den Standar
 - Beim Start wendet `App` die gespeicherte Farbe an.
 - In den Einstellungen wirkt eine Farbänderung **sofort als Vorschau**; dauerhaft wird sie erst
   mit „Speichern". Wer die Seite ohne Speichern verlässt, bekommt wieder die gespeicherte Farbe
-  (`DiscardUnsaved`).
+  (`Leave`); beim Zurückkehren gilt die Vorschau wieder (`Enter`). Ungespeicherte Eingaben bleiben stehen.
 - Die Standardwerte der Ressourcen stehen in `App.axaml`.
 
 Neue Ressourcen, die der Hauptfarbe folgen sollen, müssen an beiden Stellen ergänzt werden:

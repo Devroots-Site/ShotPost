@@ -17,7 +17,7 @@
 
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
     <Panel Classes="pageHeader">
-      <TextBlock Classes="pageTitle" Text="Sync manuell triggern" TextWrapping="Wrap" />
+      <TextBlock Classes="pageTitle" Text="Tag nachsenden" TextWrapping="Wrap" />
     </Panel>
 
     <!-- Tag waehlen und senden -->
@@ -25,7 +25,11 @@
       <StackPanel Spacing="10">
         <TextBlock
           Classes="hint"
-          Text="Wähle einen Tag. Gesendet werden neue und geänderte Scheiben dieses Tages (nach Zeitstempel). Bereits gesendete, unveränderte Scheiben werden übersprungen – außer „Alles neu senden“ ist an."
+          Text="Wähle einen Tag. Gesendet werden neue und geänderte Scheiben dieses Tages. Bereits gesendete, unveränderte Scheiben werden übersprungen – außer „Alles neu senden“ ist an."
+        />
+        <TextBlock
+          Classes="hint"
+          Text="„Zurückgestellt“ heißt: Auf der Scheibe wurde vor weniger als einer Minute noch geschossen. Sie wird beim nächsten Sync gesendet."
         />
         <WrapPanel>
           <CalendarDatePicker
@@ -57,6 +61,11 @@
             Margin="0,0,0,8"
           />
         </WrapPanel>
+        <TextBlock
+          Classes="hint"
+          Text="Gerade läuft ein Sync – bitte kurz warten."
+          IsVisible="{Binding IsRunning}"
+        />
         <TextBlock
           Text="{Binding Message}"
           IsVisible="{Binding HasMessage}"
