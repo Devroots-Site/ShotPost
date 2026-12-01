@@ -1,15 +1,24 @@
 name: Release
 
-# Builds the installers for Windows (.exe), Linux (.deb, .rpm) and macOS (.pkg).
+# Builds the installers for Windows (.exe), Linux (.deb, .rpm for Debian/Ubuntu and openSUSE/Fedora)
+# and macOS (.pkg).
+#  - push/merge to main: version <csproj version>-main.<run number>, published as the pre-release
+#    "main-latest" (replaced on every build, fixed link to share with testers)
 #  - push tag v1.2.3: build installers and publish them as a GitHub release
 #  - start manually: installers only as artifacts of the run (version from ShotPost.Desktop.csproj)
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Builds of main replace the same pre-release: run one after the other, newest wins.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 
 env:
   DOTNET_NOLOGO: true
@@ -45,10 +54,15 @@ jobs:
         id: version
         shell: bash
         run: |
+          base="$(dotnet msbuild src/ShotPost/ShotPost.Desktop/ShotPost.Desktop.csproj -getProperty:Version | tr -d '[:space:]')"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            # Pre-release suffix: sorts before the final version, increases with every build,
+            # so installing a newer main build counts as an update.
+            echo "value=$base-main.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
           else
-            echo "value=$(dotnet msbuild src/ShotPost/ShotPost.Desktop/ShotPost.Desktop.csproj -getProperty:Version | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+            echo "value=$base" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Inno Setup installieren
@@ -107,3 +121,41 @@ jobs:
         run: >
           gh release create "$GITHUB_REF_NAME" installer/*
           --repo "$GITHUB_REPOSITORY" --title "ShotPost $GITHUB_REF_NAME" --generate-notes
+
+  main-latest:
+    name: Vorab-Version main-latest
+    needs: installer
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Installer herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          path: installer
+          merge-multiple: true
+
+      # Delete the old release including its tag and create it again on the current commit:
+      # the link .../releases/tag/main-latest stays the same, the files are always the newest.
+      - name: Vorab-Version ersetzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<EOF
+          Automatischer Build von \`main\` (Commit ${GITHUB_SHA::7}) – Testversion, nicht für den produktiven Einsatz.
+
+          | System | Datei | Installieren |
+          | --- | --- | --- |
+          | Windows | \`ShotPost-*-win-x64-setup.exe\` | Doppelklicken |
+          | Debian / Ubuntu | \`shotpost_*_amd64.deb\` | \`sudo apt install ./shotpost_*_amd64.deb\` |
+          | openSUSE | \`shotpost-*.x86_64.rpm\` | \`sudo zypper install --allow-unsigned-rpm ./shotpost-*.x86_64.rpm\` |
+          | Fedora | \`shotpost-*.x86_64.rpm\` | \`sudo dnf install ./shotpost-*.x86_64.rpm\` |
+          | macOS Apple Silicon / Intel | \`ShotPost-*-osx-arm64.pkg\` / \`-osx-x64.pkg\` | Doppelklicken (ggf. Rechtsklick → Öffnen) |
+
+          Ein Update installiert man genauso, nur mit der neueren Datei.
+          EOF
+          gh release delete main-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create main-latest installer/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "ShotPost main (Build $GITHUB_RUN_NUMBER)" --notes-file notes.md

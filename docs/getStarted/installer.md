@@ -97,6 +97,13 @@ Debian 12, openSUSE Leap 15.6, openSUSE Tumbleweed und Fedora 41.
 `.github/workflows/release.yml` baut alle Installer parallel (Windows, Linux `.deb` + `.rpm`,
 macOS ARM64 + Intel):
 
+- **Merge/Push nach `main`**: Version = `<Version aus csproj>-main.<Laufnummer>` (z.B.
+  `0.1.0-main.42`). Die Installer ersetzen die Vorab-Version **`main-latest`** – der Link
+  `https://github.com/Devroots-Site/ShotPost/releases/tag/main-latest` bleibt gleich und zeigt
+  immer auf den neuesten Stand von `main`. Zum Testen einfach diesen Link (oder eine einzelne
+  Datei daraus) verschicken; die Seite enthält auch die Installationsbefehle. Weil die Laufnummer
+  steigt, gilt ein neuerer Build als Update (Einstellungen bleiben erhalten), und die spätere
+  Version `0.1.0` ist neuer als alle `0.1.0-main.*`.
 - **Tag pushen** (`git tag v1.2.0 && git push origin v1.2.0`): Version = Tag ohne `v`, die
   Installer werden als [GitHub-Release](https://docs.github.com/repositories/releasing-projects-on-github)
   veröffentlicht.

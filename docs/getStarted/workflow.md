@@ -18,7 +18,7 @@ Die CI führt dieselben Prüfungen aus – wer sie lokal laufen lässt, erlebt k
 3. `dotnet build ShotPost.slnx --configuration Release` – baut alle Projekte: App
    (`ShotPost.Core`, `ShotPost.Desktop`), [Test-Server](./testserver) und [TestKit](./testkit)
 
-::: warning Warnungen brechen den Build in der CI
+::: warning Warnungen brechen den Build in der CIim anschlus
 Auf GitHub ist `CI=true` gesetzt. Dadurch gilt `TreatWarningsAsErrors` (siehe `Directory.Build.props`):
 Compiler-, Nullable-, Analyzer- und `.editorconfig`-Warnungen sind dort Fehler.
 Lokal nachstellen: `CI=true dotnet build` (PowerShell: `$env:CI = 'true'; dotnet build`).
@@ -26,8 +26,9 @@ Lokal nachstellen: `CI=true dotnet build` (PowerShell: `$env:CI = 'true'; dotnet
 
 ## Installer bauen
 
-`.github/workflows/release.yml` baut bei einem Tag `v*` (oder manuell) die Installer für Windows,
-Linux (`.deb`, `.rpm`) und macOS und veröffentlicht sie als GitHub-Release – siehe [Installer & Release](./installer).
+`.github/workflows/release.yml` baut bei jedem Merge nach `main`, bei einem Tag `v*` (oder manuell)
+die Installer für Windows, Linux (`.deb`, `.rpm` für openSUSE/Fedora) und macOS. Builds von `main`
+landen in der Vorab-Version `main-latest`, Tags als richtiges GitHub-Release – siehe [Installer & Release](./installer).
 
 ## Code-Stil in Kürze
 
