@@ -3,6 +3,11 @@
 ShotPost ist eine Desktop-App, die Schießergebnisse aus einer **Meyton-Datenbank (SSMDB2)** liest
 und das Mangement erleichtert.
 
+::: tip Handbuch für Nutzer
+Bedienung, Einrichtung und Fehlersuche aus Sicht der Nutzer stehen im separaten
+[Benutzerhandbuch](./user-docs) (`user-docs/`).
+:::
+
 ## Der überblick
 ### Ergebnisse Syncen
 

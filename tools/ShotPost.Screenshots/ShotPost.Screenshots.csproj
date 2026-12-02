@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Screenshots for the user manual (user-docs/): renders the real app pages headless with
+       test data from the Docker test databases. Usage: see docs/getStarted/screenshots.md -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>ShotPost.Screenshots</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ShotPost\ShotPost.Desktop\ShotPost.Desktop.csproj" />
+    <ProjectReference Include="..\ShotPost.TestKit\ShotPost.TestKit.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.6" />
+  </ItemGroup>
+</Project>

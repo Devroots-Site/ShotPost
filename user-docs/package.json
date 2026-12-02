@@ -1,0 +1,14 @@
+{
+  "name": "shotpost-user-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "check": "node scripts/check-ui.mjs",
+    "build": "node scripts/check-ui.mjs && vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

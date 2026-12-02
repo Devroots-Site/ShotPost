@@ -16,9 +16,15 @@ Die CI führt dieselben Prüfungen aus – wer sie lokal laufen lässt, erlebt k
 1. `dotnet tool restore`
 2. `dotnet csharpier check .` – schlägt fehl, wenn etwas nicht formatiert ist
 3. `dotnet build ShotPost.slnx --configuration Release` – baut alle Projekte: App
-   (`ShotPost.Core`, `ShotPost.Desktop`), [Test-Server](./testserver) und [TestKit](./testkit)
+   (`ShotPost.Core`, `ShotPost.Desktop`), [Test-Server](./testserver), [TestKit](./testkit) und
+   das [Screenshot-Tool](./user-docs#screenshots)
+4. Job `user-docs`: `npm run build` im Benutzerhandbuch – gleicht das Handbuch mit der App ab und
+   findet tote Links (siehe [Benutzerhandbuch](./user-docs#prufung))
 
-::: warning Warnungen brechen den Build in der CIim anschlus
+`.github/workflows/user-docs-screenshots.yml` erzeugt nach Änderungen an der Oberfläche auf
+`main` die Handbuch-Screenshots neu und öffnet dafür einen Pull Request.
+
+::: warning Warnungen brechen den Build in der CI
 Auf GitHub ist `CI=true` gesetzt. Dadurch gilt `TreatWarningsAsErrors` (siehe `Directory.Build.props`):
 Compiler-, Nullable-, Analyzer- und `.editorconfig`-Warnungen sind dort Fehler.
 Lokal nachstellen: `CI=true dotnet build` (PowerShell: `$env:CI = 'true'; dotnet build`).

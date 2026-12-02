@@ -1,0 +1,68 @@
+name: Handbuch-Screenshots
+
+# Regenerates the screenshots of the user manual (user-docs/public/screenshots) whenever the look
+# or the controls of the app change on main, and opens a pull request with the new pictures.
+# Rendering: tools/ShotPost.Screenshots (headless Avalonia) against the Docker test database.
+# Details: docs/getStarted/user-docs.md
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/ShotPost/ShotPost.Desktop/Views/**"
+      - "src/ShotPost/ShotPost.Desktop/ViewModels/**"
+      - "src/ShotPost/ShotPost.Desktop/App.axaml"
+      - "src/ShotPost/ShotPost.Desktop/Services/ThemeService.cs"
+      - "tools/ShotPost.Screenshots/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: user-docs-screenshots
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  screenshots:
+    name: Screenshots erzeugen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: .NET SDK einrichten
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Only the V9 test database is needed (port 3309, see docker-compose.yml).
+      - name: Testdatenbank starten
+        run: docker compose up -d --wait ssmdb-v9
+
+      - name: Screenshots rendern
+        run: dotnet run --project tools/ShotPost.Screenshots --configuration Release
+
+      # Fails if a new screenshot is not used on any page yet; the PR then shows what is missing.
+      - name: Handbuch pruefen
+        continue-on-error: true
+        run: node user-docs/scripts/check-ui.mjs
+
+      - name: Pull Request mit neuen Screenshots
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto/user-docs-screenshots
+          add-paths: user-docs/public/screenshots/*.png
+          commit-message: "docs(user-docs): Screenshots aktualisieren"
+          title: "Handbuch: Screenshots aktualisieren"
+          body: |
+            Die Oberfläche hat sich geändert (${{ github.sha }}). Dieser PR enthält die neu
+            erzeugten Screenshots für das Benutzerhandbuch unter `user-docs/`.
+
+            Bitte prüfen, ob die Texte auf den betroffenen Seiten noch zu den Bildern passen.
+          delete-branch: true

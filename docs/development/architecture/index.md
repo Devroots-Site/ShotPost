@@ -13,6 +13,7 @@ Alle Projekte stehen in `ShotPost.slnx`:
 | `src/ShotPost/ShotPost.Desktop` | Avalonia-App: Views, ViewModels, `ThemeService` | Core | [ShotPost.Desktop](./desktop/) |
 | `tools/ShotPost.TestKit` | Testdaten + Sync ohne Oberfläche | Core | [TestKit](/getStarted/testkit) |
 | `tools/ShotPost.MockServer` | lokaler Server zum Ausprobieren des Syncs | – | [Test-Server](/getStarted/testserver) |
+| `tools/ShotPost.Screenshots` | rendert die App headless für die Bilder im Benutzerhandbuch | Desktop, TestKit | [Benutzerhandbuch](/getStarted/user-docs#screenshots) |
 
 ::: tip Abhängigkeitsregel
 Desktop und Tools hängen von Core ab, nie umgekehrt. Core darf kein Avalonia referenzieren –
