@@ -32,6 +32,11 @@ Prüfungen beim Speichern des Server-Headers:
 - Geht ein Header über `http://` an einen anderen Rechner, wird trotzdem gespeichert, aber mit
   dem Hinweis, dass er unverschlüsselt übertragen wird.
 
+Der Reiter Synchronisation enthält zusätzlich die Karte „Protokoll“: Pfad der
+[Logdatei](../core/#logdatei-applog) (`x:Static s:AppLog.Directory`) und „Log-Ordner öffnen“
+(`OpenLogFolderCommand`, `Process.Start` mit `UseShellExecute`; öffnet Explorer, Finder bzw.
+`xdg-open`). Schlägt das fehl, steht der Grund in `LogFolderError`.
+
 Sind Scheiben, Serien und Treffer alle ausgeschaltet, gilt der Sync als nicht eingerichtet (siehe
 [Synchronisation](../sync/#ablauf-eines-laufs)).
 

@@ -38,6 +38,9 @@ RunAsync(days, trigger, resendAll)
 - `RunAsync` wirft nicht: Fehler (DB, HTTP, Zeitüberschreitung, auch unerwartete wie ein
   Mapping-Fehler) stehen im zurückgegebenen `SyncRun`. Der Lock wird auch dann freigegeben, wenn
   das Protokollieren des Laufs scheitert.
+- **Logdatei:** Nach jedem Lauf schreibt `LogRun` eine Zeile (Auslöser, Tage, Status, Ergebnis,
+  Dauer, Fehlertext) in die [Logdatei](../core/#logdatei-applog); bei „Unerwarteter Fehler“ mit
+  Stacktrace. Scheitert das Speichern in `sync.db`, steht auch das dort.
 - **Ohne Einrichtung kein Lauf:** `CheckConfiguration` verlangt Datenbank, eine gültige
   Server-Adresse und mindestens eine eingeschaltete Tabelle (sonst gingen nur leere `{}` raus).
 - Lesen, Hashen und Abgleichen (`PlanAsync`) laufen per `Task.Run` abseits des UI-Threads.

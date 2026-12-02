@@ -2,6 +2,7 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:ShotPost.ViewModels"
+  xmlns:s="using:ShotPost.Services"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   mc:Ignorable="d"
@@ -191,7 +192,7 @@
       <!-- Tab: Synchronisation -->
       <TabItem Header="Synchronisation">
         <ScrollViewer>
-          <Grid Classes="tabPage">
+          <Grid Classes="tabPage" RowDefinitions="Auto,Auto">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" MaxWidth="760" />
               <ColumnDefinition Width="0.001*" />
@@ -215,6 +216,25 @@
                 <TextBlock
                   Classes="hint"
                   Text="Gesendet werden neue und geänderte Scheiben des heutigen Tages – solange ShotPost geöffnet ist. Andere Tage lassen sich unter „Tag nachsenden“ senden."
+                />
+              </StackPanel>
+            </Border>
+
+            <!-- Log files (AppLog) -->
+            <Border Grid.Row="1" Classes="card" Margin="0,16,0,0">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="cardTitle" Text="Protokoll" />
+                <TextBlock
+                  Classes="hint"
+                  Text="ShotPost schreibt jeden Sync, Verbindungsfehler und unerwartete Fehler in eine Logdatei pro Tag. Die Dateien werden 14 Tage aufbewahrt."
+                />
+                <SelectableTextBlock Text="{x:Static s:AppLog.Directory}" TextWrapping="Wrap" />
+                <Button Content="Log-Ordner öffnen" Command="{Binding OpenLogFolderCommand}" />
+                <TextBlock
+                  Classes="error"
+                  Text="{Binding LogFolderError}"
+                  IsVisible="{Binding LogFolderError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                  TextWrapping="Wrap"
                 />
               </StackPanel>
             </Border>

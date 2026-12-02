@@ -51,7 +51,7 @@ dotnet run --project tools/ShotPost.TestKit -- clear                 # TestKit-S
   (`StandNrText`, `Treffer.Serie`, `BesterTeiler001`), werden per Schema-Erkennung befüllt.
 - **Einstellungen**: Feldauswahl, Tabellen und Header kommen aus der App-`settings.json`;
   DB-Zugang und Server-Adresse setzt das TestKit.
-- **Sync-Store**: eigener unter `%AppData%\ShotPost\testkit\` (`settings.json`, `sync.db`) – der
+- **Sync-Store**: eigener unter `%AppData%\ShotPost\testkit\` (`settings.json`, `sync.db`, `logs/`) – der
   Stand der App bleibt unberührt. Die Quelle enthält Port und DB-Name, die Versionen kommen sich
   also nicht in die Quere.
 - Die Werte sind zufällig, aber stimmig: Serien- und Gesamtringe passen zu den Treffern, der

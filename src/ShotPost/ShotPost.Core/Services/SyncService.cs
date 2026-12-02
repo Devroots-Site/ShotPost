@@ -142,6 +142,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
             Days = days,
             ResendAll = resendAll,
         };
+        Exception? unexpected = null;
         try
         {
             IsRunning = true;
@@ -180,6 +181,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         {
             // E.g. mapping errors from Dapper or a corrupt row in the SyncStore.
             Fail(run, $"Unerwarteter Fehler: {ex.Message}");
+            unexpected = ex;
         }
         finally
         {
@@ -188,6 +190,7 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
                 run.FinishedAt = DateTime.Now;
                 await SaveRunAsync(run);
                 LastRun = run;
+                LogRun(run, unexpected);
             }
             finally
             {
@@ -341,9 +344,25 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         {
             run.Id = await store.AddRunAsync(run);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // The log is display only; an error here must not fail the sync.
+            // The history is display only; an error here must not fail the sync.
+            AppLog.Error(
+                $"Sync-Lauf konnte nicht im Verlauf ({store.FilePath}) gespeichert werden.",
+                ex
+            );
         }
+    }
+
+    /// <summary>One line per run in the log file (see <see cref="AppLog"/>).</summary>
+    private static void LogRun(SyncRun run, Exception? unexpected)
+    {
+        var text =
+            $"Sync {run.TriggerText} · Tag {run.DaysText} · {run.StatusText} · {run.ResultText}"
+            + $" · {run.Duration.TotalSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} s";
+        if (run.Status == SyncRunStatus.Succeeded)
+            AppLog.Info(text);
+        else
+            AppLog.Error($"{text} · {run.Error}", unexpected);
     }
 }

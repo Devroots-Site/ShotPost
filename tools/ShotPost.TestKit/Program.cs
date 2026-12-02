@@ -6,8 +6,13 @@
 // Commands and options: see TestKitOptions.Usage or docs/getStarted/testkit.md
 
 using System;
+using System.IO;
 using MySqlConnector;
+using ShotPost.Services;
 using ShotPost.TestKit;
+
+// Test syncs log next to the test store, not into the app's log folder.
+AppLog.Directory = Path.Combine(TestDb.Folder, "logs");
 
 var options = TestKitOptions.Parse(args);
 if (options is null)

@@ -19,8 +19,16 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            AppLog.DeleteOldFiles();
+            AppLog.Info(
+                $"ShotPost {typeof(App).Assembly.GetName().Version} gestartet · {System.Runtime.InteropServices.RuntimeInformation.OSDescription} · Datenordner {InstallationService.DefaultDataDirectory}"
+            );
+
             // Fresh install: discard old settings and sync history (update: keep them).
-            InstallationService.ResetIfFreshInstall();
+            if (InstallationService.ResetIfFreshInstall())
+                AppLog.Info(
+                    "Neuinstallation erkannt: Einstellungen und Sync-Verlauf wurden zurückgesetzt."
+                );
 
             var settingsService = new SettingsService();
             ThemeService.ApplyPrimaryColor(
@@ -29,7 +37,11 @@ public partial class App : Application
 
             var syncService = new SyncService(settingsService, new SyncStore());
             var scheduler = new SyncScheduler(settingsService, syncService);
-            desktop.ShutdownRequested += (_, _) => scheduler.Dispose();
+            desktop.ShutdownRequested += (_, _) =>
+            {
+                scheduler.Dispose();
+                AppLog.Info("ShotPost beendet.");
+            };
 
             var mainViewModel = new MainViewModel(settingsService, syncService, scheduler);
             desktop.MainWindow = new MainWindow { DataContext = mainViewModel };

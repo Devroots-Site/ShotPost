@@ -191,7 +191,36 @@ public partial class SettingsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
+            AppLog.Error("Einstellungen konnten nicht gespeichert werden.", ex);
             SetStatus($"Speichern fehlgeschlagen: {ex.Message}", isError: true);
+        }
+    }
+
+    [ObservableProperty]
+    public partial string LogFolderError { get; set; } = "";
+
+    /// <summary>Opens the log folder in the file manager (Explorer, Finder, xdg-open).</summary>
+    [RelayCommand]
+    private void OpenLogFolder()
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(AppLog.Directory);
+            System.Diagnostics.Process.Start(
+                new System.Diagnostics.ProcessStartInfo(AppLog.Directory) { UseShellExecute = true }
+            );
+            LogFolderError = "";
+        }
+        catch (Exception ex)
+            when (ex
+                    is System.ComponentModel.Win32Exception
+                        or System.IO.IOException
+                        or UnauthorizedAccessException
+                        or InvalidOperationException
+            )
+        {
+            LogFolderError =
+                $"Der Ordner ließ sich nicht öffnen ({ex.Message}). Pfad bitte von Hand im Dateimanager öffnen.";
         }
     }
 
@@ -270,6 +299,9 @@ public partial class SettingsViewModel : ViewModelBase
             await using var connection = new MySqlConnection(builder.ConnectionString);
             await connection.OpenAsync(cts.Token);
             var schema = await SsmdbSchemaDetector.DetectAsync(connection, dbName, cts.Token);
+            AppLog.Info(
+                $"Verbindungstest {DbHost.Trim()}:{DbPort}/{dbName} erfolgreich, SSMDB2 {schema.VersionLabel}."
+            );
             SetDbTest(
                 $"Verbindung erfolgreich. Erkannte SSMDB2-Version: {schema.VersionLabel}. "
                     + "Klicke auf „Speichern“, um die Zugangsdaten zu übernehmen.",
@@ -278,11 +310,13 @@ public partial class SettingsViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
+            AppLog.Warn($"Verbindungstest {DbHost.Trim()}:{DbPort}/{dbName}: Zeitüberschreitung.");
             SetDbTest("Zeitüberschreitung beim Verbinden.", isError: true);
         }
         catch (Exception ex)
             when (ex is MySqlException or SsmdbSchemaException or InvalidOperationException)
         {
+            AppLog.Error($"Verbindungstest {DbHost.Trim()}:{DbPort}/{dbName} fehlgeschlagen.", ex);
             SetDbTest($"Verbindung fehlgeschlagen. {ErrorText.Describe(ex)}", isError: true);
         }
     }
