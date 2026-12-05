@@ -32,6 +32,8 @@ Requires:       libfontconfig.so.1()(64bit)
 Requires:       libX11.so.6()(64bit)
 Requires:       libICE.so.6()(64bit)
 Requires:       libSM.so.6()(64bit)
+# Fallback for libe_sqlite3.so on systems with glibc < 2.34 (e.g. openSUSE Leap 15.5).
+Requires:       libsqlite3.so.0()(64bit)
 Requires:       (libssl.so.3()(64bit) or libssl.so.1.1()(64bit))
 Requires:       (libicuuc.so.78()(64bit) or libicuuc.so.77()(64bit) or libicuuc.so.76()(64bit) or libicuuc.so.75()(64bit) or libicuuc.so.74()(64bit) or libicuuc.so.73()(64bit) or libicuuc.so.72()(64bit) or libicuuc.so.71()(64bit) or libicuuc.so.70()(64bit) or libicuuc.so.69()(64bit) or libicuuc.so.68()(64bit) or libicuuc.so.67()(64bit) or libicuuc.so.66()(64bit) or libicuuc.so.65()(64bit))
 

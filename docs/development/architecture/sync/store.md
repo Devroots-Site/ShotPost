@@ -28,3 +28,13 @@ native SQLite-Bibliothek für Windows, Linux und macOS mit und wird mit dem vorh
 abgefragt. Eine JSON-Datei wäre bei vielen Scheiben langsam und bei einem Absturz während des
 Schreibens kaputt; SQLite schreibt transaktional.
 :::
+
+::: warning Linux mit altem glibc
+Die mitgelieferte `libe_sqlite3.so` (SQLitePCLRaw 3) braucht glibc 2.34. Auf älteren Systemen
+(z.B. openSUSE Leap 15.5 mit glibc 2.31) lässt sie sich nicht laden, und `SqliteConnection` wirft
+„The type initializer … threw an exception“. `Core/Data/SqliteNativeLibrary.cs` hängt sich deshalb
+unter Linux per [`NativeLibrary.SetDllImportResolver`](https://learn.microsoft.com/dotnet/api/system.runtime.interopservices.nativelibrary.setdllimportresolver)
+vor den SQLitePCLRaw-Provider: zuerst die mitgelieferte Bibliothek, sonst `libsqlite3.so.0` des
+Systems (ein Eintrag im Log). `SyncStore` registriert das im statischen Konstruktor, also vor der
+ersten Verbindung. Die Linux-Pakete hängen deshalb von `libsqlite3` ab.
+:::
