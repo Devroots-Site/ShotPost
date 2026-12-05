@@ -79,6 +79,7 @@ export default defineConfig({
                         { text: "Projektstruktur", link: "/project-structure" },
                         { text: "Test-Server", link: "/testserver" },
                         { text: "TestKit", link: "/testkit" },
+                        { text: "Benutzerhandbuch & Screenshots", link: "/user-docs" },
                         { text: "Entwicklungs-Workflow", link: "/workflow" },
                         { text: "Installer & Release", link: "/installer" },
                     ],

@@ -12,6 +12,9 @@ obj/
 docs/node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+user-docs/node_modules/
+user-docs/.vitepress/dist/
+user-docs/.vitepress/cache/
 
 # Claude Code: personal settings
 .claude/settings.local.json

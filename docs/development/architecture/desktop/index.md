@@ -28,8 +28,10 @@ Wie eine neue Seite dazukommt, steht im [Rezept: neue Seite](/framework/new-page
 
 ## Programmstart
 
-1. `Program.Main` konfiguriert Avalonia und startet die Desktop-Lebensdauer.
+1. `Program.Main` hängt unbehandelte Ausnahmen (`AppDomain`, `TaskScheduler`) an die
+   [Logdatei](../core/#logdatei-applog), konfiguriert Avalonia und startet die Desktop-Lebensdauer.
 2. `App.OnFrameworkInitializationCompleted`:
+   - räumt alte Logdateien auf und loggt Version, Betriebssystem und Datenordner,
    - ruft `InstallationService.ResetIfFreshInstall()` auf: nach einer frischen Installation
      werden alte Einstellungen und Sync-Verlauf verworfen (siehe [Installer](/getStarted/installer#einstellungen-bei-neuinstallation-und-update)),
    - erstellt den `SettingsService` und wendet die gespeicherte Hauptfarbe an,

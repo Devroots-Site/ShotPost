@@ -182,16 +182,19 @@ public partial class SyncViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
+            AppLog.Warn("Tag nachsenden: Zeitüberschreitung beim Laden der Vorschau.");
             ShowPreviewError("Zeitüberschreitung beim Laden der Daten.");
         }
         catch (Exception ex) when (ex is MySqlException or SsmdbSchemaException)
         {
             // Usually wrong DB credentials: the settings help.
+            AppLog.Error("Tag nachsenden: Vorschau konnte nicht geladen werden.", ex);
             ShowPreviewError($"Laden fehlgeschlagen. {ErrorText.Describe(ex)}", settingsHint: true);
         }
         catch (Exception ex)
             when (ex is InvalidOperationException or SqliteException or IOException)
         {
+            AppLog.Error("Tag nachsenden: Vorschau konnte nicht geladen werden.", ex);
             ShowPreviewError($"Laden fehlgeschlagen: {ex.Message}");
         }
         finally

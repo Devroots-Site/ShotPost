@@ -6,6 +6,7 @@
     </Folder>
     <Folder Name="/tools/">
         <Project Path="tools/ShotPost.MockServer/ShotPost.MockServer.csproj" />
+        <Project Path="tools/ShotPost.Screenshots/ShotPost.Screenshots.csproj" />
         <Project Path="tools/ShotPost.TestKit/ShotPost.TestKit.csproj" />
     </Folder>
     <Folder Name="/Solution Items/">

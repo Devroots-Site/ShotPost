@@ -13,7 +13,7 @@ ShotPost/
 │     ├─ ShotPost.Core/        Bibliothek ohne Oberfläche
 │     │  ├─ Data/              Lesender Zugriff auf die SSMDB2, lokaler Sync-Store (SQLite)
 │     │  ├─ Models/            Scheibe, Serie, Treffer, AppSettings, SyncRun, SyncItem
-│     │  └─ Services/          Einstellungen, Payload, Sync, Scheduler, Server-Client, Installations-Erkennung
+│     │  └─ Services/          Einstellungen, Payload, Sync, Scheduler, Server-Client, Logdatei, Installations-Erkennung
 │     ├─ ShotPost.Desktop/     Avalonia-App (Programm heißt weiter ShotPost)
 │     │  ├─ Program.cs         Einstiegspunkt, konfiguriert Avalonia
 │     │  ├─ App.axaml(.cs)     Globale Ressourcen/Styles, baut MainWindow + MainViewModel
@@ -25,15 +25,18 @@ ShotPost/
 │     └─ installer/            Installer-Skripte je Plattform (windows/, linux/, macos/), Ausgabe in out/
 ├─ tools/
 │  ├─ ShotPost.MockServer/     Test-Server, der Sync-POSTs annimmt
-│  └─ ShotPost.TestKit/        Konsolen-Tool: Testdaten anlegen und ohne GUI syncen (nutzt ShotPost.Core)
+│  ├─ ShotPost.TestKit/        Konsolen-Tool: Testdaten anlegen und ohne GUI syncen (nutzt ShotPost.Core)
+│  └─ ShotPost.Screenshots/    Rendert die App headless und speichert die Bilder fürs Handbuch
 ├─ database/                   SQL-Dumps der Testdatenbanken (V5, V7, V8, V9) und Testdaten
 ├─ docker-compose.yml          Testdatenbanken
 ├─ docs/                       Diese Dokumentation (VitePress)
+├─ user-docs/                  Benutzerhandbuch (eigenes VitePress-Projekt, siehe [Benutzerhandbuch](./user-docs))
 └─ .github/workflows/          CI- und Release-Pipeline
 ```
 
 Abhängigkeiten: `ShotPost.Desktop` → `ShotPost.Core` ← `ShotPost.TestKit`. Core kennt kein
 Avalonia, deshalb kann das TestKit den echten Sync-Code ohne Oberfläche nutzen.
+`ShotPost.Screenshots` referenziert Desktop und TestKit.
 
 ## Konfigurationsdateien
 

@@ -52,3 +52,32 @@ jobs:
       # style warnings therefore break the build (see Directory.Build.props).
       - name: Build und Typpruefung
         run: dotnet build ShotPost.slnx --configuration Release --no-restore
+
+  user-docs:
+    name: Benutzerhandbuch (Abgleich mit der App, Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: user-docs
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+        with:
+          # Full history: VitePress reads "Zuletzt aktualisiert" from Git.
+          fetch-depth: 0
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: user-docs/package-lock.json
+
+      - name: Abhaengigkeiten installieren
+        run: npm ci
+
+      # scripts/check-ui.mjs: code links, documented views, control labels, screenshots;
+      # afterwards the VitePress build finds dead links.
+      - name: Handbuch pruefen und bauen
+        run: npm run build

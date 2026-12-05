@@ -67,10 +67,12 @@ public sealed class SettingsService
                 {
                     LoadError = "Die Einstellungsdatei war defekt, es gelten die Standardwerte.";
                 }
+                AppLog.Warn($"{LoadError} ({FilePath})");
                 return new AppSettings();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                AppLog.Error($"Einstellungen konnten nicht gelesen werden ({FilePath}).", ex);
                 return new AppSettings();
             }
         }
@@ -104,6 +106,7 @@ public sealed class SettingsService
             File.Move(tmp, FilePath, overwrite: true);
             LoadError = null;
         }
+        AppLog.Info($"Einstellungen gespeichert ({FilePath}).");
         Saved?.Invoke();
     }
 }
