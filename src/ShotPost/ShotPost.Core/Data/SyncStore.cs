@@ -62,6 +62,9 @@ public sealed class SyncStore
     private readonly SemaphoreSlim _initLock = new(1, 1);
     private bool _initialized;
 
+    // Before the first SqliteConnection: on old Linux systems fall back to the system SQLite.
+    static SyncStore() => SqliteNativeLibrary.Register();
+
     public SyncStore()
         : this(
             Path.Combine(

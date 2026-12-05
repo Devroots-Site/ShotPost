@@ -23,7 +23,7 @@ Priority: optional
 Architecture: $DEB_ARCH
 Maintainer: Devroots <noreply@github.com>
 Homepage: https://github.com/Devroots-Site/ShotPost
-Depends: libc6, libgcc-s1, libstdc++6, libfontconfig1, libx11-6, libice6, libsm6, libssl3t64 | libssl3 | libssl1.1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu71 | libicu70 | libicu67
+Depends: libc6, libgcc-s1, libstdc++6, libfontconfig1, libx11-6, libice6, libsm6, libsqlite3-0, libssl3t64 | libssl3 | libssl1.1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu71 | libicu70 | libicu67
 Description: Meyton-Ergebnisse an einen Server senden
  Liest Ergebnisse aus der Meyton-Datenbank (SSMDB2) und sendet sie an einen Server.
 EOF

@@ -4,6 +4,8 @@ code:
     path: src/ShotPost/installer/windows/ShotPost.iss
   - text: Erkennung einer Neuinstallation
     path: src/ShotPost/ShotPost.Core/Services/InstallationService.cs
+  - text: SQLite auf älteren Linux-Systemen
+    path: src/ShotPost/ShotPost.Core/Data/SqliteNativeLibrary.cs
 ---
 
 # Installieren & aktualisieren
@@ -38,6 +40,9 @@ Die Vorab-Version mit dem neuesten Entwicklungsstand heißt
 
 Gestartet wird ShotPost über das Startmenü bzw. den Programme-Ordner, unter Linux auch mit
 `shotpost` im Terminal.
+
+Auf älteren Linux-Systemen (z.B. openSUSE Leap 15.5) verwendet ShotPost die SQLite-Bibliothek des
+Systems. Das geschieht automatisch und steht einmal als Hinweis in der Logdatei.
 
 ::: warning Hinweis beim ersten Start
 Die Installer sind nicht signiert. Windows SmartScreen zeigt deshalb eine Warnung

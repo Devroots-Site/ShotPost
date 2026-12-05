@@ -88,9 +88,10 @@ Ein Update installiert man genauso, nur mit der neueren Datei. Deinstallieren ge
 unter macOS, indem man `ShotPost.app` in den Papierkorb legt.
 
 Die Pakete hängen von Bibliotheken ab, die der Paketmanager automatisch nachinstalliert (ICU,
-OpenSSL, fontconfig, X11). Das `.rpm` nennt sie über Bibliotheksnamen (z.B. `libX11.so.6`) statt
+OpenSSL, fontconfig, X11, SQLite). Die System-SQLite wird nur genutzt, wenn die mitgelieferte
+`libe_sqlite3.so` wegen zu altem glibc (< 2.34) nicht lädt, siehe [Lokaler Store](../development/architecture/sync/store.md). Das `.rpm` nennt sie über Bibliotheksnamen (z.B. `libX11.so.6`) statt
 Paketnamen, weil diese bei openSUSE und Fedora unterschiedlich heißen. Getestet mit Ubuntu 24.04,
-Debian 12, openSUSE Leap 15.6, openSUSE Tumbleweed und Fedora 41.
+Debian 12, openSUSE Leap 15.5 und 15.6, openSUSE Tumbleweed und Fedora 41.
 
 ## Release über GitHub
 
