@@ -42,6 +42,9 @@ public static class SsmdbReader
             Password = password,
             Database = database.Trim(),
             ConnectionTimeout = 5,
+            // Meyton stores "0000-00-00 00:00:00" in some rows; without this, reading fails.
+            // The value arrives as DateTime.MinValue and becomes null (see ClearZeroDates).
+            ConvertZeroDateTime = true,
         };
 
     /// <param name="settings">Connection credentials.</param>
@@ -119,7 +122,9 @@ public static class SsmdbReader
         var end = start.AddDays(1);
         const string dayFilter =
             "(`Zeitstempel` >= @von AND `Zeitstempel` < @bis)"
-            + " OR (`Zeitstempel` IS NULL AND `Startzeit` >= @von AND `Startzeit` < @bis)";
+            // A zero date (0000-00-00) counts as empty, like NULL.
+            + " OR ((`Zeitstempel` IS NULL OR `Zeitstempel` < '1000-01-01')"
+            + " AND `Startzeit` >= @von AND `Startzeit` < @bis)";
 
         var scheiben = await QueryAsync<Scheibe>(
             connection,
@@ -165,5 +170,29 @@ public static class SsmdbReader
     private static async Task<List<T>> QueryAsync<T>(
         MySqlConnection connection,
         CommandDefinition query
-    ) => (await connection.QueryAsync<T>(query)).AsList();
+    )
+    {
+        var rows = (await connection.QueryAsync<T>(query)).AsList();
+        foreach (var row in rows)
+            ClearZeroDates(row);
+        return rows;
+    }
+
+    /// <summary>Zero dates (DateTime.MinValue via ConvertZeroDateTime) become null.</summary>
+    private static void ClearZeroDates(object? row)
+    {
+        switch (row)
+        {
+            case Scheibe s:
+                s.Startzeit = NullIfZero(s.Startzeit);
+                s.Zeitstempel = NullIfZero(s.Zeitstempel);
+                break;
+            case Treffer t:
+                t.Zeitstempel = NullIfZero(t.Zeitstempel);
+                break;
+        }
+    }
+
+    private static DateTime? NullIfZero(DateTime? value) =>
+        value == DateTime.MinValue ? null : value;
 }
