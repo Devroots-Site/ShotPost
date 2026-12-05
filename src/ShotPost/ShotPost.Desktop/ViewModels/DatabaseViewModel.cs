@@ -200,7 +200,12 @@ public partial class DatabaseViewModel : ViewModelBase
             ShowError("Zeitüberschreitung beim Laden der Daten.");
         }
         catch (Exception ex)
-            when (ex is MySqlException or SsmdbSchemaException or InvalidOperationException)
+            when (ex
+                    is MySqlException
+                        or SsmdbSchemaException
+                        or InvalidOperationException
+                        or System.Data.DataException
+            )
         {
             AppLog.Error("Meyton-Daten: Laden fehlgeschlagen.", ex);
             ShowError($"Verbindung fehlgeschlagen. {ErrorText.Describe(ex)}");

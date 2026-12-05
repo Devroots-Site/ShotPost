@@ -18,6 +18,14 @@ Für den Sync liest `SsmdbReader.ReadDayAsync(settings, tag)` alle Scheiben eine
 Treffer per `WHERE ScheibenID IN @ids` (Dapper expandiert die Liste; in Blöcken à 500 IDs).
 Ergebnis: `SsmdbDayData(Scheiben, Serien, Treffer, VersionLabel)`.
 
+::: warning Nulldaten (`0000-00-00 00:00:00`)
+Meyton schreibt in manche Zeilen ein Nulldatum (gesehen in `Scheiben.Startzeit`,
+`Scheiben.Zeitstempel` und `Treffer.Zeitstempel`). MySqlConnector bricht dabei standardmäßig ab.
+Deshalb setzt `BuildConnectionString` [`ConvertZeroDateTime=true`](https://mysqlconnector.net/connection-options/)
+(liefert `DateTime.MinValue`), und `SsmdbReader` macht daraus `null`. Im Tagesfilter zählt ein
+Nulldatum in `Zeitstempel` wie `NULL`, dann entscheidet `Startzeit`.
+:::
+
 ## Die Klassen
 
 | Klasse | Aufgabe |
