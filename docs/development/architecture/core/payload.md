@@ -14,6 +14,9 @@ die Vorschau in den Einstellungen und den Body beim [Sync](../sync/), beides sie
 | `BuildBatch(scheiben, serien, treffer, settings)` | `{ "Scheiben", "Serien", "Treffer" }`, nur eingeschaltete Tabellen |
 | `FilterTreffer(treffer, settings)` | lässt Probeschüsse weg, wenn `SendProbeschuesse` aus ist |
 
+Beim Senden ergänzt der Sync noch [`Quelle`](../sync/server-requests#quelle); das Feld ist nicht Teil
+von `BuildBatch` und fehlt deshalb in der Vorschau.
+
 Der Sync bildet außerdem je Scheibe einen SHA-256 über ihr `BuildBatch`-JSON. Ändert man die
 Feldauswahl, ändern sich deshalb alle Hashes und die Scheiben werden erneut gesendet.
 

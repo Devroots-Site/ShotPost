@@ -227,6 +227,13 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
         run.PendingCount = toSend.Count;
         var sent = 0;
         Progress?.Invoke(0, toSend.Count);
+        if (toSend.Count == 0)
+        {
+            run.Status = SyncRunStatus.Succeeded;
+            return;
+        }
+
+        var anchors = SourceAnchors.Sample(await SsmdbReader.ReadScheibenTimesAsync(settings, ct));
 
         foreach (var batch in toSend.Chunk(BatchSize))
         {
@@ -235,6 +242,11 @@ public sealed class SyncService(SettingsService settingsService, SyncStore store
                 batch.SelectMany(i => i.Serien),
                 batch.SelectMany(i => i.Treffer),
                 settings
+            );
+            // Not part of BuildBatch: the sample must not change the hash of a Scheibe.
+            payload["Quelle"] = SourceAnchors.Build(
+                anchors,
+                toSend.Take(sent).Select(i => i.Scheibe)
             );
             await ServerClient.PostAsync(settings, payload, ct);
 

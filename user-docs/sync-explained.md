@@ -21,6 +21,8 @@ nötig, hilft aber, Zahlen auf der Startseite und im Verlauf einzuordnen.
    gesendet würden. ShotPost vergleicht ihn mit dem Fingerabdruck, der zuletzt beim Server
    angekommen ist.
 3. **Senden:** Neue und geänderte Scheiben gehen in Paketen zu je 25 Scheiben an den Server.
+   Eine Stichprobe von Scheiben-Nummern mit Uhrzeit geht mit, damit der Server die
+   Meyton-Datenbank wiedererkennt.
 4. **Merken:** Nach jedem angekommenen Paket wird sofort festgehalten, welcher Stand beim Server
    ist. Bricht der Sync danach ab, wird dieses Paket nicht doppelt gesendet.
 
@@ -39,6 +41,18 @@ Jeder Lauf landet im Verlauf auf der [Startseite](./guide/home) und in der
 
 Die Wartezeit von 60 Sekunden verhindert, dass eine Scheibe nach jedem einzelnen Schuss gesendet
 wird, solange noch geschossen wird.
+
+## Wenn der Server die Datenbank nicht wiedererkennt
+
+Nach einem Zurücksetzen der Meyton-Datenbank können Nummern neu vergeben werden. Damit alte
+Ergebnisse nicht überschrieben werden, prüft der Server, ob er Scheiben aus der Datenbank schon
+kennt. Kennt er keine, speichert er nichts, und der Sync schlägt mit einer
+[Meldung](./help/messages#server) fehl. Ein Administrator entscheidet dann im Dashboard, ob es
+dieselbe oder eine neue Datenbank ist. Der nächste Sync sendet die Scheiben nach, der automatische
+höchstens 7 Tage zurück. Ältere Tage lassen sich über [Tag nachsenden](./guide/resend-day) senden.
+
+Eine Neuinstallation von ShotPost oder eine wiederhergestellte Sicherung der Meyton-Datenbank
+braucht normalerweise keine Bestätigung.
 
 ## Automatischer Sync
 

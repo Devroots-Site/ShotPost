@@ -166,6 +166,28 @@ public static class SsmdbReader
         return new SsmdbDayData(scheiben, serien, treffer, schema.VersionLabel);
     }
 
+    /// <summary>
+    /// Reads ScheibenID, Startzeit and Zeitstempel of all Scheiben (see SourceAnchors); the other
+    /// properties stay empty.
+    /// </summary>
+    public static async Task<List<Scheibe>> ReadScheibenTimesAsync(
+        AppSettings settings,
+        CancellationToken ct = default
+    )
+    {
+        await using var connection = new MySqlConnection(
+            BuildConnectionString(settings).ConnectionString
+        );
+        await connection.OpenAsync(ct);
+        return await QueryAsync<Scheibe>(
+            connection,
+            new CommandDefinition(
+                $"SELECT `ScheibenID`, `Startzeit`, `Zeitstempel` FROM `{SsmdbSchema.ScheibenTableName}`",
+                cancellationToken: ct
+            )
+        );
+    }
+
     // Dapper maps columns to properties by name (case-insensitive).
     private static async Task<List<T>> QueryAsync<T>(
         MySqlConnection connection,

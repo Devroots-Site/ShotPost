@@ -17,6 +17,9 @@ public static class ServerClient
 {
     public static readonly JsonSerializerOptions JsonOptions = new();
 
+    /// <summary>Error code of the server when it does not recognise the Meyton database.</summary>
+    private const string SourceNotConfirmedCode = "SOURCE_NOT_CONFIRMED";
+
     // No automatic redirects: .NET would turn the POST into a GET without a body, and a
     // 2xx response from the target page would look like a successful sync.
     private static readonly HttpClient Http = new(
@@ -61,8 +64,11 @@ public static class ServerClient
                     + "Bitte die Server-Adresse unter Einstellungen › Server anpassen."
             );
 
+        var body = await ReadShortBodyAsync(response.Content, ct);
         var hint = status switch
         {
+            409 when body.Contains(SourceNotConfirmedCode, StringComparison.Ordinal) =>
+                "Der Server erkennt diese Meyton-Datenbank nicht wieder und hat nichts gespeichert. Prüfe zuerst den Datenbanknamen unter Einstellungen › Datenbank. Stimmt er, muss ein Administrator die Datenbank im Dashboard unter „Schützen“ bestätigen.",
             401 or 403 =>
                 "Der Server hat den Zugang abgelehnt. Prüfe den Zugangsschlüssel unter Einstellungen › Server.",
             404 =>
@@ -71,7 +77,6 @@ public static class ServerClient
                 "Der Server hat einen Fehler gemeldet. Versuche es später erneut oder wende dich an den Server-Betreiber.",
             _ => "Der Server hat die Daten nicht angenommen.",
         };
-        var body = await ReadShortBodyAsync(response.Content, ct);
         throw new SyncServerException(
             $"{hint} (Server: {status} {response.ReasonPhrase}"
                 + (body.Length > 0 ? $": {body})" : ")")

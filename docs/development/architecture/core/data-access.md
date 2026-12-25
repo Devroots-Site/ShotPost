@@ -18,6 +18,9 @@ Für den Sync liest `SsmdbReader.ReadDayAsync(settings, tag)` alle Scheiben eine
 Treffer per `WHERE ScheibenID IN @ids` (Dapper expandiert die Liste; in Blöcken à 500 IDs).
 Ergebnis: `SsmdbDayData(Scheiben, Serien, Treffer, VersionLabel)`.
 
+`ReadScheibenTimesAsync(settings)` liest nur `ScheibenID`, `Startzeit` und `Zeitstempel` aller Scheiben
+für die [Stichprobe der Quelle](../sync/server-requests#quelle).
+
 ::: warning Nulldaten (`0000-00-00 00:00:00`)
 Meyton schreibt in manche Zeilen ein Nulldatum (gesehen in `Scheiben.Startzeit`,
 `Scheiben.Zeitstempel` und `Treffer.Zeitstempel`). MySqlConnector bricht dabei standardmäßig ab.
