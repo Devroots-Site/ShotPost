@@ -8,6 +8,7 @@ läuft er für **heute** (plus verpasste Vortage, siehe [Automatik](./scheduler)
 | --- | --- |
 | `Services/SyncService` | Abgleich (`PlanAsync`) und Lauf (`RunAsync`, `RetryLastAsync`) |
 | `Services/SyncScheduler` | startet den automatischen Lauf im Intervall, kennt `NextRunAt` – siehe [Automatik](./scheduler) |
+| `Services/SourceAnchors` | Stichprobe bekannter Scheiben, an der der Server die Meyton-Datenbank wiedererkennt – siehe [Was gesendet wird](./server-requests#quelle) |
 | `Services/ServerClient` | `POST` an `ServerUrl`, optionaler Header, Erfolg = HTTP 2xx – siehe [Was gesendet wird](./server-requests) |
 | `Data/SyncStore` | lokaler SQLite-Store: gesendete Scheiben + Protokoll der Läufe – siehe [Lokaler Store](./store) |
 | `Data/SsmdbReader.ReadDayAsync` | liest alle Scheiben eines Tages mit Serien und Treffern – siehe [Datenzugriff](../core/data-access) |
@@ -19,7 +20,8 @@ Alle Klassen liegen in [ShotPost.Core](../core/).
 ```text
 RunAsync(days, trigger, resendAll)
   je Tag:  ReadDayAsync → Hash je Scheibe → Abgleich mit SyncStore → Zustand
-  dann:    neue + geänderte Scheiben in Batches à 25 senden
+  dann:    Stichprobe der Scheiben lesen (SourceAnchors), nur wenn etwas zu senden ist
+           neue + geänderte Scheiben in Batches à 25 senden
            nach jedem 2xx: Batch im SyncStore markieren
   zum Schluss: Lauf in SyncRuns protokollieren, Event RunCompleted
 ```

@@ -38,6 +38,7 @@ hilft. Alle Meldungen stehen zusätzlich in der [Logdatei](./logs).
 | Der Server ist nicht erreichbar. | Keine Internet-/Netzwerkverbindung oder falsche Adresse | Verbindung und Server-Adresse prüfen |
 | Der Server hat den Zugang abgelehnt. | Antwort 401 oder 403: Zugangsschlüssel fehlt oder ist falsch | Feldname und Schlüssel mit dem Server-Betreiber abgleichen |
 | Unter dieser Server-Adresse wurde nichts gefunden. | Antwort 404: Adresse stimmt nicht | Server-Adresse prüfen |
+| Der Server erkennt diese Meyton-Datenbank nicht wieder und hat nichts gespeichert. | Antwort 409: falsche oder zurückgesetzte Meyton-Datenbank | Datenbanknamen prüfen; stimmt er, bestätigt ein Administrator die Datenbank im Dashboard unter „Schützen“ (siehe [So arbeitet der Sync](../sync-explained)) |
 | Der Server hat einen Fehler gemeldet. | Antwort 5xx: Problem auf dem Server | Später erneut versuchen („Sync neu starten“), sonst Server-Betreiber informieren |
 | Der Server leitet auf eine andere Adresse um (…). | Antwort 3xx, z. B. `http://` statt `https://` | Die in der Meldung genannte Zieladresse als Server-Adresse eintragen |
 | Der Server hat die Daten nicht angenommen. | Andere Antwort, z. B. 400 | Meldung mit „(Server: …)“ an den Server-Betreiber geben |
